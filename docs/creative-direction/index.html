@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AW-TEAM creative direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an editorial proposal. Navy cover, ivory reading pages, one gold hairline as the recurring mark. */
+:root{
+  color-scheme: light;
+  --navy:#0A1628; --navy-2:#11223B; --charcoal:#1A1C20;
+  --ivory:#F5F0E6; --paper:#FBF8F2; --sand:#E5DBC8;
+  --gold:#C4A56E; --gold-deep:#7D5F26;
+  --slate:#555C6B; --mist:#A8B0BF;
+  --rule:rgba(10,22,40,.14); --rule-dark:rgba(245,240,230,.16);
+  --display:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Manrope","Helvetica Neue",Arial,sans-serif;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--navy);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--rule)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(44px,7vw,88px);line-height:1}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.05}
+h3{font-size:26px;line-height:1.15}
+p{margin:0;max-width:65ch}
+em{font-style:italic;color:var(--gold-deep)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-deep)}
+.lead{font-size:19px;line-height:1.6;color:var(--slate)}
+.stack{display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-direction:column;gap:14px;margin-bottom:40px}
+.muted{color:var(--slate)}
+.small{font-size:14px}
+
+/* cover */
+.cover{background:var(--navy);color:var(--ivory);padding:56px 0 64px;border:0}
+.cover em{color:var(--gold)}
+.cover .eyebrow{color:var(--gold)}
+.cover .lead{color:var(--mist)}
+.cover-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:72px}
+.mark{display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-size:28px;line-height:1}
+.mark i{display:block;width:28px;height:1px;background:var(--gold)}
+.mark b{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.32em}
+.cover-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:end}
+.route{width:100%;height:auto;display:block}
+.status{font-size:13px;color:var(--mist);letter-spacing:.04em}
+
+/* concept */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.cols > div{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid var(--gold)}
+.num{font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold-deep)}
+
+/* palette */
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sw{display:flex;flex-direction:column;border:1px solid var(--rule);background:var(--paper)}
+.sw .chip{height:96px}
+.sw .meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
+.sw strong{font-weight:600}
+.sw code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--slate)}
+.pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.pair{padding:18px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--rule)}
+.pair span{font-family:var(--display);font-size:24px;line-height:1.1}
+.pair small{font-size:12px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+
+/* type */
+.type{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:start}
+.specimen{display:flex;flex-direction:column;gap:22px;background:var(--navy);color:var(--ivory);padding:40px}
+.specimen .eyebrow{color:var(--gold)}
+.specimen .big{font-family:var(--display);font-size:clamp(40px,6vw,76px);line-height:1}
+.specimen .big em{color:var(--gold)}
+.specimen p{color:var(--mist);font-size:17px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;font:600 14px/1 var(--body);letter-spacing:.04em;text-decoration:none;border:1px solid transparent}
+.btn.solid{background:var(--gold);color:var(--navy)}
+.btn.ghost{border-color:var(--rule-dark);color:var(--ivory)}
+.scale{display:flex;flex-direction:column}
+.scale div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.scale span:last-child{font-size:13px;color:var(--slate);text-align:right;font-variant-numeric:tabular-nums}
+
+/* wireframe + tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);text-align:left;padding:0 16px 12px 0;border-bottom:1px solid var(--navy)}
+td{vertical-align:top;padding:18px 16px 18px 0;border-bottom:1px solid var(--rule);font-size:15px}
+td:last-child,th:last-child{padding-right:0}
+td .t{font-family:var(--display);font-size:22px;line-height:1.15;display:block}
+td .g{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.thumb{width:144px;height:90px;display:block;border:1px solid var(--rule)}
+.n{font-family:var(--display);font-style:italic;color:var(--gold-deep);font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* dark band */
+.band{background:var(--navy);color:var(--ivory);border:0}
+.band .eyebrow{color:var(--gold)}
+.band .lead,.band .muted{color:var(--mist)}
+.band th{color:var(--mist);border-bottom-color:var(--gold)}
+.band td{border-bottom-color:var(--rule-dark)}
+.band .n{color:var(--gold)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-bottom:48px}
+.rules div{padding-top:14px;border-top:1px solid var(--gold);display:flex;flex-direction:column;gap:6px}
+.rules strong{font-family:var(--display);font-weight:400;font-size:22px}
+.rules span{font-size:14px;color:var(--mist)}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;counter-reset:d}
+.decisions > div{counter-increment:d;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;border-top:1px solid var(--rule)}
+.decisions > div::before{content:counter(d,decimal-leading-zero);font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold-deep)}
+.decisions h3{font-size:22px;margin-bottom:6px}
+.decisions p{font-size:15px;color:var(--slate)}
+.decisions p b{color:var(--navy);font-weight:600}
+.look{background:var(--paper);border:1px solid var(--rule);padding:20px 24px;margin-bottom:32px;font-size:15px;color:var(--slate)}
+.look b{color:var(--navy);font-weight:600}
+footer{background:var(--charcoal);color:var(--mist);padding:32px 0;font-size:13px}
+
+@media (max-width:860px){
+  section{padding:56px 0}
+  .cover-grid,.type,.cols,.decisions{grid-template-columns:minmax(0,1fr)}
+  .swatches,.pairs,.rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cover-top{margin-bottom:48px}
+  .specimen{padding:28px}
+}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="cover-top">
+      <span class="mark">AW<i></i><b>TEAM</b></span>
+      <span class="status">Creative direction · Phase B</span>
+    </div>
+    <div class="cover-grid">
+      <div class="stack">
+        <span class="eyebrow">Design concept</span>
+        <h1>The <em>corridor</em></h1>
+        <p class="lead">One line connects two regions. That line is the whole identity: a single champagne-gold route that starts in the hero, becomes the section rules, draws the map, runs through the recruitment timeline and closes the footer. Everything else is photography, large type and room to breathe.</p>
+      </div>
+      <svg class="route" viewBox="0 0 420 240" role="img" aria-label="Schematic of the route motif: three origin points joined by arcs to three destination points">
+        <g fill="none" stroke="#C4A56E" stroke-width="1">
+          <path d="M70 190 C150 60 270 40 350 62"/>
+          <path d="M58 168 C140 70 250 70 330 96" opacity=".6"/>
+          <path d="M88 208 C190 120 290 110 366 122" opacity=".35"/>
+        </g>
+        <g fill="#C4A56E"><circle cx="70" cy="190" r="4"/><circle cx="58" cy="168" r="3"/><circle cx="88" cy="208" r="3"/></g>
+        <g fill="none" stroke="#C4A56E"><circle cx="350" cy="62" r="5"/><circle cx="330" cy="96" r="4"/><circle cx="366" cy="122" r="4"/></g>
+        <g fill="#A8B0BF" font-family="Manrope,Arial,sans-serif" font-size="10" letter-spacing="2">
+          <text x="20" y="232">KENYA · UGANDA · TANZANIA</text>
+          <text x="412" y="34" text-anchor="end">UAE · SAUDI ARABIA · QATAR</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">What makes it distinctive</span><h2>Three commitments</h2></div>
+    <div class="cols">
+      <div><span class="num">01</span><h3>People in the frame, at eye level</h3><p class="muted">Every photograph shows a person at work or on the way to it, shot as an editorial portrait. No handshakes, no pointing at screens, no flags.</p></div>
+      <div><span class="num">02</span><h3>Type does the persuading</h3><p class="muted">Headlines are set large in a serif with one italic word carrying the emphasis. Sections differ by composition, so no layout repeats twice in a row.</p></div>
+      <div><span class="num">03</span><h3>Honest by construction</h3><p class="muted">No statistics, client logos, licence numbers or job listings appear unless AW-TEAM supplies them. Empty slots are left out, never filled with invented detail.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Colour</span><h2>Midnight, ivory and one metal</h2><p class="lead">Navy opens and closes the page. Ivory carries the reading sections. Gold is used as a line and a single button colour, never as a fill for large areas.</p></div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#0A1628"></div><div class="meta"><strong>Midnight navy</strong><code>#0A1628</code><span class="small muted">Hero, network, portal preview</span></div></div>
+      <div class="sw"><div class="chip" style="background:#11223B"></div><div class="meta"><strong>Navy raised</strong><code>#11223B</code><span class="small muted">Panels on navy</span></div></div>
+      <div class="sw"><div class="chip" style="background:#1A1C20"></div><div class="meta"><strong>Deep charcoal</strong><code>#1A1C20</code><span class="small muted">Footer</span></div></div>
+      <div class="sw"><div class="chip" style="background:#C4A56E"></div><div class="meta"><strong>Champagne gold</strong><code>#C4A56E</code><span class="small muted">Route line, primary button</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F5F0E6"></div><div class="meta"><strong>Warm ivory</strong><code>#F5F0E6</code><span class="small muted">Main reading ground</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FBF8F2"></div><div class="meta"><strong>Paper</strong><code>#FBF8F2</code><span class="small muted">Industries ground</span></div></div>
+      <div class="sw"><div class="chip" style="background:#E5DBC8"></div><div class="meta"><strong>Sand</strong><code>#E5DBC8</code><span class="small muted">Why AW-TEAM ground</span></div></div>
+      <div class="sw"><div class="chip" style="background:#7D5F26"></div><div class="meta"><strong>Gold deep</strong><code>#7D5F26</code><span class="small muted">Gold text on light grounds</span></div></div>
+    </div>
+    <div class="pairs">
+      <div class="pair" style="background:#0A1628;color:#F5F0E6"><span>Ivory on navy</span><small>16.0 : 1</small></div>
+      <div class="pair" style="background:#0A1628;color:#C4A56E"><span>Gold on navy</span><small>7.7 : 1</small></div>
+      <div class="pair" style="background:#F5F0E6;color:#555C6B"><span>Slate on ivory</span><small>5.9 : 1</small></div>
+      <div class="pair" style="background:#F5F0E6;color:#7D5F26"><span>Gold deep on ivory</span><small>5.2 : 1</small></div>
+    </div>
+    <p class="small muted" style="margin-top:16px">All text pairs clear the 4.5 : 1 accessibility minimum. Champagne gold is too pale for text on ivory, so light sections use gold deep.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Typography</span><h2>Instrument Serif with Manrope</h2></div>
+    <div class="type">
+      <div class="specimen">
+        <span class="eyebrow">Global talent. International opportunity.</span>
+        <div class="big">Your ambition knows no <em>borders.</em></div>
+        <p>We connect exceptional East African talent with meaningful employment opportunities across the Middle East.</p>
+        <div class="btns"><span class="btn solid">Explore Opportunities →</span><span class="btn ghost">Partner With Us</span></div>
+      </div>
+      <div class="stack">
+        <p class="muted">Instrument Serif has a single weight, which keeps headlines calm and forces hierarchy to come from size. Its italic marks one word per headline. Manrope handles body copy, navigation, buttons and labels.</p>
+        <div class="scale">
+          <div><span style="font-family:var(--display);font-size:34px;line-height:1">Display</span><span>Serif 400 · 56–128px · 1.0</span></div>
+          <div><span style="font-family:var(--display);font-size:26px;line-height:1">Section title</span><span>Serif 400 · 36–64px · 1.05</span></div>
+          <div><span style="font-size:18px">Lead paragraph</span><span>Manrope 400 · 18–20px · 1.6</span></div>
+          <div><span>Body copy</span><span>Manrope 400 · 16–17px · 1.65</span></div>
+          <div><span style="font-size:12px;font-weight:600;letter-spacing:.22em">EYEBROW LABEL</span><span>Manrope 600 · 12px · tracked</span></div>
+        </div>
+        <div><span class="eyebrow">Wordmark</span>
+          <p class="muted small" style="margin-top:8px">Set in type only, as shown top left: AW in the serif, a short gold rule, TEAM in tracked capitals. No symbol is invented; a real logo replaces it when one exists.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Homepage wireframe</span><h2>Eleven sections, no layout used twice in a row</h2><p class="lead">Grounds alternate so the page reads as chapters: navy, ivory, navy, paper, photograph, ivory, sand, navy, photograph, charcoal.</p></div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th style="width:160px">Sketch</th><th style="width:230px">Section</th><th>Composition</th></tr></thead>
+      <tbody>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#0A1628"/><rect x="92" y="0" width="68" height="100" fill="#11223B"/><rect x="10" y="8" width="18" height="3" fill="#F5F0E6"/><rect x="128" y="6" width="22" height="7" fill="#C4A56E"/><rect x="10" y="52" width="70" height="7" fill="#F5F0E6"/><rect x="10" y="63" width="52" height="7" fill="#F5F0E6"/><rect x="10" y="78" width="22" height="7" fill="#C4A56E"/><path d="M96 84 C112 40 132 30 152 28" stroke="#C4A56E" fill="none"/></svg></td>
+          <td><span class="n">01–02</span><span class="t">Navigation and hero</span><span class="g">Navy over photograph</span></td>
+          <td>Full-bleed photograph with the subject in the right third and a navy gradient from the left. Headline sits bottom left across three lines. Nav is transparent here: wordmark left, six links centre, gold “Find Opportunities” right. A fine route arc and a rotating country pair sit beside the subject.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#F5F0E6"/><g fill="#0A1628"><rect x="10" y="46" width="28" height="4"/><rect x="48" y="46" width="28" height="4"/><rect x="86" y="46" width="28" height="4"/><rect x="124" y="46" width="28" height="4"/></g><g stroke="#C4A56E"><path d="M43 36V64M81 36V64M119 36V64"/></g></svg></td>
+          <td><span class="n">03</span><span class="t">Positioning strip</span><span class="g">Ivory</span></td>
+          <td>One row of four statements in the serif, separated by gold hairlines. No numbers of any kind. Two by two on a phone.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#F5F0E6"/><rect x="10" y="10" width="58" height="80" fill="#A8B0BF"/><rect x="82" y="18" width="64" height="6" fill="#0A1628"/><rect x="82" y="28" width="50" height="6" fill="#0A1628"/><g fill="#555C6B"><rect x="82" y="46" width="66" height="2"/><rect x="82" y="52" width="66" height="2"/><rect x="82" y="58" width="48" height="2"/></g><rect x="82" y="74" width="30" height="2" fill="#7D5F26"/></svg></td>
+          <td><span class="n">04</span><span class="t">Our mission</span><span class="g">Ivory</span></td>
+          <td>Tall 4:5 portrait on the left, oversized headline and the four mission paragraphs on the right, “Discover Our Story” as a text link with a drawn underline.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#0A1628"/><rect x="10" y="16" width="44" height="6" fill="#F5F0E6"/><rect x="10" y="26" width="32" height="6" fill="#F5F0E6"/><g fill="#A8B0BF"><rect x="10" y="50" width="26" height="2"/><rect x="10" y="57" width="26" height="2"/><rect x="10" y="64" width="26" height="2"/></g><g fill="none" stroke="#C4A56E"><path d="M84 78 C100 40 124 30 144 28"/><path d="M78 68 C100 44 120 44 138 46" opacity=".6"/></g><g fill="#C4A56E"><circle cx="84" cy="78" r="2.5"/><circle cx="78" cy="68" r="2"/><circle cx="144" cy="28" r="2.5"/><circle cx="138" cy="46" r="2"/></g></svg></td>
+          <td><span class="n">05</span><span class="t">International network</span><span class="g">Navy, pinned</span></td>
+          <td>Text column with origins and destinations on the left, a drawn map of East Africa and the Gulf on the right. The section holds for about one and a half screens while the routes draw. Labels are country names only, never offices.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#FBF8F2"/><g fill="#A8B0BF"><rect x="10" y="10" width="52" height="80"/><rect x="66" y="10" width="40" height="38"/><rect x="110" y="10" width="40" height="38"/><rect x="66" y="52" width="26" height="38"/><rect x="96" y="52" width="54" height="38"/></g></svg></td>
+          <td><span class="n">06</span><span class="t">Industries</span><span class="g">Paper</span></td>
+          <td>A mosaic of photographs in mixed sizes, one tall, one wide. Each tile carries a title, one line and an arrow over a dark gradient. Driven by one editable list so industries can be added or removed.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="88" height="100" fill="#11223B"/><rect x="88" width="72" height="100" fill="#555C6B"/><rect x="10" y="62" width="50" height="6" fill="#F5F0E6"/><rect x="10" y="80" width="20" height="6" fill="#C4A56E"/><rect x="98" y="62" width="42" height="6" fill="#F5F0E6"/><rect x="98" y="80" width="20" height="6" fill="#F5F0E6"/></svg></td>
+          <td><span class="n">07</span><span class="t">Two audiences</span><span class="g">Two photographs</span></td>
+          <td>Two full-height panels side by side, candidates and employers. The panel under the pointer widens and brightens while the other recedes. Stacked on a phone, each with its own button.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#F5F0E6"/><path d="M10 44H150" stroke="#C4A56E"/><g fill="#7D5F26"><circle cx="14" cy="44" r="3"/><circle cx="56" cy="44" r="3"/><circle cx="98" cy="44" r="3"/><circle cx="140" cy="44" r="3"/></g><g fill="#0A1628"><rect x="10" y="56" width="26" height="4"/><rect x="52" y="56" width="26" height="4"/><rect x="94" y="56" width="26" height="4"/><rect x="130" y="56" width="20" height="4"/></g></svg></td>
+          <td><span class="n">08</span><span class="t">How it works</span><span class="g">Ivory</span></td>
+          <td>Four stages on one gold line with large italic numerals. A plain sentence beneath states that the process depends on the role and its requirements. Vertical line on a phone.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#E5DBC8"/><rect x="10" y="14" width="46" height="6" fill="#0A1628"/><rect x="10" y="24" width="34" height="6" fill="#0A1628"/><g stroke="#0A1628" opacity=".3"><path d="M74 14H150M74 36H150M74 58H150M74 80H150"/></g><g fill="#0A1628"><rect x="86" y="21" width="50" height="4"/><rect x="86" y="43" width="44" height="4"/><rect x="86" y="65" width="52" height="4"/></g></svg></td>
+          <td><span class="n">09</span><span class="t">Why AW-TEAM</span><span class="g">Sand</span></td>
+          <td>Headline stays in place on the left while four numbered principles scroll past on the right as ruled rows, like a contents page. No cards.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="100" fill="#0A1628"/><rect x="10" y="26" width="46" height="6" fill="#F5F0E6"/><rect x="10" y="36" width="34" height="6" fill="#F5F0E6"/><rect x="10" y="62" width="24" height="7" fill="#C4A56E"/><rect x="74" y="14" width="76" height="72" fill="#11223B" stroke="#A8B0BF" stroke-opacity=".4"/><rect x="80" y="22" width="64" height="7" fill="#0A1628"/><g fill="#A8B0BF" opacity=".5"><rect x="80" y="36" width="64" height="9"/><rect x="80" y="49" width="64" height="9"/><rect x="80" y="62" width="64" height="9"/></g></svg></td>
+          <td><span class="n">10</span><span class="t">Future job portal</span><span class="g">Navy</span></td>
+          <td>Copy and “Get Notified” on the left, a browser frame on the right built in real markup. Rows are neutral skeletons with category labels and a visible “Preview” tag, so nothing reads as a live vacancy.</td></tr>
+        <tr><td><svg class="thumb" viewBox="0 0 160 100"><rect width="160" height="72" fill="#555C6B"/><rect y="72" width="160" height="28" fill="#1A1C20"/><rect x="10" y="22" width="92" height="7" fill="#F5F0E6"/><rect x="10" y="33" width="70" height="7" fill="#F5F0E6"/><rect x="10" y="50" width="34" height="8" fill="#C4A56E"/><rect x="48" y="50" width="34" height="8" fill="none" stroke="#F5F0E6"/><g fill="#A8B0BF"><rect x="10" y="80" width="24" height="3"/><rect x="60" y="80" width="20" height="2"/><rect x="92" y="80" width="20" height="2"/><rect x="124" y="80" width="20" height="2"/></g></svg></td>
+          <td><span class="n">11</span><span class="t">Final call and footer</span><span class="g">Photograph, then charcoal</span></td>
+          <td>Cinematic photograph under a navy overlay with the closing headline and both audience buttons. The footer sets the wordmark large above its link columns. Contact, licence and legal slots render only when supplied.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Motion storyboard</span><h2>Twelve moves, two of them tied to scroll</h2><p class="lead">Only the map and the timeline follow the scrollbar. Everything else plays once when it arrives and then stays put.</p></div>
+    <div class="rules">
+      <div><strong>One curve</strong><span>Reveals ease out on a single curve, cubic-bezier(.16, 1, .3, 1).</span></div>
+      <div><strong>Short</strong><span>Hovers 200–300ms. Reveals 600–1100ms. Nothing delays reading.</span></div>
+      <div><strong>Lighter on phones</strong><span>No pinning, no parallax, no smooth-scroll layer on touch.</span></div>
+      <div><strong>Reduced motion</strong><span>Every scene shows its finished state immediately.</span></div>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th style="width:56px">No.</th><th style="width:210px">Scene</th><th>What happens</th><th style="width:250px">On a phone</th></tr></thead>
+      <tbody>
+        <tr><td><span class="n">01</span></td><td>Hero headline</td><td>Each line rises from behind a mask, 80ms apart, 900ms each, once the fonts have loaded.</td><td>Same, two lines.</td></tr>
+        <tr><td><span class="n">02</span></td><td>Hero photograph</td><td>Settles from 108% to 100% scale over 2.4s, then drifts slightly as the hero scrolls away.</td><td>Settle only.</td></tr>
+        <tr><td><span class="n">03</span></td><td>Navigation</td><td>Turns solid navy after 80px of scroll in 300ms. Link underlines draw from the left.</td><td>Full-screen menu wipes down in 500ms, links follow 40ms apart.</td></tr>
+        <tr><td><span class="n">04</span></td><td>Image masks</td><td>Mission and audience photographs open from a clipped edge over 1.1s while the image eases back from 115%.</td><td>Same, shorter travel.</td></tr>
+        <tr><td><span class="n">05</span></td><td>Parallax</td><td>Photographs move up to 6% inside their own frames. Text never moves.</td><td>Off.</td></tr>
+        <tr><td><span class="n">06–07</span></td><td>Network map</td><td>Pinned for about 1.5 screens. Origins light up, three routes draw to the Gulf, destinations and labels arrive.</td><td>Not pinned. Routes draw once on arrival.</td></tr>
+        <tr><td><span class="n">08</span></td><td>Industry tiles</td><td>On hover the photograph grows to 104%, the gradient deepens and the arrow slides 6px.</td><td>Text always visible, press feedback only.</td></tr>
+        <tr><td><span class="n">09</span></td><td>Audience panels</td><td>The hovered panel widens from 50% to 58% in 500ms and the other dims.</td><td>Stacked, no resizing.</td></tr>
+        <tr><td><span class="n">10</span></td><td>Timeline</td><td>The gold line draws with scroll and each numeral lights as the line reaches it.</td><td>Vertical line, same behaviour.</td></tr>
+        <tr><td><span class="n">11</span></td><td>Portal preview</td><td>Rows settle in once, 60ms apart. Filter chips and rows respond to hover.</td><td>Static after the entrance.</td></tr>
+        <tr><td><span class="n">12</span></td><td>Final call</td><td>The closing photograph develops from a faint print to full colour over 1.6s as it enters.</td><td>Same.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Photography</span><h2>Eleven photographs, one grade</h2><p class="lead">Each image is generated to the same brief so the set reads as one shoot. Generated people are stand-ins for a future real shoot and are never presented as actual candidates or placements.</p></div>
+    <div class="look"><b>Shared look for every prompt:</b> editorial documentary photograph, 35mm lens feel (50mm for portraits), natural available light with warm practical lamps, deep navy shadows and warm ivory highlights, restrained saturation, fine film grain, shallow depth of field, natural skin texture, candid unposed expression, modest professional dress, no text, no logos, no flags, no watermarks.</div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th style="width:56px">No.</th><th style="width:200px">Asset</th><th>Subject</th><th style="width:170px">Crop</th></tr></thead>
+      <tbody>
+        <tr><td><span class="n">01</span></td><td>Hero</td><td>East African woman in her early thirties in a tailored navy blazer at an airport terminal window at dawn, looking toward the apron, subject in the right third, open dark space on the left for the headline.</td><td>16:9, plus 4:5 phone crop</td></tr>
+        <tr><td><span class="n">02</span></td><td>Mission</td><td>Two East African colleagues mid-conversation at a bright office window, one listening, one explaining, seen from a respectful distance.</td><td>4:5</td></tr>
+        <tr><td><span class="n">03</span></td><td>Construction and engineering</td><td>Site engineer in a hard hat reading drawings on a tablet, a Gulf skyline under construction behind in haze.</td><td>3:4 tall</td></tr>
+        <tr><td><span class="n">04</span></td><td>Hospitality</td><td>Front-desk professional greeting a guest in a warm, modern hotel lobby.</td><td>4:3</td></tr>
+        <tr><td><span class="n">05</span></td><td>Healthcare</td><td>Nurse in scrubs walking a daylit hospital corridor, chart in hand.</td><td>4:3</td></tr>
+        <tr><td><span class="n">06</span></td><td>Logistics and supply chain</td><td>Warehouse supervisor with a scanner between tall pallet racks, forklift soft in the background.</td><td>16:9 wide</td></tr>
+        <tr><td><span class="n">07</span></td><td>Skilled trades</td><td>Electrician working on an open panel, hands and face lit by a work lamp.</td><td>4:3</td></tr>
+        <tr><td><span class="n">08</span></td><td>Facilities and operations</td><td>Facilities coordinator crossing a glass atrium with a radio and clipboard.</td><td>4:3</td></tr>
+        <tr><td><span class="n">09</span></td><td>Candidates panel</td><td>Young East African professional at a desk at home in early evening light, laptop open, documents folder beside it, calm and focused.</td><td>4:5</td></tr>
+        <tr><td><span class="n">10</span></td><td>Employers panel</td><td>Hiring managers in a Gulf boardroom reviewing profiles around a table, city visible through the glass.</td><td>4:5</td></tr>
+        <tr><td><span class="n">11</span></td><td>Final call and footer</td><td>Airport departures hall at golden hour, travellers in silhouette against tall windows.</td><td>21:9</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small muted" style="margin-top:16px">The share image is cut from the hero. The portal preview is built in markup, not as a picture. A hero video can replace the still later without changing the layout.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Awaiting your answer</span><h2>Five decisions before the build starts</h2></div>
+    <div class="decisions">
+      <div><div><h3>Direction</h3><p>Approve the corridor concept, the palette and Instrument Serif with Manrope, or say what to change.</p></div></div>
+      <div><div><h3>Map or globe</h3><p><b>Recommended: a drawn map animated with GSAP.</b> It loads instantly on phones. A 3D globe adds roughly 200 KB of script on desktop and still needs the map as its phone fallback.</p></div></div>
+      <div><div><h3>Image generation</h3><p>The Figma connector can generate images but spends paid Figma AI credits. Higgsfield and Canva are listed but not yet authorised. Approve one, or supply photographs.</p></div></div>
+      <div><div><h3>Where the buttons lead</h3><p>The repository already contains a working job portal with demo data. <b>Recommended:</b> leave it untouched and unlinked, and point buttons at the candidate, employer and contact sections.</p></div></div>
+      <div><div><h3>Facts only you can supply</h3><p>Contact email and phone, social links, licence or registration details, legal pages, and confirmation of the six industries. Anything missing is left off the page.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">AW-TEAM · Creative direction board · Phase B of the website brief</div></footer>
+</body>
+</html>

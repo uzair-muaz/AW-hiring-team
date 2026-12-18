@@ -1,0 +1,77 @@
+.brand {
+  --gray-1: #0a1628;
+  --gray-2: #11223b;
+  --color-background: #0a1628;
+  --color-panel-solid: #11223b;
+  --accent-9: #c4a56e;
+  --accent-contrast: #0a1628;
+}
+
+.frame {
+  display: flex;
+  min-height: 100vh;
+  background: var(--gray-1);
+}
+
+.sidebar {
+  width: 240px;
+  flex: 0 0 240px;
+  border-right: 1px solid var(--gray-a5);
+  background: var(--color-panel-solid);
+  padding: 16px;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+}
+
+.topbar {
+  display: none;
+}
+
+.menuButton {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .frame {
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 12px 16px;
+    background: var(--color-panel-solid);
+    border-bottom: 1px solid var(--gray-a5);
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+    position: fixed;
+    z-index: 50;
+    inset: 57px 0 0 0;
+    width: 100%;
+    overflow: auto;
+    border-right: 0;
+  }
+
+  .sidebarOpen {
+    display: block;
+  }
+
+  .main {
+    padding: 16px;
+  }
+}

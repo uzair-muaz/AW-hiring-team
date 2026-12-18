@@ -1,0 +1,175 @@
+{
+  "project": "AW-TEAM landing page",
+  "generator": "Higgsfield (to be connected)",
+  "notes": [
+    "Append sharedLook to every prompt and pass negativePrompt where the model supports it.",
+    "Save each result to public/images/<id>.jpg at or above minWidth, then update its alt text in lib/images.ts.",
+    "hero-mobile is not wired into the page yet; add it to lib/images.ts when it exists.",
+    "Generated people are stand-ins for a future real shoot. Never caption them as real candidates, clients or placements."
+  ],
+  "sharedLook": "Editorial documentary photograph, 35mm lens feel (50mm for portraits), natural available light with warm practical lamps, deep navy shadows and warm ivory highlights, restrained saturation, fine film grain, shallow depth of field, natural skin texture, candid unposed expression, modest professional dress.",
+  "negativePrompt": "text, captions, logos, brand names, flags, watermarks, distorted hands, extra fingers, plastic skin, oversaturated colour, HDR look, stock-photo smile, lens flare overlays",
+  "assets": [
+    {
+      "id": "hero",
+      "section": "Social share image (the hero now uses the animated map, not a photo)",
+      "output": "public/images/hero.jpg",
+      "aspectRatio": "16:9",
+      "minWidth": 2880,
+      "prompt": "An East African woman in her early thirties wearing a tailored navy blazer stands at a floor-to-ceiling airport terminal window at dawn, looking out toward the apron where an aircraft waits. She is placed in the right third of the frame; the left half is open, dark and uncluttered for a headline. Cool blue pre-dawn light outside, warm interior lamps behind her.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/86ELPGQYYG",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x720"
+      }
+    },
+    {
+      "id": "hero-mobile",
+      "section": "Not used at present (the hero now uses the animated map)",
+      "output": "public/images/hero-mobile.jpg",
+      "aspectRatio": "4:5",
+      "minWidth": 1440,
+      "prompt": "Same scene and subject as the hero: an East African woman in a tailored navy blazer at an airport terminal window at dawn. Vertical composition with the subject in the upper half and dark, quiet space in the lower half for text.",
+      "currentStandIn": null
+    },
+    {
+      "id": "mission",
+      "section": "Our mission",
+      "output": "public/images/mission.jpg",
+      "aspectRatio": "4:5",
+      "minWidth": 1600,
+      "prompt": "Two East African colleagues, a woman and a man in their thirties, mid-conversation beside a bright office window. One is explaining, the other listening. Photographed from a respectful distance, vertical composition, soft daylight.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/WNOZYNJ0VM",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x641"
+      }
+    },
+    {
+      "id": "construction",
+      "section": "Industries: Engineering & Technical",
+      "output": "public/images/construction.jpg",
+      "aspectRatio": "1:1",
+      "minWidth": 1600,
+      "prompt": "Two East African site engineers in white hard hats and high-visibility vests go over construction drawings on a table, one pointing at a detail. A Gulf city skyline under construction is visible behind in morning haze. Square composition, the hands and drawings near the centre.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/construction-blueprint-BZ4FJO6KZE",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x640"
+      }
+    },
+    {
+      "id": "hospitality",
+      "section": "Industries: Hospitality & Food Service",
+      "output": "public/images/hospitality.jpg",
+      "aspectRatio": "3:4",
+      "minWidth": 1600,
+      "prompt": "An East African front-desk professional in a dark uniform greets a guest in a warm, modern hotel lobby. Brass lamps, stone and timber surfaces, shallow depth of field. Vertical composition.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/restaurant-kitchen-0HCMIT272C",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x640"
+      }
+    },
+    {
+      "id": "healthcare",
+      "section": "Industries: Healthcare & Hospital",
+      "output": "public/images/healthcare.jpg",
+      "aspectRatio": "3:4",
+      "minWidth": 1600,
+      "prompt": "An East African nurse in navy scrubs walks along a daylit modern hospital corridor carrying a patient chart, calm and focused. Landscape composition.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/GSBJXWRSDV",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x640"
+      }
+    },
+    {
+      "id": "logistics",
+      "section": "Industries: Logistics & Drivers",
+      "output": "public/images/logistics.jpg",
+      "aspectRatio": "4:3",
+      "minWidth": 1600,
+      "prompt": "An East African warehouse supervisor holding a handheld scanner stands between tall pallet racks, a forklift soft in the background. Cool overhead light with one warm work lamp. Landscape composition.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/NDCVBXJMDJ",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x720"
+      }
+    },
+    {
+      "id": "trades",
+      "section": "Industries: Agriculture & Skilled Trade",
+      "output": "public/images/trades.jpg",
+      "aspectRatio": "3:2",
+      "minWidth": 1600,
+      "prompt": "An East African electrician works on an open electrical panel, hands and face lit by a warm work lamp, safety glasses on. Landscape composition, close framing, the face in the upper left third and the hands near the centre.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/5OFPE51CY7",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x1443"
+      }
+    },
+    {
+      "id": "facilities",
+      "section": "Industries: General & Support Roles",
+      "output": "public/images/facilities.jpg",
+      "aspectRatio": "3:2",
+      "minWidth": 1600,
+      "prompt": "An East African office assistant in a neat dark uniform pours tea from a white teapot into a cup on a wooden tray, in a calm modern office pantry. Close framing on the hands and tray, warm window light. Landscape composition.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/hands-pouring-H1SR2TNSL9",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x1200"
+      }
+    },
+    {
+      "id": "candidates",
+      "section": "Audience panel: Candidates",
+      "output": "public/images/candidates.jpg",
+      "aspectRatio": "4:5",
+      "minWidth": 1600,
+      "prompt": "A young East African professional sits at a desk at home in early evening light with a laptop open and a folder of documents beside it. Calm, hopeful and focused. Subject in the upper half of a vertical frame, darker space below for text.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/T8VNJRQH7F",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x640"
+      }
+    },
+    {
+      "id": "employers",
+      "section": "Audience panel: Employers",
+      "output": "public/images/employers.jpg",
+      "aspectRatio": "4:5",
+      "minWidth": 1600,
+      "prompt": "Hiring managers of mixed backgrounds in a Gulf boardroom review candidate profiles around a long table, a city visible through the glass behind. Subjects in the upper half of a vertical frame, darker space below for text.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/SMJLMCZMTN",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x641"
+      }
+    },
+    {
+      "id": "closing",
+      "section": "Final call to action",
+      "output": "public/images/closing.jpg",
+      "aspectRatio": "21:9",
+      "minWidth": 2880,
+      "prompt": "An airport departures hall at golden hour. Travellers in silhouette walk past tall windows with low sun streaming in. Wide cinematic composition, dark left side for a headline.",
+      "currentStandIn": {
+        "source": "https://stocksnap.io/photo/T5V88OPON5",
+        "licence": "CC0 (StockSnap)",
+        "size": "960x720"
+      }
+    },
+    {
+      "id": "gulf-skyline",
+      "section": "Not used yet. For a Gulf photograph, for example in the employers panel or behind the Destinations band.",
+      "output": "public/images/gulf-skyline.jpg",
+      "aspectRatio": "16:9",
+      "minWidth": 2880,
+      "prompt": "A Gulf business district at dusk: glass towers catching the last warm light, a wide boulevard with light trails, a hazy desert horizon. No readable signage or logos. Wide composition with calm sky in the upper third.",
+      "currentStandIn": null
+    }
+  ]
+}

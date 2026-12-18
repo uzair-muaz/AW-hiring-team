@@ -1,0 +1,23 @@
+import { cn } from "@/lib/cn";
+
+/**
+ * Type-only wordmark: AW in the serif, a short gold rule, TEAM in tracked capitals.
+ * Swap for the real logo file when one exists.
+ */
+export function Wordmark({ className, size = "md" }: { className?: string; size?: "md" | "xl" }) {
+  const xl = size === "xl";
+  return (
+    <span className={cn("inline-flex items-center", xl ? "gap-[0.16em]" : "gap-3", className)}>
+      <span className={cn("font-display leading-none", xl ? "text-[1em]" : "text-[30px]")}>AW</span>
+      <span aria-hidden="true" className={cn("bg-gold", xl ? "h-[0.02em] min-h-px w-[0.5em]" : "h-px w-7")} />
+      <span
+        className={cn(
+          "leading-none",
+          xl ? "font-display text-[1em] font-normal" : "text-[11px] font-semibold tracking-[0.32em]",
+        )}
+      >
+        {xl ? "Team" : "TEAM"}
+      </span>
+    </span>
+  );
+}

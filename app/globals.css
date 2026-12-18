@@ -24,3 +24,194 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ───────── AW-TEAM marketing site: design tokens ───────── */
+@theme {
+  --color-navy: #0a1628;
+  --color-navy-2: #11223b;
+  --color-charcoal: #1a1c20;
+  --color-ivory: #f5f0e6;
+  --color-paper: #fbf8f2;
+  --color-sand: #e5dbc8;
+  --color-gold: #c4a56e;
+  --color-gold-deep: #6f541f;
+  --color-slate-warm: #555c6b;
+  --color-mist: #a8b0bf;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Everything below is scoped to the marketing wrapper (.mkt), so the dashboard is untouched. */
+html:has(.mkt) {
+  background: var(--color-navy);
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.mkt) {
+    scroll-behavior: smooth;
+  }
+}
+
+.mkt {
+  --mkt-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mkt-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--mkt-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.mkt p {
+  text-wrap: pretty;
+}
+.mkt ::selection {
+  background: var(--color-gold);
+  color: var(--color-navy);
+}
+.mkt :focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+
+/* Type scale */
+.mkt .t-display-xl,
+.mkt .t-display-lg,
+.mkt .t-display-md,
+.mkt .t-display-sm {
+  font-family: var(--mkt-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.mkt .t-display-xl { font-size: clamp(3rem, 7.2vw, 7.5rem); line-height: 0.98; letter-spacing: -0.03em; }
+.mkt .t-display-lg { font-size: clamp(2.25rem, 4.5vw, 4.25rem); line-height: 1.04; }
+.mkt .t-display-md { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.1; }
+.mkt .t-display-sm { font-size: clamp(1.375rem, 1.8vw, 1.75rem); line-height: 1.18; letter-spacing: -0.015em; }
+.mkt .t-lead { font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.6; }
+.mkt .accent-on-dark { font-style: italic; color: var(--color-gold); }
+.mkt .accent-on-light { font-style: italic; color: var(--color-gold-deep); }
+
+/* Underline that draws from the left */
+.mkt .link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.3s var(--ease-expo);
+}
+.mkt .link-draw:hover,
+.mkt .link-draw:focus-visible,
+.mkt .link-draw[aria-current="true"] {
+  background-size: 100% 1px;
+}
+
+/* Hero entrance: pure CSS so it runs before hydration and never flashes */
+@keyframes mkt-rise { from { transform: translateY(112%); } to { transform: none; } }
+@keyframes mkt-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes mkt-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.mkt .line-mask { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.mkt .line-mask > span {
+  display: block;
+  animation: mkt-rise 0.9s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 150ms);
+}
+.mkt .fade-up {
+  animation: mkt-fade-up 0.8s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 450ms);
+}
+
+/* Hero map. The layers fade in once; the flight loop itself is GSAP (HeroMapStage). */
+.mkt .map-in {
+  animation: mkt-fade 1.2s ease-out both;
+  animation-delay: calc(var(--i, 0) * 140ms + 150ms);
+}
+/* Routes and stops stay hidden until the loop takes over, so nothing flashes before it starts. */
+.mkt .hero-trip,
+.mkt .hero-stop { opacity: 0; }
+/* The loop starts with both regions dim and lights each one up once (the DIM state in HeroMapStage). */
+@media (prefers-reduced-motion: no-preference) {
+  .mkt .hero-map [data-country] { fill: #182a49; stroke-opacity: 0.28; }
+}
+
+/*
+ * One grade for every photograph, so pictures from different sources sit together: colour pulled
+ * back and every hue leaning towards the navy. Put .photo on the picture and a .photo-grade element
+ * straight after it, inside the same frame.
+ */
+.mkt .photo { filter: saturate(0.8) contrast(1.05); }
+.mkt .photo-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(17 34 59 / 0.38);
+  mix-blend-mode: color;
+}
+
+/*
+ * An eight-point star lattice, the geometry of Gulf screens and tilework, as a faint texture.
+ * It fades out towards the bottom so it never fights the content sitting on it.
+ */
+.mkt .lattice {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23c4a56e' stroke-width='1'%3E%3Cpath d='M32 9 55 32 32 55 9 32ZM15.7 15.7H48.3V48.3H15.7ZM32 0V9M32 55V64M0 32H9M55 32H64M0 0 15.7 15.7M64 0 48.3 15.7M0 64 15.7 48.3M64 64 48.3 48.3'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  opacity: 0.085;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 92%);
+}
+
+/* Sector icons. Each plays once while its cell carries data-play (set on hover, or when it scrolls into view on phones). */
+.mkt .sector-ico .ico-wheel,
+.mkt .sector-ico .ico-mouth { transform-box: fill-box; transform-origin: center; }
+.mkt .sector-ico .ico-mask { transform-box: fill-box; transform-origin: 50% 100%; }
+.mkt .sector-ico .ico-streak { opacity: 0; }
+
+@keyframes ico-fly {
+  0% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  42% { transform: translate(24px, -20px); opacity: 0; animation-timing-function: step-end; }
+  46% { transform: translate(-24px, 20px); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.6, 0.25, 1); }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes ico-streak { 0%, 14%, 46%, 100% { opacity: 0; } 28% { opacity: 0.8; } }
+@keyframes ico-spin { to { transform: rotate(720deg); } }
+@keyframes ico-ride { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.5px); } }
+@keyframes ico-lift {
+  0%, 48%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  22%, 72% { transform: translateY(-7px); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+}
+@keyframes ico-nod-a { 0%, 100% { transform: rotate(0); } 28%, 72% { transform: rotate(-9deg); } }
+@keyframes ico-nod-b { 0%, 100% { transform: rotate(0); } 28%, 72% { transform: rotate(9deg); } }
+@keyframes ico-flip { 0%, 12%, 88%, 100% { transform: scaleY(1); } 36%, 64% { transform: scaleY(-1); } }
+
+.mkt [data-play] .ico-plane { animation: ico-fly 1s both; }
+.mkt [data-play] .ico-streak { animation: ico-streak 1s ease-out both; }
+.mkt [data-play] .ico-wheel,
+.mkt [data-play] .ico-crank { animation: ico-spin 1.2s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.mkt [data-play] .ico-bike { animation: ico-ride 1.2s ease-in-out both; }
+.mkt [data-play] .ico-lift { animation: ico-lift 1.25s both; }
+.mkt [data-play] .ico-mask-a { animation: ico-nod-a 1.3s cubic-bezier(0.3, 0, 0.3, 1) both; }
+.mkt [data-play] .ico-mask-b { animation: ico-nod-b 1.3s cubic-bezier(0.3, 0, 0.3, 1) both; }
+.mkt [data-play] .ico-mouth { animation: ico-flip 1.3s cubic-bezier(0.4, 0, 0.3, 1) both; }
+
+/* Audience panels: the hovered panel widens, the other recedes */
+@media (min-width: 1024px) and (hover: hover) {
+  .mkt .aud-panel { transition: flex-grow 0.5s var(--ease-expo); }
+  .mkt .aud:hover > .aud-panel:hover,
+  .mkt .aud:focus-within > .aud-panel:focus-within { flex-grow: 1.38; }
+  .mkt .aud:hover > .aud-panel:not(:hover) .aud-shade { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkt .line-mask > span,
+  .mkt .fade-up,
+  .mkt .map-in,
+  .mkt [data-play] .sector-ico * { animation: none; }
+  /* No loop: show three of the routes drawn and still, with every stop marked. */
+  .mkt .hero-trip:nth-of-type(-n + 3),
+  .mkt .hero-stop { opacity: 1; }
+  .mkt .aud-panel,
+  .mkt .link-draw { transition: none; }
+}

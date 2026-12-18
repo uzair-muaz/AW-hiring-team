@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.sample
 
 # vercel
 .vercel
@@ -39,3 +41,24 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design tooling output (Playwright MCP screenshots/traces, taste-skill builds, impeccable local state)
+/.playwright-mcp/
+/.taste-skill/
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+
+# local agent skills (not part of the app)
+/.claude/
+/skills-lock.json
+
+# editor and local tool config
+/.cursor/
+/.mcp.json
+
+# downloaded Go toolchain (set TURBOPACK_GO locally; do not commit)
+/.tools/
+
+# research working files, not the product
+/research_notes/
+/reports/
