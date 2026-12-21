@@ -18,7 +18,9 @@ export async function notifySavedSearches(job: AlertJob) {
     }
     if (filters.workMode && filters.workMode !== job.workMode) return false;
     if (filters.remoteOnly && job.workMode !== "remote") return false;
-    if (!query && !filters.category && !filters.workMode && !filters.remoteOnly) return false;
+    if (filters.shift && filters.shift !== job.shift) return false;
+    if (filters.hiringThisWeek && !job.hiringThisWeek) return false;
+    if (!query && !filters.category && !filters.workMode && !filters.remoteOnly && !filters.shift && !filters.hiringThisWeek) return false;
     return search.userId !== job.createdById;
   });
 

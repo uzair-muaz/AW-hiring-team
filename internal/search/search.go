@@ -18,6 +18,8 @@ type Params struct {
 	WorkMode       string
 	EmploymentType string
 	RemoteOnly     bool
+	Shift          string
+	HiringThisWeek bool
 	Lat            *float64
 	Lng            *float64
 	RadiusKm       float64
@@ -37,6 +39,16 @@ type JobRow struct {
 	EmploymentType  string   `json:"employmentType"`
 	SalaryMin       *int32   `json:"salaryMin"`
 	SalaryMax       *int32   `json:"salaryMax"`
+	SalaryCurrency  *string  `json:"salaryCurrency"`
+	PayUnit         string   `json:"payUnit"`
+	Shift           *string  `json:"shift"`
+	HoursPerWeek    *int32   `json:"hoursPerWeek"`
+	Headcount       int32    `json:"headcount"`
+	Neighborhood    *string  `json:"neighborhood"`
+	SiteName        *string  `json:"siteName"`
+	LicenseNote     *string  `json:"licenseNote"`
+	HiringThisWeek  bool     `json:"hiringThisWeek"`
+	ExperienceNone  bool     `json:"experienceNone"`
 	PublishedAt     *string  `json:"publishedAt"`
 	Score           float64  `json:"score"`
 	DistanceKm      *float64 `json:"distanceKm"`
@@ -48,7 +60,8 @@ const searchSQL = `
 WITH prefs AS (
   SELECT
     COALESCE(categories, '{}') AS categories,
-    COALESCE(work_modes, '{}') AS work_modes
+    COALESCE(work_modes, '{}') AS work_modes,
+    COALESCE(shifts, '{}') AS shifts
   FROM user_preferences
   WHERE user_id = $1::uuid
 ),
@@ -78,6 +91,8 @@ eligible AS (
     AND ($4 = '' OR j.work_mode::text = $4)
     AND ($5 = '' OR j.employment_type::text = $5)
     AND (NOT $6 OR j.work_mode = 'remote')
+    AND ($12 = '' OR COALESCE(j.shift, '') = $12)
+    AND (NOT $13 OR j.hiring_this_week)
 ),
 lexical AS (
   SELECT e.id,
@@ -99,6 +114,10 @@ lexical AS (
     OR similarity(e.company_name, $2) > 0.15
     OR e.title ILIKE '%' || $2 || '%'
     OR e.description ILIKE '%' || $2 || '%'
+    OR e.city ILIKE '%' || $2 || '%'
+    OR e.neighborhood ILIKE '%' || $2 || '%'
+    OR e.site_name ILIKE '%' || $2 || '%'
+    OR e.category ILIKE '%' || $2 || '%'
     OR EXISTS (
       SELECT 1 FROM unnest(e.tags) t WHERE t ILIKE '%' || $2 || '%'
     )
@@ -107,7 +126,8 @@ pref_match AS (
   SELECT e.id,
     (
       CASE WHEN e.category = ANY (SELECT unnest(categories) FROM prefs) THEN 1.0 ELSE 0.0 END +
-      CASE WHEN e.work_mode::text = ANY (SELECT unnest(work_modes::text[]) FROM prefs) THEN 0.5 ELSE 0.0 END
+      CASE WHEN e.work_mode::text = ANY (SELECT unnest(work_modes::text[]) FROM prefs) THEN 0.5 ELSE 0.0 END +
+      CASE WHEN e.shift IS NOT NULL AND e.shift = ANY (SELECT unnest(shifts) FROM prefs) THEN 0.8 ELSE 0.0 END
     ) AS pref_score,
     ROW_NUMBER() OVER (ORDER BY e.published_at DESC NULLS LAST) AS pref_rank
   FROM eligible e
@@ -195,6 +215,16 @@ SELECT
   j.employment_type::text,
   j.salary_min,
   j.salary_max,
+  j.salary_currency,
+  j.pay_unit,
+  j.shift,
+  j.hours_per_week,
+  j.headcount,
+  j.neighborhood,
+  j.site_name,
+  j.license_note,
+  j.hiring_this_week,
+  j.experience_none,
   to_char(j.published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS published_at,
   s.final_score,
   s.distance_km,
@@ -240,6 +270,8 @@ func RunSearch(ctx context.Context, pool *pgxpool.Pool, p Params) ([]JobRow, err
 		p.RadiusKm,
 		p.Limit,
 		p.Offset,
+		strings.TrimSpace(p.Shift),
+		p.HiringThisWeek,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("search query: %w", err)
@@ -272,6 +304,9 @@ scored AS (
     (
       (SELECT COUNT(*) FROM unnest(j.tags) t WHERE t IN (SELECT tag FROM view_tags)) * 0.15 +
       CASE WHEN j.category = ANY (SELECT unnest(categories) FROM prefs) THEN 0.25 ELSE 0 END +
+      CASE WHEN j.shift IS NOT NULL AND j.shift = ANY (
+        SELECT unnest(COALESCE(shifts, '{}')) FROM user_preferences WHERE user_id = $1::uuid
+      ) THEN 0.3 ELSE 0 END +
       CASE WHEN j.published_at > NOW() - INTERVAL '14 days' THEN 0.1 ELSE 0 END
     ) AS score
   FROM jobs j
@@ -294,6 +329,16 @@ SELECT
   j.employment_type::text,
   j.salary_min,
   j.salary_max,
+  j.salary_currency,
+  j.pay_unit,
+  j.shift,
+  j.hours_per_week,
+  j.headcount,
+  j.neighborhood,
+  j.site_name,
+  j.license_note,
+  j.hiring_this_week,
+  j.experience_none,
   to_char(j.published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS published_at,
   j.score AS final_score,
   NULL::float8 AS distance_km,
@@ -322,16 +367,19 @@ func scanJobRows(rows pgx.Rows) ([]JobRow, error) {
 		var r JobRow
 		var pub *string
 		var dist *float64
-		var salMin, salMax *int32
+		var salMin, salMax, hours *int32
 		if err := rows.Scan(
 			&r.ID, &r.Slug, &r.Title, &r.CompanyName, &r.Category,
 			&r.City, &r.Region, &r.WorkMode, &r.EmploymentType,
-			&salMin, &salMax, &pub, &r.Score, &dist, &r.Saved, &r.Applied,
+			&salMin, &salMax, &r.SalaryCurrency, &r.PayUnit, &r.Shift, &hours, &r.Headcount,
+			&r.Neighborhood, &r.SiteName, &r.LicenseNote, &r.HiringThisWeek, &r.ExperienceNone,
+			&pub, &r.Score, &dist, &r.Saved, &r.Applied,
 		); err != nil {
 			return nil, err
 		}
 		r.SalaryMin = salMin
 		r.SalaryMax = salMax
+		r.HoursPerWeek = hours
 		r.PublishedAt = pub
 		if dist != nil && !math.IsNaN(*dist) {
 			rounded := math.Round(*dist*10) / 10

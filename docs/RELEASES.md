@@ -22,7 +22,7 @@ The living checklist is [FEATURES.md](FEATURES.md).
 
 Candidates search, see why a job matched, save searches, apply with screening answers, and track status. Admins edit, duplicate, preview, and run a kanban board with private notes and a CSV export.
 
-The public URL is still a single black screen with sign-in and register.
+The public URL is the AW-TEAM marketing site. Featured shift jobs and admin editing of that page are still Release 2.
 
 ## Release 2 — Public landing
 
@@ -76,7 +76,7 @@ This is the catalog these roles actually need.
 
 ## Release 8 — Team and referrals
 
-**Candidate.** Optional “a friend referred me” code. Google sign-in stays available for people who have it. Phone remains the main login.
+**Candidate.** Optional “a friend referred me” code. Google sign-in is already available. Phone remains the main login once Release 4 ships.
 
 **Admin.** Invite a recruiter. See referral source on the card. Admin sign-in can require a second factor.
 

@@ -1,43 +1,77 @@
-import { Badge, Card, Flex, Heading, Text } from "@radix-ui/themes";
+import { Clock, MapPin, Users } from "lucide-react";
 import Link from "next/link";
-import { formatUtcDate } from "@/lib/format";
+import { Tag } from "@/components/portal";
+import { SHIFT_LABEL } from "@/lib/forms/schemas";
+import { formatAgo, formatLocation, payParts } from "@/lib/format";
 import type { JobListItem } from "@/lib/types/api";
 
-export function JobCard({ job, reasons = [] }: { job: JobListItem; reasons?: string[] }) {
+/** A list of roles: one bordered surface, one row per role. */
+export function JobList({ children }: { children: React.ReactNode }) {
+  return <ul className="divide-y divide-dash-border rounded-md border border-dash-border bg-dash-surface">{children}</ul>;
+}
+
+/**
+ * One role in a list. The whole row opens the role; `action` sits beside it for things like
+ * removing a saved job. `reasons` says why this role is shown to this candidate.
+ */
+export function JobCard({ job, reasons = [], action }: { job: JobListItem; reasons?: string[]; action?: React.ReactNode }) {
+  const pay = payParts(job);
+  const shift = job.shift ? `${SHIFT_LABEL[job.shift] ?? job.shift} shift` : null;
   return (
-    <Card asChild>
-      <Link href={`/dashboard/jobs/${job.slug}`}>
-        <Flex direction="column" gap="2">
-          <Flex justify="between" align="start" gap="3">
-            <Heading size="3">{job.title}</Heading>
-            <Flex gap="1">
-              {job.applied ? <Badge color="green">Applied</Badge> : null}
-              {job.saved ? <Badge color="amber">Saved</Badge> : null}
-            </Flex>
-          </Flex>
-          <Text size="2" color="gray">
+    <li className="flex items-stretch first:rounded-t-md last:rounded-b-md">
+      <Link
+        href={`/dashboard/jobs/${job.slug}`}
+        className="group flex min-w-0 flex-1 flex-col gap-3 px-5 py-4 transition-colors hover:bg-dash-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-champagne-ink sm:flex-row sm:items-start sm:gap-6"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 className="text-[15px] font-semibold leading-snug text-dash-text group-hover:underline group-hover:decoration-dash-line group-hover:underline-offset-4">
+              {job.title}
+            </h3>
+            {job.applied ? <Tag tone="success">Applied</Tag> : null}
+            {job.saved ? <Tag tone="neutral">Saved</Tag> : null}
+            {job.hiringThisWeek ? <Tag tone="accent">Hiring this week</Tag> : null}
+          </div>
+          <p className="mt-0.5 text-[13px] text-dash-muted-strong">
             {job.companyName} · {job.category}
-          </Text>
-          <Text size="2">
-            {[job.city, job.region].filter(Boolean).join(", ") || "Location flexible"} ·{" "}
-            {job.workMode.replace("_", " ")} · {job.employmentType.replaceAll("_", " ")}
-          </Text>
-          {(job.salaryMin || job.salaryMax) && (
-            <Text size="2" weight="medium">
-              ${job.salaryMin?.toLocaleString() ?? "?"} – ${job.salaryMax?.toLocaleString() ?? "?"}
-            </Text>
-          )}
+          </p>
+          <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-dash-text">
+            <li className="inline-flex items-center gap-1.5">
+              <MapPin size={14} strokeWidth={1.6} aria-hidden="true" className="text-dash-muted" />
+              {formatLocation(job)}
+            </li>
+            {shift || job.hoursPerWeek ? (
+              <li className="inline-flex items-center gap-1.5">
+                <Clock size={14} strokeWidth={1.6} aria-hidden="true" className="text-dash-muted" />
+                {[shift, job.hoursPerWeek ? `${job.hoursPerWeek} hrs a week` : null].filter(Boolean).join(" · ")}
+              </li>
+            ) : null}
+            {job.headcount > 1 ? (
+              <li className="inline-flex items-center gap-1.5">
+                <Users size={14} strokeWidth={1.6} aria-hidden="true" className="text-dash-muted" />
+                {job.headcount} positions
+              </li>
+            ) : null}
+          </ul>
           {reasons.length > 0 ? (
-            <Text size="1" color="indigo">
-              {reasons.join(" · ")}
-            </Text>
+            <p className="mt-2.5 text-[12.5px] font-medium text-champagne-ink">{reasons.join(" · ")}</p>
           ) : null}
-          <Text size="1" color="gray">
-            {job.publishedAt ? `Posted ${formatUtcDate(job.publishedAt)}` : "Draft"}
-            {job.distanceKm != null ? ` · ${job.distanceKm} km` : ""}
-          </Text>
-        </Flex>
+        </div>
+        <div className="shrink-0 sm:min-w-[150px] sm:text-right">
+          {pay ? (
+            <p className="text-[15px] font-semibold tabular-nums text-dash-text">
+              {pay.amount}
+              <span className="ml-1.5 text-[12.5px] font-normal text-dash-muted-strong sm:ml-0 sm:block">{pay.unit}</span>
+            </p>
+          ) : (
+            <p className="text-[13px] text-dash-muted-strong">Pay on request</p>
+          )}
+          <p className="mt-1 text-[12.5px] text-dash-muted">
+            {job.publishedAt ? `Posted ${formatAgo(job.publishedAt)}` : "Not published"}
+          </p>
+        </div>
       </Link>
-    </Card>
+      {action ? <div className="flex shrink-0 items-center border-l border-dash-border px-3">{action}</div> : null}
+    </li>
   );
 }

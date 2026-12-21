@@ -1,617 +1,1345 @@
+/**
+ * Demo data for the AW-TEAM portal: UAE workforce roles and candidates from the countries AW recruits in.
+ *
+ * Everything here is FICTIONAL and for demonstration only: the employers, the people, the phone
+ * numbers and the vacancies. None of it is a real company, candidate or job offer.
+ *
+ *   npm run db:seed              adds the demo data to an empty database
+ *   npm run db:seed -- --reset   removes all jobs, applications, alerts and the sample accounts, then rebuilds
+ *
+ * Every account signs in with the password below.
+ */
 import { hashPassword } from "../lib/auth/password";
 import { db } from "../lib/db";
 import {
+  applicationAnswers,
   applicationStatusEvents,
   applications,
+  jobQuestions,
   jobViews,
   jobs,
   notifications,
+  recruiterNotes,
   savedJobs,
+  savedSearches,
   searchEvents,
   userPreferences,
   userProfiles,
   users,
 } from "../lib/db/schema";
-import { and, eq, like } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 
 const PASSWORD = "password123";
 const ADMIN_EMAIL = process.env.INITIAL_ADMIN_EMAIL ?? "admin@agency.local";
+const RESET = process.argv.includes("--reset");
 
-type WorkMode = "remote" | "hybrid" | "onsite";
-type Employment = "full_time" | "part_time" | "contract" | "internship";
+const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const ago = (days: number, hours = 0) => new Date(Date.now() - days * DAY - hours * HOUR);
 
-const catalog: Array<{
+const SECTOR = {
+  hotels: "Hospitality & Hotels",
+  restaurants: "Restaurants & Food Services",
+  housekeeping: "Housekeeping & Cleaning",
+  logistics: "Logistics & Warehousing",
+  construction: "Construction & General Labour",
+  facilities: "Facilities & Support Services",
+} as const;
+
+type Shift = "morning" | "afternoon" | "night" | "weekend" | "split";
+type Status = "submitted" | "under_review" | "interview" | "offered" | "rejected" | "withdrawn";
+
+const PACKAGE =
+  "Provided by the employer: shared accommodation, transport between accommodation and the workplace, and medical insurance. The employer arranges the employment visa for the candidate it selects.";
+
+const PASSPORT_Q = "Do you hold a passport valid for at least 12 more months?";
+const TRAVEL_Q = "How soon could you travel after an offer?";
+
+// ---------------------------------------------------------------------------------------------
+// Jobs
+// ---------------------------------------------------------------------------------------------
+
+type DemoJob = {
   slug: string;
   title: string;
   company: string;
-  category: string;
+  site: string;
+  sector: string;
   tags: string[];
-  city: string;
-  region: string;
-  lat: number;
-  lng: number;
-  workMode: WorkMode;
-  employment: Employment;
-  salaryMin: number;
-  salaryMax: number;
+  city: "Dubai" | "Abu Dhabi";
+  area: string;
+  shift: Shift;
+  hours: number;
+  headcount: number;
+  pay: [number, number];
+  employment?: "full_time" | "contract";
+  licence?: string;
+  hiringNow?: boolean;
+  noExperience?: boolean;
+  status?: "published" | "draft" | "closed";
   daysAgo: number;
+  deadlineInDays?: number;
   description: string;
-}> = [
+  requirements: string;
+  questions?: string[];
+};
+
+const demoJobs: DemoJob[] = [
+  // Hospitality & Hotels
   {
-    slug: "seed-staff-frontend-sf",
-    title: "Staff Frontend Engineer",
-    company: "Northline Health",
-    category: "Engineering",
-    tags: ["TypeScript", "React", "Next.js"],
-    city: "San Francisco",
-    region: "CA",
-    lat: 37.7749,
-    lng: -122.4194,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 190000,
-    salaryMax: 230000,
-    daysAgo: 2,
-    description:
-      "Lead the patient-portal frontend for a Series C health company. You will own design-system decisions, mentor three engineers, and ship accessibility work that actually gets measured.",
-  },
-  {
-    slug: "seed-backend-payments-remote",
-    title: "Backend Engineer, Payments",
-    company: "Ledger & Co",
-    category: "Engineering",
-    tags: ["Go", "PostgreSQL", "Kafka"],
-    city: "Remote",
-    region: "US",
-    lat: 37.7749,
-    lng: -122.4194,
-    workMode: "remote",
-    employment: "full_time",
-    salaryMin: 160000,
-    salaryMax: 200000,
-    daysAgo: 1,
-    description:
-      "Build settlement pipelines that move money between banks without waking anyone up at 2am. Strong SQL and idempotency instincts required.",
-  },
-  {
-    slug: "seed-product-designer-oakland",
-    title: "Product Designer",
-    company: "Harbor Studio",
-    category: "Design",
-    tags: ["Figma", "Research", "Design systems"],
-    city: "Oakland",
-    region: "CA",
-    lat: 37.8044,
-    lng: -122.2712,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 140000,
-    salaryMax: 170000,
-    daysAgo: 5,
-    description:
-      "Design hiring tools used by recruiters who live in the product all day. You will run weekly research with agency staff and ship flows, not decks.",
-  },
-  {
-    slug: "seed-data-analyst-nyc",
-    title: "Data Analyst",
-    company: "Metro Retail Group",
-    category: "Data",
-    tags: ["SQL", "dbt", "Looker"],
-    city: "New York",
-    region: "NY",
-    lat: 40.7128,
-    lng: -74.006,
-    workMode: "onsite",
-    employment: "full_time",
-    salaryMin: 110000,
-    salaryMax: 140000,
-    daysAgo: 8,
-    description:
-      "Own weekly merchandising dashboards and the definitions behind them. You will sit with store ops, not just the data team.",
-  },
-  {
-    slug: "seed-recruiter-coordinator",
-    title: "Recruiting Coordinator",
-    company: "Hiring Agency",
-    category: "Operations",
-    tags: ["Scheduling", "ATS", "Candidate experience"],
-    city: "Austin",
-    region: "TX",
-    lat: 30.2672,
-    lng: -97.7431,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 70000,
-    salaryMax: 90000,
+    slug: "aw-room-attendant-marsa-creek",
+    title: "Room Attendant",
+    company: "Marsa Creek Hotel",
+    site: "Marsa Creek Hotel, 312 rooms",
+    sector: SECTOR.hotels,
+    tags: ["hotel", "housekeeping", "rooms", "guest-service"],
+    city: "Dubai",
+    area: "Deira",
+    shift: "morning",
+    hours: 48,
+    headcount: 12,
+    pay: [1500, 1800],
+    employment: "contract",
+    hiringNow: true,
     daysAgo: 3,
     description:
-      "Keep interview loops moving for a boutique agency. You will own calendar hygiene, candidate updates, and the tone of every rejection note.",
+      "Clean and prepare 14 to 16 guest rooms a shift to the hotel's standard: beds, bathrooms, amenities and minibar checks. You work in a floor team with a supervisor and report maintenance faults and lost property the same day.\n\n" +
+      PACKAGE,
+    requirements:
+      "At least 1 year as a room attendant or housekeeper in a hotel, serviced apartment or guest house.\nBasic spoken English.\nAble to stand, bend and lift through a full shift.\nTwo-year contract, six working days a week.",
+    questions: ["How many years have you worked in hotel housekeeping?", PASSPORT_Q, TRAVEL_Q],
   },
   {
-    slug: "seed-ml-engineer-seattle",
-    title: "Machine Learning Engineer",
-    company: "Fjord Labs",
-    category: "Engineering",
-    tags: ["Python", "PyTorch", "Feature stores"],
-    city: "Seattle",
-    region: "WA",
-    lat: 47.6062,
-    lng: -122.3321,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 180000,
-    salaryMax: 220000,
-    daysAgo: 4,
-    description:
-      "Ship ranking models for a job marketplace. You will work with retrieval engineers and care about offline/online metric gaps.",
-  },
-  {
-    slug: "seed-ios-contractor",
-    title: "iOS Engineer (Contract)",
-    company: "Fieldnote",
-    category: "Engineering",
-    tags: ["Swift", "SwiftUI"],
-    city: "Remote",
-    region: "US",
-    lat: 34.0522,
-    lng: -118.2437,
-    workMode: "remote",
+    slug: "aw-front-desk-agent-corniche-gardens",
+    title: "Front Desk Agent",
+    company: "Corniche Gardens Hotel",
+    site: "Corniche Gardens Hotel",
+    sector: SECTOR.hotels,
+    tags: ["hotel", "front-office", "reception", "guest-service", "english"],
+    city: "Abu Dhabi",
+    area: "Corniche",
+    shift: "split",
+    hours: 48,
+    headcount: 4,
+    pay: [3000, 3800],
     employment: "contract",
-    salaryMin: 160000,
-    salaryMax: 190000,
     daysAgo: 6,
     description:
-      "Six-month contract to rebuild the offline capture flow in a field-research app. Comp is listed as an annualized range.",
+      "Welcome guests, check them in and out, take payments and answer questions at the desk and by phone. Shifts rotate between morning, afternoon and night across the month.\n\n" +
+      PACKAGE,
+    requirements:
+      "2 years on a hotel front desk or in guest relations.\nFluent English; Arabic or French is an advantage.\nComfortable with a property management system such as Opera.\nA diploma in hospitality is an advantage, not a requirement.",
+    questions: ["Which property management systems have you used?", PASSPORT_Q],
   },
   {
-    slug: "seed-customer-success-denver",
-    title: "Customer Success Manager",
-    company: "Brightpath",
-    category: "Customer",
-    tags: ["SaaS", "Onboarding", "QBRs"],
-    city: "Denver",
-    region: "CO",
-    lat: 39.7392,
-    lng: -104.9903,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 95000,
-    salaryMax: 120000,
+    slug: "aw-bell-attendant-palm-court",
+    title: "Bell Attendant",
+    company: "Palm Court Residences",
+    site: "Palm Court Residences",
+    sector: SECTOR.hotels,
+    tags: ["hotel", "front-office", "guest-service", "luggage"],
+    city: "Dubai",
+    area: "Dubai Marina",
+    shift: "afternoon",
+    hours: 48,
+    headcount: 3,
+    pay: [1600, 2000],
+    noExperience: true,
     daysAgo: 9,
     description:
-      "Own a book of mid-market customers after implementation. Travel is about one week a quarter.",
+      "Greet guests at the entrance, handle luggage, escort guests to their apartments and help the concierge with deliveries and transport requests.\n\n" +
+      PACKAGE,
+    requirements:
+      "No hotel experience needed: training is given on site.\nConversational English.\nPolite, well presented and comfortable on your feet for a full shift.",
   },
   {
-    slug: "seed-security-engineer",
-    title: "Application Security Engineer",
-    company: "Northline Health",
-    category: "Engineering",
-    tags: ["AppSec", "Threat modeling", "Go"],
-    city: "Remote",
-    region: "US",
-    lat: 41.8781,
-    lng: -87.6298,
-    workMode: "remote",
-    employment: "full_time",
-    salaryMin: 170000,
-    salaryMax: 210000,
-    daysAgo: 0,
+    slug: "aw-laundry-attendant-marsa-creek",
+    title: "Laundry Attendant",
+    company: "Marsa Creek Hotel",
+    site: "Marsa Creek Hotel, central laundry",
+    sector: SECTOR.hotels,
+    tags: ["hotel", "laundry", "housekeeping", "linen"],
+    city: "Dubai",
+    area: "Deira",
+    shift: "night",
+    hours: 48,
+    headcount: 5,
+    pay: [1300, 1600],
+    noExperience: true,
+    hiringNow: true,
+    daysAgo: 2,
     description:
-      "Review services that touch PHI. You will pair with product teams instead of filing tickets into a void.",
+      "Sort, wash, press and fold hotel linen and guest laundry in the central laundry. You operate washer-extractors, tumble dryers and a flatwork ironer after training.\n\n" +
+      PACKAGE,
+    requirements:
+      "Experience in a hotel or commercial laundry is an advantage.\nAble to work nights in a warm environment.\nBasic English for safety instructions.",
   },
+
+  // Restaurants & Food Services
   {
-    slug: "seed-content-strategist",
-    title: "Content Strategist",
-    company: "Harbor Studio",
-    category: "Marketing",
-    tags: ["Editorial", "SEO", "B2B"],
-    city: "Los Angeles",
-    region: "CA",
-    lat: 34.0522,
-    lng: -118.2437,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 105000,
-    salaryMax: 135000,
-    daysAgo: 12,
-    description:
-      "Plan the editorial calendar for a design studio that sells to hiring teams. Writing samples matter more than a portfolio of ads.",
-  },
-  {
-    slug: "seed-devops-sanjose",
-    title: "DevOps Engineer",
-    company: "Ledger & Co",
-    category: "Engineering",
-    tags: ["Kubernetes", "AWS", "Terraform"],
-    city: "San Jose",
-    region: "CA",
-    lat: 37.3382,
-    lng: -121.8863,
-    workMode: "onsite",
-    employment: "full_time",
-    salaryMin: 155000,
-    salaryMax: 185000,
-    daysAgo: 7,
-    description:
-      "Run the production cluster for a payments company that cannot miss a settlement window. On-call is one week in six.",
-  },
-  {
-    slug: "seed-pm-fintech",
-    title: "Product Manager, Fintech",
-    company: "Ledger & Co",
-    category: "Product",
-    tags: ["Payments", "Roadmaps", "Compliance"],
-    city: "Chicago",
-    region: "IL",
-    lat: 41.8781,
-    lng: -87.6298,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 150000,
-    salaryMax: 180000,
-    daysAgo: 3,
-    description:
-      "Own the merchant payouts surface. You will write specs that engineers can implement without a follow-up meeting.",
-  },
-  {
-    slug: "seed-intern-data",
-    title: "Data Internship, Summer",
-    company: "Metro Retail Group",
-    category: "Data",
-    tags: ["SQL", "Python", "Internship"],
-    city: "New York",
-    region: "NY",
-    lat: 40.758,
-    lng: -73.9855,
-    workMode: "onsite",
-    employment: "internship",
-    salaryMin: 72000,
-    salaryMax: 90000,
+    slug: "aw-commis-chef-saffron-table",
+    title: "Commis Chef",
+    company: "Saffron Table Restaurants",
+    site: "Saffron Table, Downtown kitchen",
+    sector: SECTOR.restaurants,
+    tags: ["kitchen", "chef", "food-prep", "restaurant"],
+    city: "Dubai",
+    area: "Downtown Dubai",
+    shift: "split",
+    hours: 54,
+    headcount: 6,
+    pay: [1800, 2400],
+    employment: "contract",
+    licence: "Basic food hygiene certificate (training arranged if you do not hold one)",
+    hiringNow: true,
     daysAgo: 1,
     description:
-      "Twelve-week internship supporting the analytics team. Pay is listed as an annualized range. Return offer is real if the work is.",
+      "Prepare mise en place for the hot and cold sections, cook to the recipe cards during service and keep your station clean and labelled. You report to the chef de partie.\n\n" +
+      PACKAGE +
+      " Duty meals are included.",
+    requirements:
+      "2 years in a restaurant or hotel kitchen.\nKnife skills and knowledge of basic food safety.\nAble to work split shifts, weekends and public holidays.",
+    questions: ["Which kitchen sections have you worked on?", PASSPORT_Q, TRAVEL_Q],
   },
   {
-    slug: "seed-nurse-recruiter",
-    title: "Healthcare Recruiter",
-    company: "Hiring Agency",
-    category: "Operations",
-    tags: ["Nursing", "Sourcing", "Outreach"],
-    city: "Phoenix",
-    region: "AZ",
-    lat: 33.4484,
-    lng: -112.074,
-    workMode: "remote",
-    employment: "full_time",
-    salaryMin: 80000,
-    salaryMax: 110000,
+    slug: "aw-waiter-waitress-saffron-table",
+    title: "Waiter / Waitress",
+    company: "Saffron Table Restaurants",
+    site: "Saffron Table, Jumeirah",
+    sector: SECTOR.restaurants,
+    tags: ["restaurant", "service", "waiter", "guest-service", "english"],
+    city: "Dubai",
+    area: "Jumeirah",
+    shift: "afternoon",
+    hours: 54,
+    headcount: 8,
+    pay: [1800, 2300],
+    daysAgo: 5,
+    description:
+      "Take orders, serve food and drinks and look after a section of six to eight tables through lunch and dinner service. Service charge is shared among the team on top of the salary.\n\n" +
+      PACKAGE,
+    requirements:
+      "1 year of table service in a restaurant, café or hotel.\nGood spoken English.\nFriendly, quick and steady under pressure.",
+    questions: ["Describe the busiest restaurant you have worked in.", PASSPORT_Q],
+  },
+  {
+    slug: "aw-barista-blue-dhow",
+    title: "Barista",
+    company: "Blue Dhow Coffee",
+    site: "Blue Dhow Coffee, Reem Island",
+    sector: SECTOR.restaurants,
+    tags: ["cafe", "barista", "coffee", "service", "english"],
+    city: "Abu Dhabi",
+    area: "Al Reem Island",
+    shift: "morning",
+    hours: 48,
+    headcount: 4,
+    pay: [2200, 2800],
+    daysAgo: 8,
+    description:
+      "Make espresso-based drinks to the café's recipes, run the till and keep the bar clean and stocked. You open the café with one colleague on morning shifts.\n\n" +
+      PACKAGE,
+    requirements:
+      "1 year as a barista on a commercial espresso machine.\nGood spoken English.\nLatte art is an advantage.",
+  },
+  {
+    slug: "aw-kitchen-steward-blue-dhow-catering",
+    title: "Kitchen Steward",
+    company: "Blue Dhow Catering",
+    site: "Blue Dhow central kitchen",
+    sector: SECTOR.restaurants,
+    tags: ["kitchen", "steward", "dishwashing", "cleaning"],
+    city: "Abu Dhabi",
+    area: "Mussafah",
+    shift: "night",
+    hours: 48,
+    headcount: 10,
+    pay: [1200, 1500],
+    noExperience: true,
+    hiringNow: true,
     daysAgo: 4,
     description:
-      "Source registered nurses for hospital clients across the Southwest. Base plus placement bonus.",
+      "Wash pots, pans and service equipment, keep the kitchen floors and walk-in fridges clean and move deliveries into storage. You work with a team of eight stewards on each shift.\n\n" +
+      PACKAGE +
+      " Duty meals are included.",
+    requirements:
+      "No experience needed.\nAble to lift up to 20 kg and work nights.\nBasic English for hygiene and safety instructions.",
+    questions: [PASSPORT_Q],
+  },
+
+  // Housekeeping & Cleaning
+  {
+    slug: "aw-housekeeping-supervisor-palm-court",
+    title: "Housekeeping Supervisor",
+    company: "Palm Court Residences",
+    site: "Palm Court Residences, 180 apartments",
+    sector: SECTOR.housekeeping,
+    tags: ["housekeeping", "supervisor", "rooms", "hotel", "team-lead"],
+    city: "Dubai",
+    area: "Dubai Marina",
+    shift: "morning",
+    hours: 48,
+    headcount: 2,
+    pay: [2800, 3400],
+    employment: "contract",
+    daysAgo: 7,
+    description:
+      "Lead a team of ten room attendants across four floors. You assign rooms, inspect them before release, order linen and supplies and train new starters.\n\n" +
+      PACKAGE,
+    requirements:
+      "3 years in hotel housekeeping, with at least 1 year leading a team.\nGood spoken and written English.\nConfident with room inspection standards and stock control.",
+    questions: ["How many people have you supervised, and for how long?", PASSPORT_Q, TRAVEL_Q],
   },
   {
-    slug: "seed-closed-role",
-    title: "Engineering Manager (Filled)",
-    company: "Fjord Labs",
-    category: "Engineering",
-    tags: ["Management"],
-    city: "Seattle",
-    region: "WA",
-    lat: 47.6062,
-    lng: -122.3321,
-    workMode: "hybrid",
-    employment: "full_time",
-    salaryMin: 200000,
-    salaryMax: 240000,
-    daysAgo: 20,
-    description: "This role is closed and should not appear in candidate search.",
+    slug: "aw-public-area-cleaner-sandstone",
+    title: "Public Area Cleaner",
+    company: "Sandstone Cleaning Services",
+    site: "Shopping mall contract",
+    sector: SECTOR.housekeeping,
+    tags: ["cleaning", "housekeeping", "public-area", "mall"],
+    city: "Dubai",
+    area: "Al Barsha",
+    shift: "afternoon",
+    hours: 48,
+    headcount: 20,
+    pay: [1100, 1300],
+    noExperience: true,
+    hiringNow: true,
+    daysAgo: 2,
+    description:
+      "Keep the mall's walkways, washrooms and food court clean through the trading day. You use floor scrubbers and cleaning chemicals after training and work in a zone team with a supervisor.\n\n" +
+      PACKAGE,
+    requirements:
+      "No experience needed.\nBasic English.\nReliable and comfortable working in a busy public place.",
+    questions: [PASSPORT_Q, TRAVEL_Q],
+  },
+  {
+    slug: "aw-residential-cleaner-sandstone",
+    title: "Residential Cleaner",
+    company: "Sandstone Cleaning Services",
+    site: "Home cleaning teams, Abu Dhabi",
+    sector: SECTOR.housekeeping,
+    tags: ["cleaning", "housekeeping", "residential", "homes"],
+    city: "Abu Dhabi",
+    area: "Khalifa City",
+    shift: "morning",
+    hours: 48,
+    headcount: 8,
+    pay: [1400, 1700],
+    daysAgo: 11,
+    description:
+      "Clean villas and apartments in teams of two, travelling between bookings in the company vehicle. Work includes dusting, floors, kitchens, bathrooms and ironing.\n\n" +
+      PACKAGE,
+    requirements:
+      "1 year of cleaning or housekeeping work.\nBasic spoken English, enough to speak with the customer.\nCareful with customers' homes and belongings.",
+  },
+
+  // Logistics & Warehousing
+  {
+    slug: "aw-warehouse-picker-harbour-gate",
+    title: "Warehouse Picker / Packer",
+    company: "Harbour Gate Logistics",
+    site: "Jebel Ali distribution centre",
+    sector: SECTOR.logistics,
+    tags: ["warehouse", "picking", "packing", "logistics", "scanner"],
+    city: "Dubai",
+    area: "Jebel Ali",
+    shift: "morning",
+    hours: 54,
+    headcount: 25,
+    pay: [1500, 1900],
+    noExperience: true,
+    hiringNow: true,
+    daysAgo: 1,
+    description:
+      "Pick customer orders with a handheld scanner, pack and label them and load them for dispatch. The site handles retail and e-commerce stock and runs two shifts.\n\n" +
+      PACKAGE +
+      " Overtime is paid above 48 hours a week.",
+    requirements:
+      "No experience needed; warehouse or shop experience is an advantage.\nAble to read English labels and numbers accurately.\nAble to lift up to 20 kg and walk through a full shift.",
+    questions: [PASSPORT_Q, TRAVEL_Q],
+  },
+  {
+    slug: "aw-forklift-operator-harbour-gate",
+    title: "Forklift Operator",
+    company: "Harbour Gate Logistics",
+    site: "Jebel Ali distribution centre",
+    sector: SECTOR.logistics,
+    tags: ["warehouse", "forklift", "reach-truck", "logistics"],
+    city: "Dubai",
+    area: "Jebel Ali",
+    shift: "night",
+    hours: 54,
+    headcount: 6,
+    pay: [2300, 2900],
+    employment: "contract",
+    licence: "Forklift licence from your home country. A UAE licence is obtained after arrival.",
+    daysAgo: 5,
+    description:
+      "Operate counterbalance and reach trucks to put away pallets, replenish pick faces and load trailers. You complete daily truck checks and follow the site's traffic plan.\n\n" +
+      PACKAGE,
+    requirements:
+      "3 years operating a forklift in a warehouse or yard.\nA valid forklift licence or certificate.\nBasic English and a clean safety record.",
+    questions: ["Which forklift types have you operated, and for how many years?", PASSPORT_Q],
+  },
+  {
+    slug: "aw-delivery-driver-desert-line",
+    title: "Delivery Driver (Light Vehicle)",
+    company: "Desert Line Logistics",
+    site: "Al Quoz depot",
+    sector: SECTOR.logistics,
+    tags: ["driver", "delivery", "logistics", "van"],
+    city: "Dubai",
+    area: "Al Quoz",
+    shift: "morning",
+    hours: 54,
+    headcount: 10,
+    pay: [2600, 3400],
+    licence: "Driving licence held for 3 years or more. The UAE licence is obtained after arrival.",
+    daysAgo: 12,
+    description:
+      "Deliver parcels across Dubai in a company van, following a route on the driver app and collecting signatures. You load your own van at the depot each morning.\n\n" +
+      PACKAGE,
+    requirements:
+      "3 years of driving experience on a manual light vehicle.\nGood spoken English and able to read maps and addresses.\nA clean driving record.",
+    questions: ["How many years have you held your driving licence?", PASSPORT_Q, TRAVEL_Q],
+  },
+  {
+    slug: "aw-inventory-clerk-desert-line",
+    title: "Inventory Clerk",
+    company: "Desert Line Logistics",
+    site: "Mussafah warehouse",
+    sector: SECTOR.logistics,
+    tags: ["warehouse", "inventory", "stock", "logistics", "computer"],
+    city: "Abu Dhabi",
+    area: "Mussafah",
+    shift: "morning",
+    hours: 48,
+    headcount: 2,
+    pay: [2400, 3000],
+    daysAgo: 14,
+    description:
+      "Count stock, investigate differences and keep the warehouse system accurate. You run the daily cycle counts and prepare the weekly stock report for the warehouse manager.\n\n" +
+      PACKAGE,
+    requirements:
+      "2 years in stock control or warehouse administration.\nGood English and confident with spreadsheets.\nAccurate with numbers.",
+  },
+
+  // Construction & General Labour
+  {
+    slug: "aw-mason-khalij-build",
+    title: "Mason",
+    company: "Khalij Build Contracting",
+    site: "Residential towers project",
+    sector: SECTOR.construction,
+    tags: ["construction", "mason", "blockwork", "site"],
+    city: "Dubai",
+    area: "Business Bay",
+    shift: "morning",
+    hours: 54,
+    headcount: 30,
+    pay: [1400, 1900],
+    employment: "contract",
+    hiringNow: true,
+    daysAgo: 3,
+    description:
+      "Lay blockwork and plaster on a residential towers project, working from drawings under a foreman. Summer working hours follow the midday break rules on site.\n\n" +
+      PACKAGE,
+    requirements:
+      "3 years as a mason on building sites.\nAble to read simple drawings and levels.\nPhysically fit for outdoor work.",
+    questions: ["What kind of projects have you worked on as a mason?", PASSPORT_Q, TRAVEL_Q],
+  },
+  {
+    slug: "aw-steel-fixer-khalij-build",
+    title: "Steel Fixer",
+    company: "Khalij Build Contracting",
+    site: "Residential towers project",
+    sector: SECTOR.construction,
+    tags: ["construction", "steel-fixer", "rebar", "site"],
+    city: "Dubai",
+    area: "Business Bay",
+    shift: "morning",
+    hours: 54,
+    headcount: 20,
+    pay: [1500, 2000],
+    employment: "contract",
+    daysAgo: 10,
+    description:
+      "Cut, bend and fix reinforcement steel for slabs, columns and walls to the bar bending schedule. You work in a gang of six under a charge hand.\n\n" +
+      PACKAGE,
+    requirements:
+      "2 years as a steel fixer.\nAble to read a bar bending schedule.\nComfortable working at height with a harness.",
+  },
+  {
+    slug: "aw-general-helper-khalij-build",
+    title: "General Site Helper",
+    company: "Khalij Build Contracting",
+    site: "Yas Island villas project",
+    sector: SECTOR.construction,
+    tags: ["construction", "helper", "labour", "site"],
+    city: "Abu Dhabi",
+    area: "Yas Island",
+    shift: "morning",
+    hours: 54,
+    headcount: 40,
+    pay: [1000, 1300],
+    noExperience: true,
+    hiringNow: true,
+    daysAgo: 4,
+    description:
+      "Support the trades on a villas project: move materials, mix mortar, clear work areas and help with loading and unloading. A safety induction is given before you start on site.\n\n" +
+      PACKAGE,
+    requirements:
+      "No experience needed.\nPhysically fit for outdoor manual work.\nAble to follow safety instructions in basic English.",
+    questions: [PASSPORT_Q],
+  },
+
+  // Facilities & Support Services
+  {
+    slug: "aw-maintenance-technician-bayline",
+    title: "Maintenance Technician (Electrical)",
+    company: "Bayline Facilities Management",
+    site: "Commercial towers portfolio",
+    sector: SECTOR.facilities,
+    tags: ["facilities", "maintenance", "electrician", "technician"],
+    city: "Dubai",
+    area: "Business Bay",
+    shift: "split",
+    hours: 48,
+    headcount: 5,
+    pay: [2500, 3200],
+    employment: "contract",
+    licence: "Trade certificate or diploma in electrical installation",
+    daysAgo: 6,
+    description:
+      "Carry out planned and reactive electrical maintenance in office towers: lighting, distribution boards, small power and basic fault finding. Shifts rotate and include an on-call rota.\n\n" +
+      PACKAGE,
+    requirements:
+      "4 years as an electrician in buildings or facilities maintenance.\nA trade certificate or diploma.\nBasic English for work orders and safety permits.",
+    questions: ["Describe the electrical maintenance work you do now.", PASSPORT_Q, TRAVEL_Q],
+  },
+  {
+    slug: "aw-security-officer-bayline",
+    title: "Security Officer",
+    company: "Bayline Facilities Management",
+    site: "Residential community",
+    sector: SECTOR.facilities,
+    tags: ["facilities", "security", "guard", "access-control"],
+    city: "Dubai",
+    area: "Al Barsha",
+    shift: "night",
+    hours: 54,
+    headcount: 12,
+    pay: [2200, 2600],
+    licence: "Security licensing course completed after arrival, arranged by the employer",
+    daysAgo: 13,
+    description:
+      "Control access at the gate house, patrol the community, monitor CCTV and write the shift report. You work twelve-hour shifts on a rotating pattern.\n\n" +
+      PACKAGE,
+    requirements:
+      "1 year in security, the police or the armed forces is an advantage.\nGood spoken and written English.\nMinimum height and fitness standards apply for licensing.",
+  },
+  {
+    slug: "aw-office-assistant-bayline",
+    title: "Office Assistant",
+    company: "Bayline Facilities Management",
+    site: "Client offices, Al Reem Island",
+    sector: SECTOR.facilities,
+    tags: ["facilities", "office", "pantry", "support"],
+    city: "Abu Dhabi",
+    area: "Al Reem Island",
+    shift: "morning",
+    hours: 48,
+    headcount: 6,
+    pay: [1400, 1700],
+    noExperience: true,
+    daysAgo: 9,
+    deadlineInDays: 10,
+    description:
+      "Look after the pantry and meeting rooms in a client's offices: prepare tea and coffee, set up rooms, receive deliveries and keep shared areas tidy.\n\n" +
+      PACKAGE,
+    requirements:
+      "No experience needed; office or hotel service experience is an advantage.\nConversational English.\nWell presented and discreet.",
+  },
+
+  // One draft and one closed role, so the recruiter list shows every state.
+  {
+    slug: "aw-pool-attendant-corniche-gardens",
+    title: "Pool & Beach Attendant",
+    company: "Corniche Gardens Hotel",
+    site: "Corniche Gardens Hotel",
+    sector: SECTOR.hotels,
+    tags: ["hotel", "pool", "guest-service"],
+    city: "Abu Dhabi",
+    area: "Corniche",
+    shift: "morning",
+    hours: 48,
+    headcount: 4,
+    pay: [1600, 1900],
+    status: "draft",
+    daysAgo: 0,
+    description:
+      "Set up sun loungers and towels, serve guests around the pool and keep the pool deck clean and safe. Draft: waiting for the employer to confirm the start date.\n\n" +
+      PACKAGE,
+    requirements: "Conversational English.\nAble to swim.\nHotel experience is an advantage.",
+  },
+  {
+    slug: "aw-banquet-server-marsa-creek",
+    title: "Banquet Server",
+    company: "Marsa Creek Hotel",
+    site: "Marsa Creek Hotel, events",
+    sector: SECTOR.restaurants,
+    tags: ["hotel", "banquet", "service", "events"],
+    city: "Dubai",
+    area: "Deira",
+    shift: "weekend",
+    hours: 48,
+    headcount: 10,
+    pay: [1500, 1800],
+    status: "closed",
+    daysAgo: 28,
+    description:
+      "Set up function rooms and serve food and drinks at weddings, conferences and banquets.\n\n" + PACKAGE,
+    requirements: "1 year in banqueting or restaurant service.\nBasic English.",
   },
 ];
 
-async function upsertUser(input: {
+const CITY: Record<DemoJob["city"], { lat: number; lng: number }> = {
+  Dubai: { lat: 25.2048, lng: 55.2708 },
+  "Abu Dhabi": { lat: 24.4539, lng: 54.3773 },
+};
+
+// ---------------------------------------------------------------------------------------------
+// People
+// ---------------------------------------------------------------------------------------------
+
+type DemoUser = {
   email: string;
-  role: "admin" | "user";
-  passwordHash: string;
-  profile: {
-    displayName: string;
-    headline?: string;
-    city: string;
-    region: string;
-    lat: number;
-    lng: number;
-    skills?: string[];
-    yearsExperience?: number;
-  };
-  preferences?: {
-    workModes: WorkMode[];
-    employmentTypes: Employment[];
-    categories: string[];
-    salaryMin: number;
-    salaryMax: number;
-  };
-}) {
-  let [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, input.email))
-    .limit(1);
+  name: string;
+  headline: string;
+  city: string;
+  area: string;
+  country: string;
+  phone: string;
+  languages: string[];
+  skills: string[];
+  years: number;
+  sectors: string[];
+  shifts: Shift[];
+  pay: [number, number];
+  joinedDaysAgo: number;
+};
+
+const candidates: DemoUser[] = [
+  {
+    email: "seeker@example.com",
+    name: "Amina Wanjiru",
+    headline: "Room attendant with 3 years in a Nairobi business hotel",
+    city: "Nairobi",
+    area: "Kasarani",
+    country: "Kenya",
+    phone: "+254 700 100 201",
+    languages: ["English", "Swahili"],
+    skills: ["Room cleaning", "Linen and laundry", "Guest service", "Stock checks"],
+    years: 3,
+    sectors: [SECTOR.housekeeping, SECTOR.hotels],
+    shifts: ["morning", "afternoon"],
+    pay: [1500, 2200],
+    joinedDaysAgo: 21,
+  },
+  {
+    email: "joseph.okello@example.com",
+    name: "Joseph Okello",
+    headline: "Forklift operator, 5 years in a beverage distribution warehouse",
+    city: "Kampala",
+    area: "Nakawa",
+    country: "Uganda",
+    phone: "+256 700 100 202",
+    languages: ["English", "Luganda", "Swahili"],
+    skills: ["Counterbalance forklift", "Reach truck", "Pallet put-away", "Loading"],
+    years: 5,
+    sectors: [SECTOR.logistics],
+    shifts: ["morning", "night"],
+    pay: [2200, 3000],
+    joinedDaysAgo: 18,
+  },
+  {
+    email: "neema.mushi@example.com",
+    name: "Neema Mushi",
+    headline: "Waitress and barista from a safari lodge in Arusha",
+    city: "Arusha",
+    area: "Njiro",
+    country: "Tanzania",
+    phone: "+255 700 100 203",
+    languages: ["English", "Swahili"],
+    skills: ["Table service", "Espresso bar", "Till and payments", "Upselling"],
+    years: 2,
+    sectors: [SECTOR.restaurants, SECTOR.hotels],
+    shifts: ["morning", "afternoon", "weekend"],
+    pay: [1800, 2600],
+    joinedDaysAgo: 16,
+  },
+  {
+    email: "jc.habimana@example.com",
+    name: "Jean-Claude Habimana",
+    headline: "Commis chef, 4 years on the hot section of a Kigali hotel",
+    city: "Kigali",
+    area: "Kicukiro",
+    country: "Rwanda",
+    phone: "+250 700 100 204",
+    languages: ["French", "English", "Kinyarwanda"],
+    skills: ["Hot section", "Grill", "Mise en place", "Food safety"],
+    years: 4,
+    sectors: [SECTOR.restaurants],
+    shifts: ["afternoon", "night", "weekend"],
+    pay: [1800, 2600],
+    joinedDaysAgo: 15,
+  },
+  {
+    email: "grace.achieng@example.com",
+    name: "Grace Achieng",
+    headline: "Front desk agent with a diploma in hospitality management",
+    city: "Kisumu",
+    area: "Milimani",
+    country: "Kenya",
+    phone: "+254 700 100 205",
+    languages: ["English", "Swahili", "Luo"],
+    skills: ["Check-in and check-out", "Opera PMS", "Reservations", "Cash handling"],
+    years: 3,
+    sectors: [SECTOR.hotels],
+    shifts: ["morning", "afternoon", "night"],
+    pay: [2800, 3800],
+    joinedDaysAgo: 14,
+  },
+  {
+    email: "emmanuel.ndayisenga@example.com",
+    name: "Emmanuel Ndayisenga",
+    headline: "Mason with 6 years on residential and school building sites",
+    city: "Bujumbura",
+    area: "Kinindo",
+    country: "Burundi",
+    phone: "+257 700 100 206",
+    languages: ["French", "Kirundi", "Swahili"],
+    skills: ["Blockwork", "Plastering", "Reading drawings", "Formwork"],
+    years: 6,
+    sectors: [SECTOR.construction],
+    shifts: ["morning"],
+    pay: [1400, 2000],
+    joinedDaysAgo: 12,
+  },
+  {
+    email: "patrick.mukendi@example.com",
+    name: "Patrick Mukendi",
+    headline: "Building electrician, 7 years in maintenance for a mining contractor",
+    city: "Lubumbashi",
+    area: "Kampemba",
+    country: "DR Congo",
+    phone: "+243 700 100 207",
+    languages: ["French", "Swahili", "English"],
+    skills: ["Distribution boards", "Lighting", "Fault finding", "Planned maintenance"],
+    years: 7,
+    sectors: [SECTOR.facilities, SECTOR.construction],
+    shifts: ["morning", "afternoon", "night"],
+    pay: [2500, 3400],
+    joinedDaysAgo: 11,
+  },
+  {
+    email: "fatuma.hassan@example.com",
+    name: "Fatuma Hassan",
+    headline: "Cleaner at a Mombasa shopping centre for the past year",
+    city: "Mombasa",
+    area: "Nyali",
+    country: "Kenya",
+    phone: "+254 700 100 208",
+    languages: ["Swahili", "English", "Arabic"],
+    skills: ["Floor care", "Washroom cleaning", "Cleaning chemicals"],
+    years: 1,
+    sectors: [SECTOR.housekeeping, SECTOR.facilities],
+    shifts: ["afternoon", "night"],
+    pay: [1100, 1500],
+    joinedDaysAgo: 9,
+  },
+  {
+    email: "samuel.mwangi@example.com",
+    name: "Samuel Mwangi",
+    headline: "Delivery driver, 8 years on light vans across the Rift Valley",
+    city: "Nakuru",
+    area: "Lanet",
+    country: "Kenya",
+    phone: "+254 700 100 209",
+    languages: ["English", "Swahili", "Kikuyu"],
+    skills: ["Light vehicle driving", "Route planning", "Customer handover", "Vehicle checks"],
+    years: 8,
+    sectors: [SECTOR.logistics],
+    shifts: ["morning", "afternoon"],
+    pay: [2600, 3400],
+    joinedDaysAgo: 8,
+  },
+  {
+    email: "aisha.nakato@example.com",
+    name: "Aisha Nakato",
+    headline: "School leaver looking for a first job in a kitchen or hotel",
+    city: "Entebbe",
+    area: "Kitoro",
+    country: "Uganda",
+    phone: "+256 700 100 210",
+    languages: ["English", "Luganda"],
+    skills: ["Kitchen cleaning", "Food preparation at home"],
+    years: 0,
+    sectors: [SECTOR.restaurants, SECTOR.housekeeping],
+    shifts: ["night", "weekend"],
+    pay: [1100, 1500],
+    joinedDaysAgo: 4,
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Applications: [candidate email, job slug, applied days ago, the steps it has been through]
+// ---------------------------------------------------------------------------------------------
+
+type Step = [status: Status, daysAgo: number, note: string];
+type DemoApplication = {
+  who: string;
+  job: string;
+  note?: string;
+  steps: Step[];
+  answers?: string[];
+  recruiterNotes?: string[];
+};
+
+const demoApplications: DemoApplication[] = [
+  // Amina, the demo candidate: one of each stage.
+  {
+    who: "seeker@example.com",
+    job: "aw-room-attendant-marsa-creek",
+    note: "I clean 15 rooms a shift in my current hotel and I have trained two new attendants this year.",
+    steps: [
+      ["submitted", 2, "Application received"],
+      ["under_review", 2, "Your application is with the recruitment team"],
+      ["interview", 1, "Video interview with the hotel's executive housekeeper, Thursday 10:00 East Africa Time"],
+    ],
+    answers: ["3 years", "Yes, valid until 2031", "Within 30 days"],
+    recruiterNotes: ["Strong references from her current hotel. Speaks clear English. Shortlisted for the employer."],
+  },
+  {
+    who: "seeker@example.com",
+    job: "aw-housekeeping-supervisor-palm-court",
+    note: "I have covered for my supervisor during her leave and would like to move into a team lead role.",
+    steps: [
+      ["submitted", 5, "Application received"],
+      ["under_review", 4, "Your application is with the recruitment team"],
+    ],
+    answers: ["I have led a floor team of 4 for 2 months", "Yes, valid until 2031", "Within 30 days"],
+  },
+  {
+    who: "seeker@example.com",
+    job: "aw-laundry-attendant-marsa-creek",
+    steps: [["submitted", 0, "Application received"]],
+  },
+  {
+    who: "seeker@example.com",
+    job: "aw-waiter-waitress-saffron-table",
+    steps: [
+      ["submitted", 9, "Application received"],
+      ["under_review", 8, "Your application is with the recruitment team"],
+      ["rejected", 6, "The employer is looking for candidates with table service experience"],
+    ],
+    answers: ["I have not worked in a restaurant yet", "Yes, valid until 2031"],
+  },
+
+  // Room attendants: a full pipeline for the board.
+  {
+    who: "fatuma.hassan@example.com",
+    job: "aw-room-attendant-marsa-creek",
+    note: "I clean public areas now and want to move into hotel rooms.",
+    steps: [
+      ["submitted", 2, "Application received"],
+      ["under_review", 1, "Your application is with the recruitment team"],
+    ],
+    answers: ["None in a hotel, 1 year in a shopping centre", "Yes", "Within 45 days"],
+  },
+  {
+    who: "neema.mushi@example.com",
+    job: "aw-room-attendant-marsa-creek",
+    steps: [["submitted", 1, "Application received"]],
+    answers: ["6 months at the lodge alongside restaurant work", "Yes", "Within 60 days"],
+  },
+  {
+    who: "aisha.nakato@example.com",
+    job: "aw-room-attendant-marsa-creek",
+    steps: [
+      ["submitted", 3, "Application received"],
+      ["rejected", 2, "This role needs at least one year of housekeeping experience"],
+    ],
+    answers: ["No hotel experience yet", "Passport application in progress", "Within 90 days"],
+  },
+  {
+    who: "grace.achieng@example.com",
+    job: "aw-room-attendant-marsa-creek",
+    steps: [
+      ["submitted", 3, "Application received"],
+      ["under_review", 2, "Your application is with the recruitment team"],
+      ["interview", 2, "Video interview booked"],
+      ["offered", 0, "The hotel has made an offer. We will call you to go through the terms."],
+    ],
+    answers: ["1 year before moving to the front desk", "Yes, valid until 2030", "Within 30 days"],
+    recruiterNotes: ["Hotel liked her front desk background. Offer letter sent for review."],
+  },
+
+  // Front desk
+  {
+    who: "grace.achieng@example.com",
+    job: "aw-front-desk-agent-corniche-gardens",
+    note: "Three years on the front desk of a 90-room business hotel, including night audit.",
+    steps: [
+      ["submitted", 5, "Application received"],
+      ["under_review", 4, "Your application is with the recruitment team"],
+      ["interview", 1, "Interview with the front office manager, Monday 14:00 Gulf Standard Time"],
+    ],
+    answers: ["Opera PMS and a local system", "Yes, valid until 2030"],
+    recruiterNotes: ["Confident on the phone screen. Night audit experience is a plus for the rotating pattern."],
+  },
+  {
+    who: "neema.mushi@example.com",
+    job: "aw-front-desk-agent-corniche-gardens",
+    steps: [["submitted", 4, "Application received"]],
+    answers: ["None yet, I have used a restaurant POS", "Yes"],
+  },
+
+  // Kitchen and service
+  {
+    who: "jc.habimana@example.com",
+    job: "aw-commis-chef-saffron-table",
+    note: "I run the grill at dinner service for up to 120 covers.",
+    steps: [
+      ["submitted", 1, "Application received"],
+      ["under_review", 0, "Your application is with the recruitment team"],
+    ],
+    answers: ["Hot section and grill, some pastry cover", "Yes, valid until 2029", "Within 30 days"],
+  },
+  {
+    who: "aisha.nakato@example.com",
+    job: "aw-kitchen-steward-blue-dhow-catering",
+    note: "This would be my first job. I am ready to work nights.",
+    steps: [
+      ["submitted", 3, "Application received"],
+      ["under_review", 2, "Your application is with the recruitment team"],
+      ["interview", 1, "Phone interview booked for Wednesday"],
+    ],
+    answers: ["Passport application in progress"],
+    recruiterNotes: ["Keen and available for nights. Check passport issue date before putting forward."],
+  },
+  {
+    who: "neema.mushi@example.com",
+    job: "aw-waiter-waitress-saffron-table",
+    note: "I serve a 40-seat lodge restaurant and run the coffee bar at breakfast.",
+    steps: [
+      ["submitted", 4, "Application received"],
+      ["under_review", 3, "Your application is with the recruitment team"],
+      ["interview", 2, "Video interview with the restaurant manager"],
+      ["offered", 0, "The restaurant has made an offer. We will call you to go through the terms."],
+    ],
+    answers: ["A lodge restaurant with 40 seats, full at dinner in high season", "Yes"],
+  },
+  {
+    who: "neema.mushi@example.com",
+    job: "aw-barista-blue-dhow",
+    steps: [
+      ["submitted", 7, "Application received"],
+      ["withdrawn", 1, "Withdrawn by applicant"],
+    ],
+  },
+
+  // Warehouse and drivers
+  {
+    who: "joseph.okello@example.com",
+    job: "aw-forklift-operator-harbour-gate",
+    note: "Five years on counterbalance and reach trucks, no incidents.",
+    steps: [
+      ["submitted", 4, "Application received"],
+      ["under_review", 3, "Your application is with the recruitment team"],
+      ["interview", 1, "Practical assessment and interview booked"],
+    ],
+    answers: ["Counterbalance 5 years, reach truck 3 years", "Yes, valid until 2032"],
+    recruiterNotes: ["Licence copy received and checked. Employer wants a short video of him operating a reach truck."],
+  },
+  {
+    who: "joseph.okello@example.com",
+    job: "aw-warehouse-picker-harbour-gate",
+    steps: [["submitted", 1, "Application received"]],
+    answers: ["Yes, valid until 2032", "Within 30 days"],
+  },
+  {
+    who: "samuel.mwangi@example.com",
+    job: "aw-delivery-driver-desert-line",
+    note: "Eight years on delivery routes with a clean record. I know how to use driver apps.",
+    steps: [
+      ["submitted", 6, "Application received"],
+      ["under_review", 5, "Your application is with the recruitment team"],
+    ],
+    answers: ["12 years", "Yes, valid until 2028", "Within 45 days"],
+  },
+  {
+    who: "samuel.mwangi@example.com",
+    job: "aw-warehouse-picker-harbour-gate",
+    steps: [["submitted", 0, "Application received"]],
+    answers: ["Yes, valid until 2028", "Within 45 days"],
+  },
+  {
+    who: "fatuma.hassan@example.com",
+    job: "aw-public-area-cleaner-sandstone",
+    note: "I do this work today in a shopping centre in Mombasa.",
+    steps: [
+      ["submitted", 2, "Application received"],
+      ["under_review", 1, "Your application is with the recruitment team"],
+      ["interview", 0, "Phone interview booked for Friday"],
+    ],
+    answers: ["Yes", "Within 30 days"],
+  },
+
+  // Construction and facilities
+  {
+    who: "emmanuel.ndayisenga@example.com",
+    job: "aw-mason-khalij-build",
+    note: "Blockwork and plaster on three-storey housing and two schools.",
+    steps: [
+      ["submitted", 3, "Application received"],
+      ["under_review", 2, "Your application is with the recruitment team"],
+      ["interview", 1, "Trade test booked at the partner training centre"],
+    ],
+    answers: ["Housing blocks and two school buildings", "Yes, valid until 2030", "Within 60 days"],
+    recruiterNotes: ["Speaks French and Swahili; basic English only. Foreman on site speaks Swahili, so acceptable."],
+  },
+  {
+    who: "emmanuel.ndayisenga@example.com",
+    job: "aw-general-helper-khalij-build",
+    steps: [["submitted", 3, "Application received"]],
+    answers: ["Yes, valid until 2030"],
+  },
+  {
+    who: "patrick.mukendi@example.com",
+    job: "aw-maintenance-technician-bayline",
+    note: "Seven years of planned and reactive maintenance, including distribution boards up to 400 A.",
+    steps: [
+      ["submitted", 5, "Application received"],
+      ["under_review", 4, "Your application is with the recruitment team"],
+      ["interview", 3, "Technical interview with the facilities manager"],
+      ["offered", 1, "The employer has made an offer. We will call you to go through the terms."],
+    ],
+    answers: ["Planned maintenance and fault finding on site power and lighting", "Yes, valid until 2031", "Within 30 days"],
+    recruiterNotes: ["Trade certificate verified.", "Offer accepted verbally. Waiting for signed copy."],
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+
+async function reset() {
+  // Jobs take their applications, questions, answers, notes, saves and views with them.
+  await db.delete(jobs);
+  await db.delete(notifications);
+  await db.delete(savedSearches);
+  await db.delete(searchEvents);
+  const sampleEmails = [
+    "priya@example.com",
+    "jordan@example.com",
+    ...candidates.map((candidate) => candidate.email),
+  ];
+  await db.delete(users).where(inArray(users.email, sampleEmails));
+}
+
+async function upsertUser(email: string, role: "admin" | "user", passwordHash: string, joined: Date) {
+  let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (!user) {
-    [user] = await db
-      .insert(users)
-      .values({
-        email: input.email,
-        passwordHash: input.passwordHash,
-        role: input.role,
-      })
-      .returning();
-  }
-  const [profile] = await db
-    .select()
-    .from(userProfiles)
-    .where(eq(userProfiles.userId, user.id))
-    .limit(1);
-  if (!profile) {
-    await db.insert(userProfiles).values({ userId: user.id, ...input.profile });
-  }
-  if (input.preferences) {
-    const [prefs] = await db
-      .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.userId, user.id))
-      .limit(1);
-    if (!prefs) {
-      await db.insert(userPreferences).values({
-        userId: user.id,
-        ...input.preferences,
-      });
-    }
+    [user] = await db.insert(users).values({ email, passwordHash, role, createdAt: joined }).returning();
   }
   return user;
 }
 
-async function main() {
-  const passwordHash = await hashPassword(PASSWORD);
-
-  const admin = await upsertUser({
-    email: ADMIN_EMAIL,
-    role: "admin",
-    passwordHash,
-    profile: {
-      displayName: "Morgan Hale",
-      headline: "Agency lead",
-      city: "San Francisco",
-      region: "CA",
-      lat: 37.7749,
-      lng: -122.4194,
-    },
-  });
-
-  const alex = await upsertUser({
-    email: "seeker@example.com",
-    role: "user",
-    passwordHash,
-    profile: {
-      displayName: "Alex Rivera",
-      headline: "Full-stack engineer",
-      city: "Oakland",
-      region: "CA",
-      lat: 37.8044,
-      lng: -122.2712,
-      skills: ["TypeScript", "React", "PostgreSQL", "Go"],
-      yearsExperience: 6,
-    },
-    preferences: {
-      workModes: ["remote", "hybrid"],
-      employmentTypes: ["full_time"],
-      categories: ["Engineering", "Product"],
-      salaryMin: 150000,
-      salaryMax: 200000,
-    },
-  });
-
-  await upsertUser({
-    email: "priya@example.com",
-    role: "user",
-    passwordHash,
-    profile: {
-      displayName: "Priya Shah",
-      headline: "Product designer",
-      city: "Oakland",
-      region: "CA",
-      lat: 37.8044,
-      lng: -122.2712,
-      skills: ["Figma", "Research"],
-      yearsExperience: 4,
-    },
-    preferences: {
-      workModes: ["hybrid"],
-      employmentTypes: ["full_time"],
-      categories: ["Design"],
-      salaryMin: 130000,
-      salaryMax: 170000,
-    },
-  });
-
-  await upsertUser({
-    email: "jordan@example.com",
-    role: "user",
-    passwordHash,
-    profile: {
-      displayName: "Jordan Ellis",
-      headline: "Data analyst",
-      city: "Brooklyn",
-      region: "NY",
-      lat: 40.6782,
-      lng: -73.9442,
-      skills: ["SQL", "dbt"],
-      yearsExperience: 3,
-    },
-    preferences: {
-      workModes: ["onsite", "hybrid"],
-      employmentTypes: ["full_time"],
-      categories: ["Data"],
-      salaryMin: 100000,
-      salaryMax: 140000,
-    },
-  });
-
-  for (const job of catalog) {
-    const publishedAt = new Date(Date.now() - job.daysAgo * 86400000);
-    const status = job.slug === "seed-closed-role" ? "closed" : "published";
-    const [existing] = await db
-      .select()
-      .from(jobs)
-      .where(eq(jobs.slug, job.slug))
-      .limit(1);
-    if (existing) continue;
-    await db.insert(jobs).values({
-      slug: job.slug,
-      title: job.title,
-      companyName: job.company,
-      description: job.description,
-      requirements:
-        "Relevant experience in the listed tools. Clear writing. Authorized to work in the United States.",
-      category: job.category,
-      tags: job.tags,
-      city: job.city,
-      region: job.region,
-      country: "US",
-      lat: job.lat,
-      lng: job.lng,
-      workMode: job.workMode,
-      employmentType: job.employment,
-      salaryMin: job.salaryMin,
-      salaryMax: job.salaryMax,
-      salaryCurrency: "USD",
-      status,
-      publishedAt,
-      createdById: admin.id,
-    });
-  }
-
-  const [frontend] = await db
-    .select()
-    .from(jobs)
-    .where(eq(jobs.slug, "seed-staff-frontend-sf"))
-    .limit(1);
-  const [payments] = await db
-    .select()
-    .from(jobs)
-    .where(eq(jobs.slug, "seed-backend-payments-remote"))
-    .limit(1);
-  const [designer] = await db
-    .select()
-    .from(jobs)
-    .where(eq(jobs.slug, "seed-product-designer-oakland"))
-    .limit(1);
-
-  if (frontend && payments && designer) {
-    await ensureApplication(alex.id, frontend.id, "interview", [
-      ["submitted", "Application received"],
-      ["under_review", "Recruiter screen complete"],
-      ["interview", "Onsite loop scheduled for next Tuesday"],
-    ]);
-    await ensureApplication(alex.id, payments.id, "submitted", [
-      ["submitted", "Application received"],
-    ]);
-    await ensureApplication(alex.id, designer.id, "rejected", [
-      ["submitted", "Application received"],
-      ["under_review", "Portfolio reviewed"],
-      ["rejected", "Role needs deeper visual systems work"],
-    ]);
-
-    const alreadySaved = await db
-      .select()
-      .from(savedJobs)
-      .where(and(eq(savedJobs.userId, alex.id), eq(savedJobs.jobId, payments.id)))
-      .limit(1);
-    if (alreadySaved.length === 0) {
-      await db.insert(savedJobs).values({ userId: alex.id, jobId: payments.id });
-    }
-
-    const views = await db
-      .select()
-      .from(jobViews)
-      .where(eq(jobViews.userId, alex.id))
-      .limit(1);
-    if (views.length === 0) {
-      await db.insert(jobViews).values([
-        { userId: alex.id, jobId: frontend.id },
-        { userId: alex.id, jobId: payments.id },
-        { userId: alex.id, jobId: designer.id },
-      ]);
-      await db.insert(searchEvents).values({
-        userId: alex.id,
-        query: "react typescript",
-        filters: { category: "Engineering" },
-        resultCount: 6,
-      });
-    }
-
-    const notes = await db
-      .select()
-      .from(notifications)
-      .where(and(eq(notifications.userId, alex.id), like(notifications.title, "Application update")))
-      .limit(1);
-    if (notes.length === 0) {
-      const [interviewApp] = await db
-        .select()
-        .from(applications)
-        .where(
-          and(eq(applications.userId, alex.id), eq(applications.jobId, frontend.id)),
-        )
-        .limit(1);
-      if (interviewApp) {
-        await db.insert(notifications).values({
-          userId: alex.id,
-          title: "Application update",
-          body: "Staff Frontend Engineer is now interview.",
-          href: `/dashboard/applications/${interviewApp.id}`,
-        });
-      }
-    }
-  }
-
-  const published = await db
-    .select({ id: jobs.id })
-    .from(jobs)
-    .where(eq(jobs.status, "published"));
-
-  console.log("Seed complete.");
-  console.log(`Published jobs: ${published.length}`);
-  console.log(`Admin: ${ADMIN_EMAIL} / ${PASSWORD}`);
-  console.log(`User:  seeker@example.com / ${PASSWORD}`);
-  console.log("Also: priya@example.com, jordan@example.com / password123");
+async function setProfile(
+  userId: string,
+  profile: Omit<typeof userProfiles.$inferInsert, "userId">,
+  preferences: Omit<typeof userPreferences.$inferInsert, "userId">,
+) {
+  await db
+    .insert(userProfiles)
+    .values({ userId, ...profile })
+    .onConflictDoUpdate({ target: userProfiles.userId, set: { ...profile, updatedAt: new Date() } });
+  await db
+    .insert(userPreferences)
+    .values({ userId, ...preferences })
+    .onConflictDoUpdate({ target: userPreferences.userId, set: preferences });
 }
 
-async function ensureApplication(
-  userId: string,
-  jobId: string,
-  status: "submitted" | "interview" | "rejected",
-  timeline: Array<["submitted" | "under_review" | "interview" | "rejected", string]>,
-) {
-  const [existing] = await db
-    .select()
-    .from(applications)
-    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)))
-    .limit(1);
-  if (existing) return;
-
-  const [app] = await db
-    .insert(applications)
-    .values({ userId, jobId, status, coverNote: "Happy to walk through recent work." })
-    .returning();
-
-  let minutes = 0;
-  for (const [step, note] of timeline) {
-    await db.insert(applicationStatusEvents).values({
-      applicationId: app.id,
-      status: step,
-      note,
-      createdAt: new Date(Date.now() - (timeline.length - minutes) * 3600_000),
-    });
-    minutes += 1;
+async function main() {
+  const [existing] = await db.select({ id: jobs.id }).from(jobs).where(like(jobs.slug, "aw-%")).limit(1);
+  if (existing && !RESET) {
+    console.log("Demo data is already there. Run `npm run db:seed -- --reset` to rebuild it.");
+    return;
   }
+  if (RESET) await reset();
+
+  const passwordHash = await hashPassword(PASSWORD);
+
+  // Recruiter
+  const admin = await upsertUser(ADMIN_EMAIL, "admin", passwordHash, ago(40));
+  await setProfile(
+    admin.id,
+    {
+      displayName: "Recruitment Desk",
+      headline: "AW-TEAM recruitment team",
+      city: "Dubai",
+      region: null,
+      country: "United Arab Emirates",
+      lat: null,
+      lng: null,
+      skills: [],
+      phone: null,
+      neighborhood: null,
+      languages: ["English"],
+      yearsExperience: null,
+    },
+    { workModes: [], employmentTypes: [], categories: [], shifts: [], salaryMin: null, salaryMax: null, openToRelocate: false },
+  );
+
+  // Candidates
+  const userId = new Map<string, string>();
+  const person = new Map<string, DemoUser>();
+  for (const candidate of candidates) {
+    const user = await upsertUser(candidate.email, "user", passwordHash, ago(candidate.joinedDaysAgo));
+    userId.set(candidate.email, user.id);
+    person.set(candidate.email, candidate);
+    await setProfile(
+      user.id,
+      {
+        displayName: candidate.name,
+        headline: candidate.headline,
+        city: candidate.city,
+        region: null,
+        country: candidate.country,
+        lat: null,
+        lng: null,
+        skills: candidate.skills,
+        phone: candidate.phone,
+        neighborhood: candidate.area,
+        languages: candidate.languages,
+        yearsExperience: candidate.years,
+      },
+      {
+        workModes: ["onsite"],
+        employmentTypes: ["full_time", "contract"],
+        categories: candidate.sectors,
+        shifts: candidate.shifts.filter((shift) => shift !== "split"),
+        salaryMin: candidate.pay[0],
+        salaryMax: candidate.pay[1],
+        openToRelocate: true,
+      },
+    );
+  }
+
+  // Jobs
+  const jobId = new Map<string, string>();
+  const questionIds = new Map<string, string[]>();
+  for (const job of demoJobs) {
+    const status = job.status ?? "published";
+    const spot = CITY[job.city];
+    const published = status === "draft" ? null : ago(job.daysAgo, 3);
+    const [row] = await db
+      .insert(jobs)
+      .values({
+        slug: job.slug,
+        title: job.title,
+        description: job.description,
+        requirements: job.requirements,
+        companyName: job.company,
+        category: job.sector,
+        tags: job.tags,
+        city: job.city,
+        region: job.city,
+        country: "United Arab Emirates",
+        lat: spot.lat,
+        lng: spot.lng,
+        workMode: "onsite",
+        employmentType: job.employment ?? "full_time",
+        salaryMin: job.pay[0],
+        salaryMax: job.pay[1],
+        salaryCurrency: "AED",
+        payUnit: "month",
+        shift: job.shift,
+        hoursPerWeek: job.hours,
+        headcount: job.headcount,
+        neighborhood: job.area,
+        siteName: job.site,
+        licenseNote: job.licence ?? null,
+        hiringThisWeek: job.hiringNow ?? false,
+        experienceNone: job.noExperience ?? false,
+        status,
+        applicationDeadline: job.deadlineInDays ? new Date(Date.now() + job.deadlineInDays * DAY) : null,
+        publishedAt: published,
+        createdById: admin.id,
+        createdAt: ago(job.daysAgo, 5),
+        updatedAt: ago(Math.max(0, job.daysAgo - 1), 2),
+      })
+      .returning({ id: jobs.id });
+    jobId.set(job.slug, row.id);
+
+    if (job.questions?.length) {
+      const rows = await db
+        .insert(jobQuestions)
+        .values(job.questions.map((prompt, position) => ({ jobId: row.id, prompt, required: true, position })))
+        .returning({ id: jobQuestions.id, position: jobQuestions.position });
+      questionIds.set(
+        job.slug,
+        rows.sort((a, b) => a.position - b.position).map((question) => question.id),
+      );
+    }
+  }
+
+  // Applications, each with its timeline, answers and recruiter notes
+  const applicationId = new Map<string, string>();
+  for (const item of demoApplications) {
+    const candidate = person.get(item.who)!;
+    const first = item.steps[0];
+    const last = item.steps[item.steps.length - 1];
+    const [application] = await db
+      .insert(applications)
+      .values({
+        userId: userId.get(item.who)!,
+        jobId: jobId.get(item.job)!,
+        status: last[0],
+        coverNote: item.note ?? null,
+        phone: candidate.phone,
+        neighborhood: `${candidate.area}, ${candidate.city}`,
+        shifts: candidate.shifts.filter((shift) => shift !== "split"),
+        createdAt: ago(first[1], 6),
+        updatedAt: ago(last[1], item.steps.length > 1 ? 1 : 6),
+      })
+      .returning({ id: applications.id });
+    applicationId.set(`${item.who}|${item.job}`, application.id);
+
+    await db.insert(applicationStatusEvents).values(
+      item.steps.map(([status, daysAgo, note], index) => ({
+        applicationId: application.id,
+        status,
+        note,
+        actorId: index === 0 || status === "withdrawn" ? userId.get(item.who)! : admin.id,
+        // Later steps on the same day land later in the day.
+        createdAt: ago(daysAgo, Math.max(1, 6 - index)),
+      })),
+    );
+
+    const questions = questionIds.get(item.job) ?? [];
+    const answers = (item.answers ?? []).slice(0, questions.length);
+    if (answers.length > 0) {
+      await db
+        .insert(applicationAnswers)
+        .values(answers.map((answer, index) => ({ applicationId: application.id, questionId: questions[index], answer })));
+    }
+
+    if (item.recruiterNotes?.length) {
+      await db.insert(recruiterNotes).values(
+        item.recruiterNotes.map((body, index) => ({
+          applicationId: application.id,
+          authorId: admin.id,
+          body,
+          createdAt: ago(Math.max(0, last[1]), 3 - index),
+        })),
+      );
+    }
+  }
+
+  // The demo candidate's saved jobs, saved searches, browsing history and inbox
+  const amina = userId.get("seeker@example.com")!;
+  await db.insert(savedJobs).values([
+    { userId: amina, jobId: jobId.get("aw-residential-cleaner-sandstone")!, createdAt: ago(3) },
+    { userId: amina, jobId: jobId.get("aw-bell-attendant-palm-court")!, createdAt: ago(1) },
+  ]);
+  await db.insert(savedJobs).values([
+    { userId: userId.get("joseph.okello@example.com")!, jobId: jobId.get("aw-inventory-clerk-desert-line")!, createdAt: ago(2) },
+    { userId: userId.get("jc.habimana@example.com")!, jobId: jobId.get("aw-kitchen-steward-blue-dhow-catering")!, createdAt: ago(1) },
+  ]);
+
+  await db.insert(savedSearches).values([
+    { userId: amina, name: "Housekeeping roles in Dubai", filters: { q: "Dubai", category: SECTOR.housekeeping }, createdAt: ago(10) },
+    { userId: amina, name: "Hotel roles, morning shift", filters: { category: SECTOR.hotels, shift: "morning" }, createdAt: ago(6) },
+    { userId: userId.get("joseph.okello@example.com")!, name: "Forklift", filters: { q: "forklift" }, createdAt: ago(8) },
+  ]);
+
+  const viewed = [
+    "aw-room-attendant-marsa-creek",
+    "aw-housekeeping-supervisor-palm-court",
+    "aw-laundry-attendant-marsa-creek",
+    "aw-residential-cleaner-sandstone",
+    "aw-public-area-cleaner-sandstone",
+    "aw-bell-attendant-palm-court",
+  ];
+  await db.insert(jobViews).values(
+    viewed.map((slug, index) => ({ userId: amina, jobId: jobId.get(slug)!, viewedAt: ago(0, index * 5 + 2) })),
+  );
+  await db.insert(searchEvents).values([
+    { userId: amina, query: "room attendant", filters: { category: SECTOR.housekeeping }, resultCount: 3, createdAt: ago(2) },
+    { userId: amina, query: "", filters: { category: SECTOR.hotels, shift: "morning" }, resultCount: 2, createdAt: ago(1) },
+  ]);
+
+  const tracker = (who: string, job: string) => `/dashboard/applications/${applicationId.get(`${who}|${job}`)}`;
+  await db.insert(notifications).values([
+    {
+      userId: amina,
+      title: "Interview booked",
+      body: "Room Attendant at Marsa Creek Hotel is now at interview.",
+      href: tracker("seeker@example.com", "aw-room-attendant-marsa-creek"),
+      createdAt: ago(1, 2),
+    },
+    {
+      userId: amina,
+      title: "New job matches a saved search",
+      body: "Laundry Attendant matches “Hotel roles, morning shift”.",
+      href: "/dashboard/jobs/aw-laundry-attendant-marsa-creek",
+      createdAt: ago(2, 1),
+    },
+    {
+      userId: amina,
+      title: "Application update",
+      body: "Housekeeping Supervisor at Palm Court Residences is now under review.",
+      href: tracker("seeker@example.com", "aw-housekeeping-supervisor-palm-court"),
+      readAt: ago(3),
+      createdAt: ago(4, 2),
+    },
+    {
+      userId: amina,
+      title: "Application update",
+      body: "Waiter / Waitress at Saffron Table Restaurants: not selected this time.",
+      href: tracker("seeker@example.com", "aw-waiter-waitress-saffron-table"),
+      readAt: ago(5),
+      createdAt: ago(6, 2),
+    },
+    {
+      userId: admin.id,
+      title: "New application",
+      body: "Samuel Mwangi applied to Warehouse Picker / Packer.",
+      href: "/dashboard/admin/jobs/aw-warehouse-picker-harbour-gate/board",
+      createdAt: ago(0, 5),
+    },
+    {
+      userId: admin.id,
+      title: "New application",
+      body: "Amina Wanjiru applied to Laundry Attendant.",
+      href: "/dashboard/admin/jobs/aw-laundry-attendant-marsa-creek/board",
+      createdAt: ago(0, 6),
+    },
+    {
+      userId: admin.id,
+      title: "New application",
+      body: "Joseph Okello applied to Warehouse Picker / Packer.",
+      href: "/dashboard/admin/jobs/aw-warehouse-picker-harbour-gate/board",
+      readAt: ago(0, 20),
+      createdAt: ago(1, 4),
+    },
+  ]);
+
+  console.log(
+    `Seeded ${demoJobs.length} jobs, ${candidates.length} candidates and ${demoApplications.length} applications.\n` +
+      `Recruiter: ${ADMIN_EMAIL}   Candidate: seeker@example.com   Password for every account: ${PASSWORD}`,
+  );
 }
 
 main()

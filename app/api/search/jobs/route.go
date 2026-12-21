@@ -32,6 +32,8 @@ func GET(w http.ResponseWriter, r *http.Request) {
 		WorkMode:       q.Get("workMode"),
 		EmploymentType: q.Get("employmentType"),
 		RemoteOnly:     q.Get("remoteOnly") == "true" || q.Get("remoteOnly") == "1",
+		Shift:          q.Get("shift"),
+		HiringThisWeek: q.Get("hiringThisWeek") == "true" || q.Get("hiringThisWeek") == "1",
 		RadiusKm:       50,
 		Limit:          20,
 		Offset:         0,

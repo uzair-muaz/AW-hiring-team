@@ -17,6 +17,9 @@ import type { ApplicationSummary } from "@/lib/types/api";
 const createSchema = z.object({
   jobId: z.string().uuid(),
   coverNote: z.string().max(4000).optional(),
+  phone: z.string().min(6).max(40),
+  neighborhood: z.string().min(2).max(120),
+  shifts: z.array(z.enum(["morning", "afternoon", "night", "weekend"])).min(1),
   answers: z
     .array(z.object({ questionId: z.string().uuid(), answer: z.string().max(4000) }))
     .optional(),
@@ -34,6 +37,7 @@ export async function GET() {
         slug: jobs.slug,
         title: jobs.title,
         companyName: jobs.companyName,
+        city: jobs.city,
       },
     })
     .from(applications)
@@ -119,6 +123,9 @@ export async function POST(request: Request) {
       .set({
         status: "submitted",
         coverNote: parsed.data.coverNote ?? null,
+        phone: parsed.data.phone,
+        neighborhood: parsed.data.neighborhood,
+        shifts: parsed.data.shifts,
         updatedAt: new Date(),
       })
       .where(eq(applications.id, existing[0].id))
@@ -131,6 +138,9 @@ export async function POST(request: Request) {
         jobId: job.id,
         userId: session.sub,
         coverNote: parsed.data.coverNote ?? null,
+        phone: parsed.data.phone,
+        neighborhood: parsed.data.neighborhood,
+        shifts: parsed.data.shifts,
         status: "submitted",
       })
       .returning();

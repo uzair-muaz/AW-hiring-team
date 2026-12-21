@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AuthFrame, GoogleMark, auth } from "@/components/auth-frame";
 import { apiFetch } from "@/lib/api/fetcher";
+import { portalFeatures } from "@/lib/site";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -34,58 +36,51 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-navy px-4 text-ivory">
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-md rounded-2xl border border-ivory/15 bg-navy-2 p-8"
-      >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">AW-TEAM</p>
-        <h1 className="mt-3 text-2xl font-semibold text-ivory">Create account</h1>
-        <p className="mt-2 text-sm text-mist">
-          Already have one?{" "}
-          <Link href="/login" className="text-gold hover:underline">
+    <AuthFrame
+      headline="Your next job starts with a profile."
+      lead="Register once. Then browse the roles open in the United Arab Emirates and apply from your account."
+      points={portalFeatures}
+      title="Create your account"
+      intro={
+        <>
+          Already registered?{" "}
+          <Link href="/login" className={auth.link}>
             Sign in
           </Link>
-        </p>
-        {error && (
-          <p className="mt-4 rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        </>
+      }
+    >
+      <form onSubmit={onSubmit}>
+        {error ? (
+          <p role="alert" className={auth.error}>
             {error}
           </p>
-        )}
-        <label className="mt-6 block text-sm text-mist">
-          Name
-          <input
-            name="displayName"
-            className="mt-1 w-full rounded-lg border border-ivory/20 bg-navy px-3 py-2 text-ivory"
-          />
+        ) : null}
+        <a href="/api/auth/google?next=/dashboard/profile" className={auth.google}>
+          <GoogleMark />
+          Continue with Google
+        </a>
+        <p className={auth.divider}>or with your email</p>
+        <label className={auth.field}>
+          Full name
+          <input name="displayName" autoComplete="name" required className={auth.input} />
         </label>
-        <label className="mt-4 block text-sm text-mist">
+        <label className={auth.field}>
           Email
-          <input
-            name="email"
-            type="email"
-            required
-            className="mt-1 w-full rounded-lg border border-ivory/20 bg-navy px-3 py-2 text-ivory"
-          />
+          <input name="email" type="email" required autoComplete="email" className={auth.input} />
         </label>
-        <label className="mt-4 block text-sm text-mist">
-          Password (min 8)
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            className="mt-1 w-full rounded-lg border border-ivory/20 bg-navy px-3 py-2 text-ivory"
-          />
+        <label className={auth.field}>
+          Password
+          <input name="password" type="password" required minLength={8} autoComplete="new-password" className={auth.input} />
+          <span className={auth.hint}>At least 8 characters.</span>
         </label>
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-6 w-full rounded-lg bg-gold py-2.5 text-sm font-medium text-navy disabled:opacity-60"
-        >
-          {loading ? "Creating…" : "Create account"}
+        <button type="submit" disabled={loading} className={auth.submit}>
+          {loading ? "Creating your account…" : "Create account"}
         </button>
+        <p className={auth.note}>
+          Registering lets you apply for roles. Employers make the selection, and no stage guarantees a job offer or a visa.
+        </p>
       </form>
-    </div>
+    </AuthFrame>
   );
 }

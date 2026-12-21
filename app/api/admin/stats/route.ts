@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { count, eq, gte } from "drizzle-orm";
+import { count, desc, eq, gte, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { applications, jobs } from "@/lib/db/schema";
+import { applications, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
 import type { AdminStats } from "@/lib/types/api";
 
@@ -13,7 +13,7 @@ export async function GET() {
   startOfDay.setHours(0, 0, 0, 0);
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  const [[published], [draft], [today], [week]] = await Promise.all([
+  const [[published], [draft], [today], [week], [positions], byStatus, recent] = await Promise.all([
     db
       .select({ value: count() })
       .from(jobs)
@@ -27,13 +27,51 @@ export async function GET() {
       .select({ value: count() })
       .from(applications)
       .where(gte(applications.createdAt, weekAgo)),
+    db
+      .select({ value: sum(jobs.headcount) })
+      .from(jobs)
+      .where(eq(jobs.status, "published")),
+    db
+      .select({ status: applications.status, value: count() })
+      .from(applications)
+      .groupBy(applications.status),
+    db
+      .select({
+        id: applications.id,
+        status: applications.status,
+        createdAt: applications.createdAt,
+        applicantName: userProfiles.displayName,
+        applicantEmail: users.email,
+        jobTitle: jobs.title,
+        jobSlug: jobs.slug,
+        companyName: jobs.companyName,
+      })
+      .from(applications)
+      .innerJoin(users, eq(applications.userId, users.id))
+      .leftJoin(userProfiles, eq(users.id, userProfiles.userId))
+      .innerJoin(jobs, eq(applications.jobId, jobs.id))
+      .orderBy(desc(applications.createdAt))
+      .limit(6),
   ]);
+
+  const pipeline: AdminStats["pipeline"] = {
+    submitted: 0,
+    under_review: 0,
+    interview: 0,
+    offered: 0,
+    rejected: 0,
+    withdrawn: 0,
+  };
+  for (const row of byStatus) pipeline[row.status] = row.value;
 
   const payload: AdminStats = {
     publishedJobs: published?.value ?? 0,
     draftJobs: draft?.value ?? 0,
     applicationsToday: today?.value ?? 0,
     applicationsWeek: week?.value ?? 0,
+    openPositions: Number(positions?.value ?? 0),
+    pipeline,
+    recentApplications: recent.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
   };
 
   return NextResponse.json(payload);

@@ -24,7 +24,11 @@ export async function POST(request: Request) {
     .where(eq(users.email, parsed.data.email.toLowerCase()))
     .limit(1);
 
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+  if (user && !user.passwordHash) {
+    return NextResponse.json({ error: "This account uses Google sign-in" }, { status: 401 });
+  }
+
+  if (!user?.passwordHash || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 

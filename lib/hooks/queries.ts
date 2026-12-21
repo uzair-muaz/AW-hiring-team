@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api/fetcher";
 import { fetchJobSearch, fetchRecommendations } from "@/lib/api/search";
 import { queryKeys } from "@/lib/query-keys";
 import type {
+  AdminJob,
   AdminStats,
   ApplicationDetail,
   ApplicationSummary,
@@ -79,7 +80,7 @@ export function useAdminJobs(status?: string) {
   return useQuery({
     queryKey: queryKeys.jobs.adminList(status),
     queryFn: () =>
-      apiFetch<{ jobs: JobDetail[] }>(
+      apiFetch<{ jobs: AdminJob[] }>(
         `/api/jobs?admin=true${status ? `&status=${status}` : ""}`,
       ),
   });
@@ -117,6 +118,9 @@ export function useApplyMutation() {
     mutationFn: (input: {
       jobId: string;
       coverNote?: string;
+      phone: string;
+      neighborhood: string;
+      shifts: string[];
       answers?: Array<{ questionId: string; answer: string }>;
     }) =>
       apiFetch<{ applicationId: string }>("/api/applications", {
@@ -151,5 +155,66 @@ export function useToggleSaveMutation() {
       qc.invalidateQueries({ queryKey: queryKeys.savedJobs.all });
       qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
     },
+  });
+}
+
+export type SavedSearch = {
+  id: string;
+  name: string;
+  filters: {
+    q?: string;
+    category?: string;
+    workMode?: string;
+    remoteOnly?: boolean;
+    shift?: string;
+    hiringThisWeek?: boolean;
+  };
+  createdAt: string;
+};
+
+export function useSavedSearches() {
+  return useQuery({
+    queryKey: queryKeys.savedSearches.list(),
+    queryFn: () => apiFetch<{ searches: SavedSearch[] }>("/api/saved-searches"),
+  });
+}
+
+/** One application as a recruiter sees it: the candidate, their answers and where it stands. */
+export type AdminApplication = {
+  id: string;
+  status: ApplicationSummary["status"];
+  createdAt: string;
+  updatedAt: string;
+  coverNote: string | null;
+  phone: string | null;
+  neighborhood: string | null;
+  shifts: string[];
+  applicantEmail: string;
+  applicantName: string | null;
+  headline: string | null;
+  city: string | null;
+  country: string | null;
+  languages: string[];
+  skills: string[];
+  yearsExperience: number | null;
+  jobTitle: string;
+  answers: Array<{ prompt: string; answer: string }>;
+};
+
+export function useAdminApplications(jobId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.admin.applications(jobId ?? ""),
+    queryFn: () => apiFetch<{ applications: AdminApplication[] }>(`/api/admin/applications?jobId=${jobId}`),
+    enabled: !!jobId,
+  });
+}
+
+export type RecruiterNote = { id: string; body: string; createdAt: string; authorEmail: string | null };
+
+export function useRecruiterNotes(applicationId: string | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.admin.all, "notes", applicationId ?? ""] as const,
+    queryFn: () => apiFetch<{ notes: RecruiterNote[] }>(`/api/applications/${applicationId}/notes`),
+    enabled: !!applicationId,
   });
 }

@@ -1,46 +1,74 @@
 "use client";
 
-import { ConfirmModal } from "@/components/confirm-modal";
-import { JobCard } from "@/components/job-card";
+import { ConfirmDrawer } from "@/components/confirm-drawer";
+import { JobCard, JobList } from "@/components/job-card";
+import { EmptyState, Page, PageHeader, SkeletonRows } from "@/components/portal";
 import { useSavedJobs, useToggleSaveMutation } from "@/lib/hooks/queries";
-import { Button, Flex, Grid, Heading, Text } from "@radix-ui/themes";
+import { Button, IconButton } from "@radix-ui/themes";
+import { Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 export default function SavedJobsPage() {
   const { data, isLoading } = useSavedJobs();
   const save = useToggleSaveMutation();
-  const [pending, setPending] = useState<{ id: string; title: string } | null>(null);
+  const [pending, setPending] = useState<{ id: string; title: string; companyName: string } | null>(null);
+  const jobs = data?.jobs ?? [];
 
   return (
-    <Flex direction="column" gap="5">
-      <Heading size="6">Saved jobs</Heading>
-      {isLoading ? <Text color="gray">Loading…</Text> : null}
-      <Grid columns={{ initial: "1", md: "2" }} gap="4">
-        {data?.jobs.map((job) => (
-          <Flex key={job.id} direction="column" gap="2">
-            <JobCard job={job} />
-            <Button color="red" variant="soft" onClick={() => setPending({ id: job.id, title: job.title })}>
-              Delete
+    <Page>
+      <PageHeader title="Saved jobs" description="Roles you have kept to look at again. Saving a role does not apply for it." />
+      {isLoading ? (
+        <div className="rounded-md border border-dash-border bg-dash-surface">
+          <SkeletonRows rows={3} label="Loading saved jobs" />
+        </div>
+      ) : jobs.length === 0 ? (
+        <EmptyState
+          title="Nothing saved yet"
+          description="Use “Save for later” on a role and it will be kept here."
+          action={
+            <Button asChild>
+              <Link href="/dashboard/jobs">Find jobs</Link>
             </Button>
-          </Flex>
-        ))}
-      </Grid>
-      {!isLoading && data?.jobs.length === 0 ? <Text color="gray">Nothing saved yet.</Text> : null}
-      <ConfirmModal
+          }
+        />
+      ) : (
+        <JobList>
+          {jobs.map((job) => (
+            <JobCard
+              key={job.id}
+              job={{ ...job, saved: false }}
+              action={
+                <IconButton
+                  variant="ghost"
+                  color="gray"
+                  size="2"
+                  aria-label={`Remove ${job.title} from saved jobs`}
+                  title="Remove from saved jobs"
+                  onClick={() => setPending({ id: job.id, title: job.title, companyName: job.companyName })}
+                >
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                </IconButton>
+              }
+            />
+          ))}
+        </JobList>
+      )}
+      <ConfirmDrawer
         open={pending !== null}
-        title="Delete this saved job?"
-        description={pending ? `${pending.title} will leave your saved list.` : ""}
-        confirmLabel="Delete"
+        title="Remove from saved jobs?"
+        description="This role leaves your saved list. You can save it again at any time."
+        confirmLabel="Remove"
         pending={save.isPending}
         onCancel={() => setPending(null)}
         onConfirm={() => {
           if (!pending) return;
-          save.mutate(
-            { jobId: pending.id, saved: true },
-            { onSuccess: () => setPending(null) },
-          );
+          save.mutate({ jobId: pending.id, saved: true }, { onSuccess: () => setPending(null) });
         }}
-      />
-    </Flex>
+      >
+        <p className="text-[14px] font-semibold text-dash-text">{pending?.title}</p>
+        <p className="text-[13px] text-dash-muted-strong">{pending?.companyName}</p>
+      </ConfirmDrawer>
+    </Page>
   );
 }

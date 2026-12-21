@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { jobQuestions, jobs } from "@/lib/db/schema";
+import { applications, jobQuestions, jobs } from "@/lib/db/schema";
 import { requireAdmin, requireSession, isNextResponse } from "@/lib/auth/guards";
 import { notifySavedSearches } from "@/lib/jobs/alerts";
 import { slugifyTitle } from "@/lib/jobs/slug";
 import { toJobDetail } from "@/lib/jobs/serialize";
+import { jobShapeSchema } from "@/lib/jobs/write-schema";
 
 const createSchema = z.object({
   title: z.string().min(3),
@@ -15,8 +16,9 @@ const createSchema = z.object({
   companyName: z.string().optional(),
   category: z.string().optional(),
   tags: z.array(z.string()).optional(),
-  city: z.string().optional(),
-  region: z.string().optional(),
+  city: z.string().nullable().optional(),
+  region: z.string().nullable().optional(),
+  ...jobShapeSchema,
   country: z.string().optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
@@ -24,8 +26,8 @@ const createSchema = z.object({
   employmentType: z
     .enum(["full_time", "part_time", "contract", "internship"])
     .optional(),
-  salaryMin: z.number().int().optional(),
-  salaryMax: z.number().int().optional(),
+  salaryMin: z.number().int().nullable().optional(),
+  salaryMax: z.number().int().nullable().optional(),
   status: z.enum(["draft", "published", "closed", "archived"]).optional(),
   applicationDeadline: z.string().datetime().optional(),
   questions: z
@@ -55,8 +57,20 @@ export async function GET(request: Request) {
             .orderBy(desc(jobs.updatedAt))
         : await db.select().from(jobs).orderBy(desc(jobs.updatedAt));
 
+    // Live applications per job, so the list can show how full each pipeline is.
+    const counts = await db
+      .select({ jobId: applications.jobId, value: count() })
+      .from(applications)
+      .where(ne(applications.status, "withdrawn"))
+      .groupBy(applications.jobId);
+    const byJob = new Map(counts.map((row) => [row.jobId, row.value]));
+
     return NextResponse.json({
-      jobs: rows.map((j) => toJobDetail(j)),
+      jobs: rows.map((j) => ({
+        ...toJobDetail(j),
+        updatedAt: j.updatedAt.toISOString(),
+        applicationCount: byJob.get(j.id) ?? 0,
+      })),
     });
   }
 
@@ -99,6 +113,16 @@ export async function POST(request: Request) {
       employmentType: data.employmentType ?? "full_time",
       salaryMin: data.salaryMin,
       salaryMax: data.salaryMax,
+      salaryCurrency: data.salaryCurrency ?? "AED",
+      payUnit: data.payUnit ?? "month",
+      shift: data.shift,
+      hoursPerWeek: data.hoursPerWeek,
+      headcount: data.headcount ?? 1,
+      neighborhood: data.neighborhood,
+      siteName: data.siteName,
+      licenseNote: data.licenseNote,
+      hiringThisWeek: data.hiringThisWeek ?? false,
+      experienceNone: data.experienceNone ?? false,
       status,
       publishedAt: status === "published" ? new Date() : null,
       applicationDeadline: data.applicationDeadline

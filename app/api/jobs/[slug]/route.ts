@@ -11,6 +11,7 @@ import {
 import { requireAdmin, requireSession, isNextResponse } from "@/lib/auth/guards";
 import { notifySavedSearches } from "@/lib/jobs/alerts";
 import { toJobDetail } from "@/lib/jobs/serialize";
+import { jobShapeSchema } from "@/lib/jobs/write-schema";
 
 const patchSchema = z.object({
   title: z.string().min(3).optional(),
@@ -19,8 +20,8 @@ const patchSchema = z.object({
   companyName: z.string().optional(),
   category: z.string().optional(),
   tags: z.array(z.string()).optional(),
-  city: z.string().optional(),
-  region: z.string().optional(),
+  city: z.string().nullable().optional(),
+  region: z.string().nullable().optional(),
   lat: z.number().nullable().optional(),
   lng: z.number().nullable().optional(),
   workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
@@ -29,6 +30,7 @@ const patchSchema = z.object({
     .optional(),
   salaryMin: z.number().int().nullable().optional(),
   salaryMax: z.number().int().nullable().optional(),
+  ...jobShapeSchema,
   status: z.enum(["draft", "published", "closed", "archived"]).optional(),
 });
 

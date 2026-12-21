@@ -14,6 +14,8 @@ export async function GET() {
       id: users.id,
       email: users.email,
       role: users.role,
+      passwordHash: users.passwordHash,
+      googleSub: users.googleSub,
     })
     .from(users)
     .where(eq(users.id, session.sub))
@@ -39,10 +41,14 @@ export async function GET() {
     id: user.id,
     email: user.email,
     role: user.role,
+    signIn: user.passwordHash && user.googleSub ? "both" : user.googleSub ? "google" : "password",
     profile: profile
       ? {
           displayName: profile.displayName,
           headline: profile.headline,
+          phone: profile.phone,
+          neighborhood: profile.neighborhood,
+          languages: profile.languages ?? [],
           city: profile.city,
           region: profile.region,
           country: profile.country,
@@ -57,6 +63,7 @@ export async function GET() {
           workModes: prefs.workModes ?? [],
           employmentTypes: prefs.employmentTypes ?? [],
           categories: prefs.categories ?? [],
+          shifts: prefs.shifts ?? [],
           salaryMin: prefs.salaryMin,
           salaryMax: prefs.salaryMax,
           openToRelocate: prefs.openToRelocate ?? false,

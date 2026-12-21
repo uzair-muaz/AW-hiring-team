@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { applications, jobs, userProfiles, users } from "@/lib/db/schema";
+import { applicationAnswers, applications, jobQuestions, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
 
 export async function GET(request: Request) {
@@ -20,8 +20,17 @@ export async function GET(request: Request) {
       createdAt: applications.createdAt,
       updatedAt: applications.updatedAt,
       coverNote: applications.coverNote,
+      phone: applications.phone,
+      neighborhood: applications.neighborhood,
+      shifts: applications.shifts,
       applicantEmail: users.email,
       applicantName: userProfiles.displayName,
+      headline: userProfiles.headline,
+      city: userProfiles.city,
+      country: userProfiles.country,
+      languages: userProfiles.languages,
+      skills: userProfiles.skills,
+      yearsExperience: userProfiles.yearsExperience,
       jobTitle: jobs.title,
     })
     .from(applications)
@@ -31,9 +40,27 @@ export async function GET(request: Request) {
     .where(eq(applications.jobId, jobId))
     .orderBy(desc(applications.updatedAt));
 
+  // What each candidate answered to this job's screening questions.
+  const answers = await db
+    .select({
+      applicationId: applicationAnswers.applicationId,
+      prompt: jobQuestions.prompt,
+      answer: applicationAnswers.answer,
+    })
+    .from(applicationAnswers)
+    .innerJoin(jobQuestions, eq(applicationAnswers.questionId, jobQuestions.id))
+    .where(eq(jobQuestions.jobId, jobId))
+    .orderBy(asc(jobQuestions.position));
+
   return NextResponse.json({
     applications: rows.map((r) => ({
       ...r,
+      languages: r.languages ?? [],
+      skills: r.skills ?? [],
+      shifts: r.shifts ?? [],
+      answers: answers
+        .filter((answer) => answer.applicationId === r.id)
+        .map(({ prompt, answer }) => ({ prompt, answer })),
       createdAt: r.createdAt.toISOString(),
       updatedAt: r.updatedAt.toISOString(),
     })),

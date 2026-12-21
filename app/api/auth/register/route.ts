@@ -9,7 +9,12 @@ import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 const schema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
-  displayName: z.string().min(1).max(120).optional(),
+  displayName: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((value) => value || undefined),
 });
 
 export async function POST(request: Request) {
@@ -44,6 +49,8 @@ export async function POST(request: Request) {
   await db.insert(userProfiles).values({
     userId: user.id,
     displayName: displayName ?? null,
+    // Candidates register from many countries; the profile asks instead of assuming one.
+    country: null,
   });
   await db.insert(userPreferences).values({ userId: user.id });
 

@@ -1,0 +1,362 @@
+"use client";
+
+import { FormField } from "@/components/form-field";
+import { Notice } from "@/components/portal";
+import { DrawerFooter } from "@/components/side-drawer";
+import { apiFetch } from "@/lib/api/fetcher";
+import {
+  EMPLOYMENT_LABEL,
+  JOB_SECTORS,
+  JOB_SHIFTS,
+  PAY_CURRENCIES,
+  PAY_UNITS,
+  PAY_UNIT_LABEL,
+  SHIFT_LABEL,
+  newJobSchema,
+  toNumber,
+} from "@/lib/forms/schemas";
+import { queryKeys } from "@/lib/query-keys";
+import type { JobDetail } from "@/lib/types/api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Checkbox, Select, TextArea, TextField } from "@radix-ui/themes";
+import { useQueryClient } from "@tanstack/react-query";
+import { useId, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import type { z } from "zod";
+
+type JobValues = z.infer<typeof newJobSchema>;
+
+const empty: JobValues = {
+  title: "",
+  description: "",
+  requirements: "",
+  companyName: "",
+  category: JOB_SECTORS[0],
+  siteName: "",
+  neighborhood: "",
+  city: "Dubai",
+  region: "",
+  shift: "morning",
+  hoursPerWeek: "48",
+  headcount: "1",
+  payUnit: "month",
+  salaryCurrency: "AED",
+  salaryMin: "",
+  salaryMax: "",
+  licenseNote: "",
+  workMode: "onsite",
+  employmentType: "full_time",
+  hiringThisWeek: false,
+  experienceNone: false,
+  publish: false,
+};
+
+const EMPLOYMENT_OPTIONS = ["full_time", "contract", "part_time"] as const;
+
+export function JobForm({
+  job,
+  onDone,
+  onCancel,
+}: {
+  job?: JobDetail;
+  onDone: () => void;
+  onCancel?: () => void;
+}) {
+  const qc = useQueryClient();
+  const formId = useId();
+  const [questionsText, setQuestionsText] = useState("");
+  const form = useForm<JobValues>({
+    resolver: zodResolver(newJobSchema),
+    defaultValues: job
+      ? {
+          ...empty,
+          title: job.title,
+          description: job.description,
+          requirements: job.requirements,
+          companyName: job.companyName,
+          category: job.category,
+          siteName: job.siteName ?? "",
+          neighborhood: job.neighborhood ?? "",
+          city: job.city ?? "",
+          region: job.region ?? "",
+          shift: (JOB_SHIFTS as readonly string[]).includes(job.shift ?? "")
+            ? (job.shift as JobValues["shift"])
+            : "morning",
+          hoursPerWeek: job.hoursPerWeek?.toString() ?? "",
+          headcount: String(job.headcount || 1),
+          payUnit: (PAY_UNITS as readonly string[]).includes(job.payUnit) ? (job.payUnit as JobValues["payUnit"]) : "month",
+          salaryCurrency: (PAY_CURRENCIES as readonly string[]).includes(job.salaryCurrency ?? "")
+            ? (job.salaryCurrency as JobValues["salaryCurrency"])
+            : "AED",
+          salaryMin: job.salaryMin?.toString() ?? "",
+          salaryMax: job.salaryMax?.toString() ?? "",
+          licenseNote: job.licenseNote ?? "",
+          workMode: job.workMode,
+          employmentType: job.employmentType,
+          hiringThisWeek: job.hiringThisWeek,
+          experienceNone: job.experienceNone,
+          publish: job.status === "published",
+        }
+      : empty,
+  });
+  const errors = form.formState.errors;
+  const submitting = form.formState.isSubmitting;
+
+  return (
+    <form
+      id={formId}
+      onSubmit={form.handleSubmit(async (values) => {
+        const payload = {
+          title: values.title,
+          description: values.description,
+          requirements: values.requirements,
+          companyName: values.companyName,
+          category: values.category,
+          siteName: values.siteName || null,
+          neighborhood: values.neighborhood || null,
+          city: values.city || null,
+          region: values.region || values.city || null,
+          shift: values.shift,
+          hoursPerWeek: toNumber(values.hoursPerWeek),
+          headcount: toNumber(values.headcount) ?? 1,
+          payUnit: values.payUnit,
+          salaryCurrency: values.salaryCurrency,
+          salaryMin: toNumber(values.salaryMin),
+          salaryMax: toNumber(values.salaryMax),
+          licenseNote: values.licenseNote || null,
+          workMode: values.workMode,
+          employmentType: values.employmentType,
+          hiringThisWeek: values.hiringThisWeek,
+          experienceNone: values.experienceNone,
+          status: values.publish ? "published" : job?.status === "published" ? "published" : "draft",
+          questions: job
+            ? undefined
+            : questionsText
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((prompt) => ({ prompt, required: true })),
+        };
+        try {
+          if (job) {
+            await apiFetch(`/api/jobs/${job.slug}`, { method: "PATCH", body: JSON.stringify(payload) });
+          } else {
+            await apiFetch("/api/jobs", { method: "POST", body: JSON.stringify(payload) });
+          }
+          await qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
+          await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
+          onDone();
+        } catch (error) {
+          form.setError("root", { message: error instanceof Error ? error.message : "Could not save the job" });
+        }
+      })}
+    >
+      <div className="flex flex-col gap-4">
+        {errors.root ? <Notice tone="danger">{errors.root.message}</Notice> : null}
+
+        <Legend>The role</Legend>
+        <FormField label="Job title" error={errors.title?.message}>
+          <TextField.Root {...form.register("title")} placeholder="Room Attendant" />
+        </FormField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Employer" error={errors.companyName?.message}>
+            <TextField.Root {...form.register("companyName")} placeholder="Hotel or company name" />
+          </FormField>
+          <FormField label="Sector" error={errors.category?.message}>
+            <Controller
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    {(JOB_SECTORS.includes(field.value) ? JOB_SECTORS : [field.value, ...JOB_SECTORS]).map((sector) => (
+                      <Select.Item key={sector} value={sector}>
+                        {sector}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </FormField>
+        </div>
+        <FormField label="What the person does" error={errors.description?.message}>
+          <TextArea rows={5} {...form.register("description")} />
+        </FormField>
+        <FormField label="Requirements" hint="One per line: experience, language, fitness, contract length.">
+          <TextArea rows={4} {...form.register("requirements")} />
+        </FormField>
+
+        <Legend>Where and when</Legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="City">
+            <TextField.Root {...form.register("city")} placeholder="Dubai" />
+          </FormField>
+          <FormField label="Area">
+            <TextField.Root {...form.register("neighborhood")} placeholder="Deira" />
+          </FormField>
+          <FormField label="Workplace" className="sm:col-span-2">
+            <TextField.Root {...form.register("siteName")} placeholder="Hotel, site or depot name" />
+          </FormField>
+          <FormField label="Shift">
+            <Controller
+              control={form.control}
+              name="shift"
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    {JOB_SHIFTS.map((shift) => (
+                      <Select.Item key={shift} value={shift}>
+                        {SHIFT_LABEL[shift]}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </FormField>
+          <FormField label="Hours a week" error={errors.hoursPerWeek?.message}>
+            <TextField.Root inputMode="numeric" {...form.register("hoursPerWeek")} />
+          </FormField>
+          <FormField label="Contract">
+            <Controller
+              control={form.control}
+              name="employmentType"
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    {(EMPLOYMENT_OPTIONS as readonly string[]).includes(field.value)
+                      ? null
+                      : <Select.Item value={field.value}>{EMPLOYMENT_LABEL[field.value]}</Select.Item>}
+                    {EMPLOYMENT_OPTIONS.map((type) => (
+                      <Select.Item key={type} value={type}>
+                        {EMPLOYMENT_LABEL[type]}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </FormField>
+          <FormField label="Positions to fill" error={errors.headcount?.message}>
+            <TextField.Root inputMode="numeric" {...form.register("headcount")} />
+          </FormField>
+        </div>
+
+        <Legend>Pay and conditions</Legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Pay from" error={errors.salaryMin?.message}>
+            <TextField.Root inputMode="numeric" {...form.register("salaryMin")} placeholder="1500" />
+          </FormField>
+          <FormField label="Pay to" error={errors.salaryMax?.message}>
+            <TextField.Root inputMode="numeric" {...form.register("salaryMax")} placeholder="1800" />
+          </FormField>
+          <FormField label="Currency">
+            <Controller
+              control={form.control}
+              name="salaryCurrency"
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    {PAY_CURRENCIES.map((currency) => (
+                      <Select.Item key={currency} value={currency}>
+                        {currency}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </FormField>
+          <FormField label="Paid">
+            <Controller
+              control={form.control}
+              name="payUnit"
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    {PAY_UNITS.map((unit) => (
+                      <Select.Item key={unit} value={unit}>
+                        {PAY_UNIT_LABEL[unit]}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </FormField>
+          <FormField label="Licence or certificate" hint="Leave empty if none is needed." className="sm:col-span-2">
+            <TextField.Root {...form.register("licenseNote")} placeholder="Forklift licence, food hygiene certificate" />
+          </FormField>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <Check name="hiringThisWeek" label="Hiring this week: mark the role as urgent" form={form} />
+          <Check name="experienceNone" label="No experience needed" form={form} />
+          {!job ? <Check name="publish" label="Publish now, so candidates can apply" form={form} /> : null}
+        </div>
+
+        {!job ? (
+          <>
+            <Legend>Screening questions</Legend>
+            <FormField label="Questions for applicants" hint="One per line. Every applicant has to answer them.">
+              <TextArea
+                rows={3}
+                value={questionsText}
+                onChange={(event) => setQuestionsText(event.target.value)}
+                placeholder="Do you hold a passport valid for at least 12 more months?"
+              />
+            </FormField>
+          </>
+        ) : null}
+      </div>
+
+      <DrawerFooter>
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>
+            Cancel
+          </Button>
+        ) : null}
+        <Button type="submit" form={formId} disabled={submitting}>
+          {submitting ? "Saving…" : job ? "Save changes" : "Create job"}
+        </Button>
+      </DrawerFooter>
+    </form>
+  );
+}
+
+function Legend({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mt-2 border-b border-dash-border pb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-dash-muted-strong first:mt-0">
+      {children}
+    </p>
+  );
+}
+
+function Check({
+  name,
+  label,
+  form,
+}: {
+  name: "hiringThisWeek" | "experienceNone" | "publish";
+  label: string;
+  form: ReturnType<typeof useForm<JobValues>>;
+}) {
+  return (
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-dash-text">
+          <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+          {label}
+        </label>
+      )}
+    />
+  );
+}

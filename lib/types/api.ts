@@ -22,6 +22,8 @@ export type JobSearchParams = {
   workMode?: WorkMode;
   employmentType?: EmploymentType;
   remoteOnly?: boolean;
+  shift?: string;
+  hiringThisWeek?: boolean;
   lat?: number;
   lng?: number;
   radiusKm?: number;
@@ -41,6 +43,16 @@ export type JobListItem = {
   employmentType: EmploymentType;
   salaryMin: number | null;
   salaryMax: number | null;
+  salaryCurrency: string | null;
+  payUnit: string;
+  shift: string | null;
+  hoursPerWeek: number | null;
+  headcount: number;
+  neighborhood: string | null;
+  siteName: string | null;
+  licenseNote: string | null;
+  hiringThisWeek: boolean;
+  experienceNone: boolean;
   publishedAt: string | null;
   score?: number;
   distanceKm?: number | null;
@@ -68,6 +80,7 @@ export type ApplicationSummary = {
     slug: string;
     title: string;
     companyName: string;
+    city?: string | null;
   };
 };
 
@@ -85,9 +98,13 @@ export type UserMe = {
   id: string;
   email: string;
   role: UserRole;
+  signIn: "password" | "google" | "both";
   profile: {
     displayName: string | null;
     headline: string | null;
+    phone: string | null;
+    neighborhood: string | null;
+    languages: string[];
     city: string | null;
     region: string | null;
     country: string | null;
@@ -100,10 +117,16 @@ export type UserMe = {
     workModes: WorkMode[];
     employmentTypes: EmploymentType[];
     categories: string[];
+    shifts: string[];
     salaryMin: number | null;
     salaryMax: number | null;
     openToRelocate: boolean;
   } | null;
+};
+
+export type AdminJob = JobDetail & {
+  updatedAt: string;
+  applicationCount: number;
 };
 
 export type AdminStats = {
@@ -111,4 +134,18 @@ export type AdminStats = {
   draftJobs: number;
   applicationsToday: number;
   applicationsWeek: number;
+  /** Open positions across published jobs. */
+  openPositions: number;
+  /** Applications by status, withdrawn ones included. */
+  pipeline: Record<ApplicationStatus, number>;
+  recentApplications: Array<{
+    id: string;
+    status: ApplicationStatus;
+    createdAt: string;
+    applicantName: string | null;
+    applicantEmail: string;
+    jobTitle: string;
+    jobSlug: string;
+    companyName: string;
+  }>;
 };

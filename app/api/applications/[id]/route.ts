@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   applicationStatusEvents,
@@ -27,6 +27,24 @@ const patchSchema = z.object({
 
 type RouteContext = { params: Promise<{ id: string }> };
 
+/** One plain sentence for the candidate's inbox when a recruiter moves them. */
+function statusMessage(title: string, status: string): string {
+  switch (status) {
+    case "under_review":
+      return `${title} is now under review.`;
+    case "interview":
+      return `${title} is now at interview.`;
+    case "offered":
+      return `${title}: the employer has made an offer.`;
+    case "rejected":
+      return `${title}: not selected this time.`;
+    case "submitted":
+      return `${title} is back at submitted.`;
+    default:
+      return `${title}: status changed to ${status.replaceAll("_", " ")}.`;
+  }
+}
+
 export async function GET(_request: Request, context: RouteContext) {
   const session = await requireSession();
   if (isNextResponse(session)) return session;
@@ -41,6 +59,7 @@ export async function GET(_request: Request, context: RouteContext) {
         slug: jobs.slug,
         title: jobs.title,
         companyName: jobs.companyName,
+        city: jobs.city,
       },
     })
     .from(applications)
@@ -143,7 +162,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     await db.insert(notifications).values({
       userId: app.userId,
       title: "Application update",
-      body: `${job?.title ?? "A role"} is now ${nextStatus.replaceAll("_", " ")}.`,
+      body: statusMessage(job?.title ?? "Your application", nextStatus),
       href: `/dashboard/applications/${id}`,
     });
   }

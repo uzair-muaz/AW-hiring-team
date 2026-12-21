@@ -14,6 +14,9 @@ const patchSchema = z.object({
   lat: z.number().nullable().optional(),
   lng: z.number().nullable().optional(),
   skills: z.array(z.string()).optional(),
+  phone: z.string().max(40).nullable().optional(),
+  neighborhood: z.string().max(120).nullable().optional(),
+  languages: z.array(z.string().max(40)).max(12).optional(),
   yearsExperience: z.number().int().min(0).max(60).nullable().optional(),
   workModes: z.array(z.enum(["remote", "hybrid", "onsite"])).optional(),
   employmentTypes: z
@@ -23,6 +26,7 @@ const patchSchema = z.object({
   salaryMin: z.number().int().nullable().optional(),
   salaryMax: z.number().int().nullable().optional(),
   openToRelocate: z.boolean().optional(),
+  shifts: z.array(z.enum(["morning", "afternoon", "night", "weekend"])).optional(),
 });
 
 export async function PATCH(request: Request) {
@@ -45,6 +49,9 @@ export async function PATCH(request: Request) {
     lat: data.lat,
     lng: data.lng,
     skills: data.skills,
+    phone: data.phone,
+    neighborhood: data.neighborhood,
+    languages: data.languages,
     yearsExperience: data.yearsExperience,
     updatedAt: new Date(),
   };
@@ -67,6 +74,7 @@ export async function PATCH(request: Request) {
     salaryMin: data.salaryMin,
     salaryMax: data.salaryMax,
     openToRelocate: data.openToRelocate,
+    shifts: data.shifts,
   };
   const cleanPrefs = Object.fromEntries(
     Object.entries(prefFields).filter(([, v]) => v !== undefined),

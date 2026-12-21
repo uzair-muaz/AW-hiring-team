@@ -42,7 +42,8 @@ export const applicationStatusEnum = pgEnum("application_status", [
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash"),
+  googleSub: text("google_sub").unique(),
   role: userRoleEnum("role").notNull().default("user"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
@@ -61,6 +62,9 @@ export const userProfiles = pgTable("user_profiles", {
   lat: doublePrecision("lat"),
   lng: doublePrecision("lng"),
   skills: text("skills").array().default([]),
+  phone: text("phone"),
+  neighborhood: text("neighborhood"),
+  languages: text("languages").array().notNull().default([]),
   yearsExperience: integer("years_experience"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
@@ -77,6 +81,7 @@ export const userPreferences = pgTable("user_preferences", {
   salaryMin: integer("salary_min"),
   salaryMax: integer("salary_max"),
   openToRelocate: boolean("open_to_relocate").default(false),
+  shifts: text("shifts").array().notNull().default([]),
 });
 
 export const jobs = pgTable(
@@ -102,6 +107,15 @@ export const jobs = pgTable(
     salaryMin: integer("salary_min"),
     salaryMax: integer("salary_max"),
     salaryCurrency: text("salary_currency").default("USD"),
+    payUnit: text("pay_unit").notNull().default("year"),
+    shift: text("shift"),
+    hoursPerWeek: integer("hours_per_week"),
+    headcount: integer("headcount").notNull().default(1),
+    neighborhood: text("neighborhood"),
+    siteName: text("site_name"),
+    licenseNote: text("license_note"),
+    hiringThisWeek: boolean("hiring_this_week").notNull().default(false),
+    experienceNone: boolean("experience_none").notNull().default(false),
     status: jobStatusEnum("status").notNull().default("draft"),
     applicationDeadline: timestamp("application_deadline", {
       withTimezone: true,
@@ -133,6 +147,9 @@ export const applications = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     status: applicationStatusEnum("status").notNull().default("submitted"),
     coverNote: text("cover_note"),
+    phone: text("phone"),
+    neighborhood: text("neighborhood"),
+    shifts: text("shifts").array().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -218,6 +235,8 @@ export const savedSearches = pgTable(
       category?: string;
       workMode?: string;
       remoteOnly?: boolean;
+      shift?: string;
+      hiringThisWeek?: boolean;
     }>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

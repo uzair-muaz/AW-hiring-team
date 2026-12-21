@@ -1,54 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * ───────── AW design tokens: "Midnight Editorial" ─────────
+ * One palette for the whole product. The marketing site is dark-first and uses the first group;
+ * the portal is light-first and uses the dash-* group. Components read these tokens (as Tailwind
+ * utilities such as bg-midnight, or as var(--color-…)) and never carry their own hex values.
+ * `static` keeps every token in the stylesheet, so the portal's CSS modules can read them too.
+ */
+@theme static {
+  /* Marketing site */
+  --color-midnight: #10100f;
+  --color-charcoal: #1b1b19;
+  --color-graphite: #292825;
+  --color-line: #393733;
+  --color-champagne: #c6a96c;
+  --color-champagne-hover: #d3b77d;
+  /* Champagne darkened until it passes contrast as text on porcelain and white. */
+  --color-champagne-ink: #76602f;
+  --color-porcelain: #eeece6;
+  --color-stone: #aaa69e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Portal */
+  --color-dash-bg: #f3f2ef;
+  --color-dash-surface: #ffffff;
+  --color-dash-text: #22211f;
+  --color-dash-muted: #77746e;
+  /* Secondary text set straight on the warm-grey background, where dash-muted falls just short of 4.5:1. */
+  --color-dash-muted-strong: #6b6862;
+  --color-dash-border: #e4e1db;
+  --color-dash-sidebar: #171715;
+  --color-dash-active: #eae5da;
+  /* Edge of a form field: dark enough (3:1 on white) to show where the field is. */
+  --color-dash-field: #8f8c86;
+  /* Destructive actions and error text. */
+  --color-dash-danger: #a3392f;
+  /* Edge of a button or a chip: quieter than a field, clearer than a divider. */
+  --color-dash-line: #d3cfc6;
+  /* Row hover and the quietest fill. */
+  --color-dash-wash: #f8f7f4;
+  /* Status tones, each dark enough to read as text on white and on its own 10% tint. */
+  --color-dash-success: #2c6a4c;
+  --color-dash-info: #3a5878;
+  --color-dash-warn: #8a5a1b;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* ───────── AW-TEAM marketing site: design tokens ───────── */
-@theme {
-  --color-navy: #0a1628;
-  --color-navy-2: #11223b;
-  --color-charcoal: #1a1c20;
-  --color-ivory: #f5f0e6;
-  --color-paper: #fbf8f2;
-  --color-sand: #e5dbc8;
-  --color-gold: #c4a56e;
-  --color-gold-deep: #6f541f;
-  --color-slate-warm: #555c6b;
-  --color-mist: #a8b0bf;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --font-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Everything below is scoped to the marketing wrapper (.mkt), so the dashboard is untouched. */
+body {
+  background: var(--color-midnight);
+  color: var(--color-porcelain);
+  font-family: var(--font-body);
+}
+
+/* ───────── Marketing site. Everything below is scoped to the .mkt wrapper. ───────── */
 html:has(.mkt) {
-  background: var(--color-navy);
+  background: var(--color-midnight);
+  color-scheme: dark;
   scroll-padding-top: 5rem;
+  scrollbar-color: var(--color-line) var(--color-midnight);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.mkt) {
@@ -57,9 +72,6 @@ html:has(.mkt) {
 }
 
 .mkt {
-  --mkt-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --mkt-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
-  font-family: var(--mkt-body);
   font-size: 1rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -68,32 +80,38 @@ html:has(.mkt) {
   text-wrap: pretty;
 }
 .mkt ::selection {
-  background: var(--color-gold);
-  color: var(--color-navy);
+  background: var(--color-champagne);
+  color: var(--color-midnight);
 }
 .mkt :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-champagne);
   outline-offset: 4px;
 }
 
-/* Type scale */
+/*
+ * Type scale. Cormorant Garamond has a small x-height, so its sizes run larger than a text serif
+ * would need, and the smallest display size steps up a weight to keep its hairlines visible.
+ */
 .mkt .t-display-xl,
 .mkt .t-display-lg,
 .mkt .t-display-md,
 .mkt .t-display-sm {
-  font-family: var(--mkt-display);
+  font-family: var(--font-display);
   font-weight: 400;
-  font-optical-sizing: auto;
-  letter-spacing: -0.022em;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
-.mkt .t-display-xl { font-size: clamp(3rem, 7.2vw, 7.5rem); line-height: 0.98; letter-spacing: -0.03em; }
-.mkt .t-display-lg { font-size: clamp(2.25rem, 4.5vw, 4.25rem); line-height: 1.04; }
-.mkt .t-display-md { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.1; }
-.mkt .t-display-sm { font-size: clamp(1.375rem, 1.8vw, 1.75rem); line-height: 1.18; letter-spacing: -0.015em; }
-.mkt .t-lead { font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.6; }
-.mkt .accent-on-dark { font-style: italic; color: var(--color-gold); }
-.mkt .accent-on-light { font-style: italic; color: var(--color-gold-deep); }
+.mkt .t-display-xl { font-size: clamp(3.5rem, 8.2vw, 7.5rem); line-height: 0.9; letter-spacing: -0.028em; }
+.mkt .t-display-lg { font-size: clamp(2.625rem, 5.2vw, 4.75rem); line-height: 0.98; letter-spacing: -0.022em; }
+.mkt .t-display-md { font-size: clamp(2.125rem, 3.5vw, 3.25rem); line-height: 1.04; }
+.mkt .t-display-sm { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+.mkt .t-lead { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.65; }
+/* Small tracked capitals: labels, table heads, button text. */
+.mkt .t-label { font-size: 0.75rem; font-weight: 600; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase; }
+/* The one italic: a single word or phrase per page section at most. */
+.mkt .accent { font-style: italic; color: var(--color-champagne); }
+.mkt .accent-ink { font-style: italic; color: var(--color-champagne-ink); }
 
 /* Underline that draws from the left */
 .mkt .link-draw {
@@ -113,105 +131,105 @@ html:has(.mkt) {
 @keyframes mkt-rise { from { transform: translateY(112%); } to { transform: none; } }
 @keyframes mkt-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes mkt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mkt-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mkt-settle { from { transform: scale(1.12); } to { transform: none; } }
 
-.mkt .line-mask { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.mkt .line-mask { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .mkt .line-mask > span {
   display: block;
-  animation: mkt-rise 0.9s var(--ease-expo) both;
-  animation-delay: calc(var(--i, 0) * 80ms + 150ms);
+  animation: mkt-rise 1s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
 }
 .mkt .fade-up {
-  animation: mkt-fade-up 0.8s var(--ease-expo) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 450ms);
+  animation: mkt-fade-up 0.9s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 500ms);
+}
+.mkt .hero-frame { animation: mkt-open 1.3s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 160ms + 100ms); }
+.mkt .hero-frame > .hero-picture { animation: mkt-settle 1.9s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 160ms + 100ms); }
+
+/*
+ * One grade for every photograph, so pictures from different sources sit together: colour pulled
+ * back and every hue leaning towards the warm charcoal. Put .photo on the picture and a
+ * .photo-grade element straight after it, inside the same frame. .photo-mono takes the picture
+ * almost to monochrome; inside a .group it returns to the graded colour on hover.
+ */
+.mkt .photo { filter: saturate(0.78) contrast(1.05); }
+.mkt .photo-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-graphite) 34%, transparent);
+  mix-blend-mode: color;
+}
+.mkt .photo-mono { filter: saturate(0.12) contrast(1.08) brightness(0.92); transition: filter 0.7s ease-out, transform 0.9s var(--ease-expo); }
+@media (hover: hover) {
+  .mkt .group:hover .photo-mono { filter: saturate(0.78) contrast(1.05); transform: scale(1.03); }
 }
 
-/* Hero map. The layers fade in once; the flight loop itself is GSAP (HeroMapStage). */
+/*
+ * Network map. Countries are tinted by opacity alone, so their colours stay on the tokens.
+ * The loop starts with every active country dim and lights each region once (NetworkMapStage);
+ * without the loop the markup's resting values show.
+ */
 .mkt .map-in {
   animation: mkt-fade 1.2s ease-out both;
   animation-delay: calc(var(--i, 0) * 140ms + 150ms);
 }
 /* Routes and stops stay hidden until the loop takes over, so nothing flashes before it starts. */
-.mkt .hero-trip,
-.mkt .hero-stop { opacity: 0; }
-/* The loop starts with both regions dim and lights each one up once (the DIM state in HeroMapStage). */
+.mkt .net-trip,
+.mkt .net-stop { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .mkt .hero-map [data-country] { fill: #182a49; stroke-opacity: 0.28; }
-}
-
-/*
- * One grade for every photograph, so pictures from different sources sit together: colour pulled
- * back and every hue leaning towards the navy. Put .photo on the picture and a .photo-grade element
- * straight after it, inside the same frame.
- */
-.mkt .photo { filter: saturate(0.8) contrast(1.05); }
-.mkt .photo-grade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: rgb(17 34 59 / 0.38);
-  mix-blend-mode: color;
+  .mkt .net-map [data-country] { fill-opacity: 0.07; stroke-opacity: 0.22; }
 }
 
 /*
  * An eight-point star lattice, the geometry of Gulf screens and tilework, as a faint texture.
- * It fades out towards the bottom so it never fights the content sitting on it.
+ * It fades out at both ends so it never fights the content sitting on it.
  */
 .mkt .lattice {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23c4a56e' stroke-width='1'%3E%3Cpath d='M32 9 55 32 32 55 9 32ZM15.7 15.7H48.3V48.3H15.7ZM32 0V9M32 55V64M0 32H9M55 32H64M0 0 15.7 15.7M64 0 48.3 15.7M0 64 15.7 48.3M64 64 48.3 48.3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23c6a96c' stroke-width='1'%3E%3Cpath d='M32 9 55 32 32 55 9 32ZM15.7 15.7H48.3V48.3H15.7ZM32 0V9M32 55V64M0 32H9M55 32H64M0 0 15.7 15.7M64 0 48.3 15.7M0 64 15.7 48.3M64 64 48.3 48.3'/%3E%3C/svg%3E");
   background-size: 64px 64px;
-  opacity: 0.085;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 92%);
+  opacity: 0.07;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 60%, transparent 100%);
 }
 
-/* Sector icons. Each plays once while its cell carries data-play (set on hover, or when it scrolls into view on phones). */
-.mkt .sector-ico .ico-wheel,
-.mkt .sector-ico .ico-mouth { transform-box: fill-box; transform-origin: center; }
-.mkt .sector-ico .ico-mask { transform-box: fill-box; transform-origin: 50% 100%; }
-.mkt .sector-ico .ico-streak { opacity: 0; }
-
-@keyframes ico-fly {
-  0% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
-  42% { transform: translate(24px, -20px); opacity: 0; animation-timing-function: step-end; }
-  46% { transform: translate(-24px, 20px); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.6, 0.25, 1); }
-  100% { transform: translate(0, 0); opacity: 1; }
+/* FAQ: native <details>, with the answer opening smoothly where the browser can animate it. */
+.mkt .faq summary { list-style: none; cursor: pointer; }
+.mkt .faq summary::-webkit-details-marker { display: none; }
+.mkt .faq .faq-sign::before,
+.mkt .faq .faq-sign::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.4s var(--ease-expo);
 }
-@keyframes ico-streak { 0%, 14%, 46%, 100% { opacity: 0; } 28% { opacity: 0.8; } }
-@keyframes ico-spin { to { transform: rotate(720deg); } }
-@keyframes ico-ride { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.5px); } }
-@keyframes ico-lift {
-  0%, 48%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
-  22%, 72% { transform: translateY(-7px); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-}
-@keyframes ico-nod-a { 0%, 100% { transform: rotate(0); } 28%, 72% { transform: rotate(-9deg); } }
-@keyframes ico-nod-b { 0%, 100% { transform: rotate(0); } 28%, 72% { transform: rotate(9deg); } }
-@keyframes ico-flip { 0%, 12%, 88%, 100% { transform: scaleY(1); } 36%, 64% { transform: scaleY(-1); } }
-
-.mkt [data-play] .ico-plane { animation: ico-fly 1s both; }
-.mkt [data-play] .ico-streak { animation: ico-streak 1s ease-out both; }
-.mkt [data-play] .ico-wheel,
-.mkt [data-play] .ico-crank { animation: ico-spin 1.2s cubic-bezier(0.45, 0, 0.2, 1) both; }
-.mkt [data-play] .ico-bike { animation: ico-ride 1.2s ease-in-out both; }
-.mkt [data-play] .ico-lift { animation: ico-lift 1.25s both; }
-.mkt [data-play] .ico-mask-a { animation: ico-nod-a 1.3s cubic-bezier(0.3, 0, 0.3, 1) both; }
-.mkt [data-play] .ico-mask-b { animation: ico-nod-b 1.3s cubic-bezier(0.3, 0, 0.3, 1) both; }
-.mkt [data-play] .ico-mouth { animation: ico-flip 1.3s cubic-bezier(0.4, 0, 0.3, 1) both; }
-
-/* Audience panels: the hovered panel widens, the other recedes */
-@media (min-width: 1024px) and (hover: hover) {
-  .mkt .aud-panel { transition: flex-grow 0.5s var(--ease-expo); }
-  .mkt .aud:hover > .aud-panel:hover,
-  .mkt .aud:focus-within > .aud-panel:focus-within { flex-grow: 1.38; }
-  .mkt .aud:hover > .aud-panel:not(:hover) .aud-shade { opacity: 0.6; }
+.mkt .faq .faq-sign::after { transform: rotate(90deg); }
+.mkt .faq details[open] .faq-sign::after { transform: rotate(0deg); }
+@supports (interpolate-size: allow-keywords) {
+  .mkt .faq { interpolate-size: allow-keywords; }
+  .mkt .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.45s var(--ease-expo), content-visibility 0.45s allow-discrete;
+  }
+  .mkt .faq details[open]::details-content { block-size: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mkt .line-mask > span,
   .mkt .fade-up,
-  .mkt .map-in,
-  .mkt [data-play] .sector-ico * { animation: none; }
+  .mkt .hero-frame,
+  .mkt .hero-frame > .hero-picture,
+  .mkt .map-in { animation: none; }
   /* No loop: show three of the routes drawn and still, with every stop marked. */
-  .mkt .hero-trip:nth-of-type(-n + 3),
-  .mkt .hero-stop { opacity: 1; }
-  .mkt .aud-panel,
-  .mkt .link-draw { transition: none; }
+  .mkt .net-trip:nth-of-type(-n + 3),
+  .mkt .net-stop { opacity: 1; }
+  .mkt .link-draw,
+  .mkt .photo-mono,
+  .mkt .faq .faq-sign::before,
+  .mkt .faq .faq-sign::after,
+  .mkt .faq details::details-content { transition: none; }
+  .mkt .group:hover .photo-mono { transform: none; }
 }

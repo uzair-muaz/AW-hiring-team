@@ -1,108 +1,158 @@
 "use client";
 
+import { AdminGate } from "@/components/admin-gate";
+import { CandidateDrawer } from "@/components/candidate-drawer";
+import { Avatar, EmptyState, Notice, Page, PageHeader, Panel, SkeletonRows, table } from "@/components/portal";
 import { APPLICATION_STATUS_LABEL } from "@/lib/application-status";
 import { apiFetch } from "@/lib/api/fetcher";
+import { cn } from "@/lib/cn";
+import { formatAgo, formatDate, formatLocation } from "@/lib/format";
+import { useAdminApplications, useJobDetail } from "@/lib/hooks/queries";
+import { queryKeys } from "@/lib/query-keys";
 import type { ApplicationStatus } from "@/lib/types/api";
-import { Button, Callout, Card, Flex, Heading, Select, Text } from "@radix-ui/themes";
+import { Button, Select } from "@radix-ui/themes";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-
-type Row = {
-  id: string;
-  status: ApplicationStatus;
-  applicantEmail: string;
-  applicantName: string | null;
-  coverNote: string | null;
-  updatedAt: string;
-};
+import { Suspense, useState } from "react";
 
 export default function JobApplicationsAdminPage() {
   return (
-    <Suspense fallback={<Text color="gray">Loading…</Text>}>
-      <JobApplicationsAdminContent />
-    </Suspense>
+    <AdminGate>
+      <Suspense fallback={null}>
+        <JobApplicationsAdminContent />
+      </Suspense>
+    </AdminGate>
   );
 }
 
 function JobApplicationsAdminContent() {
   const params = useParams<{ slug: string }>();
-  const [rows, setRows] = useState<Row[]>([]);
-  const [jobId, setJobId] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const job = useJobDetail(params.slug);
+  const applications = useAdminApplications(job.data?.job.id);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        const jobRes = await apiFetch<{ job: { id: string; title: string } }>(
-          `/api/jobs/${params.slug}`,
-        );
-        if (cancelled) return;
-        setJobId(jobRes.job.id);
-        const apps = await apiFetch<{ applications: Row[] }>(
-          `/api/admin/applications?jobId=${jobRes.job.id}`,
-        );
-        if (!cancelled) setRows(apps.applications);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load");
-      }
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [params.slug]);
+  const rows = applications.data?.applications ?? [];
+  const selected = rows.find((row) => row.id === openId) ?? null;
 
   async function updateStatus(id: string, status: ApplicationStatus) {
     await apiFetch(`/api/applications/${id}`, {
       method: "PATCH",
       body: JSON.stringify({ status, note: `Moved to ${APPLICATION_STATUS_LABEL[status]}` }),
     });
-    setRows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, status, updatedAt: new Date().toISOString() } : row)),
+    await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
+  }
+
+  if (!job.isLoading && !job.data?.job) {
+    return (
+      <Page narrow>
+        <PageHeader title="Job not found" back={{ href: "/dashboard/admin/jobs", label: "Jobs & pipelines" }} />
+        <Notice tone="danger">{job.error?.message ?? "This job does not exist any more."}</Notice>
+      </Page>
     );
   }
 
+  const info = job.data?.job;
+
   return (
-    <Flex direction="column" gap="5">
-      <Button asChild variant="ghost" style={{ alignSelf: "flex-start" }}>
-        <Link href="/dashboard/admin/jobs">Back to jobs</Link>
-      </Button>
-      <Heading size="6">Applications</Heading>
-      {error ? (
-        <Callout.Root color="red">
-          <Callout.Text>{error}</Callout.Text>
-        </Callout.Root>
-      ) : null}
-      {!jobId && !error ? <Text color="gray">Loading…</Text> : null}
-      {rows.map((row) => (
-        <Card key={row.id}>
-          <Flex direction="column" gap="3">
-            <Flex justify="between" align="center" wrap="wrap" gap="3">
-              <Flex direction="column">
-                <Text weight="medium">{row.applicantName ?? row.applicantEmail}</Text>
-                <Text size="1" color="gray">{row.applicantEmail}</Text>
-              </Flex>
-              <Select.Root value={row.status} onValueChange={(value) => updateStatus(row.id, value as ApplicationStatus)}>
-                <Select.Trigger />
-                <Select.Content>
-                  {Object.entries(APPLICATION_STATUS_LABEL).map(([value, label]) => (
-                    <Select.Item key={value} value={value}>
-                      {label}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-            </Flex>
-            {row.coverNote ? <Text size="2">{row.coverNote}</Text> : null}
-            <Button asChild variant="ghost" style={{ alignSelf: "flex-start" }}>
-              <Link href={`/dashboard/applications/${row.id}`}>View timeline</Link>
+    <Page>
+      <PageHeader
+        title={info ? `Applicants: ${info.title}` : "Applicants"}
+        description={info ? `${info.companyName} · ${formatLocation(info)}` : undefined}
+        back={{ href: "/dashboard/admin/jobs", label: "Jobs & pipelines" }}
+        actions={
+          info ? (
+            <Button asChild variant="outline">
+              <Link href={`/dashboard/admin/jobs/${info.slug}/board`}>View as a board</Link>
             </Button>
-          </Flex>
-        </Card>
-      ))}
-      {jobId && rows.length === 0 ? <Text color="gray">No applications for this job yet.</Text> : null}
-    </Flex>
+          ) : null
+        }
+      />
+      {error ? (
+        <Notice tone="danger" className="mb-4">
+          {error}
+        </Notice>
+      ) : null}
+      {job.isLoading || applications.isLoading ? (
+        <Panel flush>
+          <SkeletonRows rows={4} label="Loading applicants" />
+        </Panel>
+      ) : rows.length === 0 ? (
+        <EmptyState title="No applicants yet" description="Applications to this job appear here as candidates apply." />
+      ) : (
+        <Panel flush>
+          <div className={table.wrap}>
+            <table className={cn(table.root, "min-w-[760px]")}>
+              <thead>
+                <tr>
+                  <th scope="col" className={table.th}>Candidate</th>
+                  <th scope="col" className={table.th}>From</th>
+                  <th scope="col" className={table.th}>Applied</th>
+                  <th scope="col" className={table.th}>Stage</th>
+                  <th scope="col" className={table.th}>
+                    <span className="sr-only">Details</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const name = row.applicantName ?? row.applicantEmail;
+                  return (
+                    <tr key={row.id} className={table.row}>
+                      <td className={table.td}>
+                        <div className="flex items-center gap-3">
+                          <Avatar name={name} size={34} />
+                          <div className="min-w-0">
+                            <p className="font-semibold">{name}</p>
+                            <p className="text-[13px] text-dash-muted-strong">{row.phone ?? row.applicantEmail}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className={cn(table.td, "text-dash-muted-strong")}>
+                        {[row.city, row.country && row.country !== "US" ? row.country : null].filter(Boolean).join(", ") || "—"}
+                      </td>
+                      <td className={cn(table.td, "whitespace-nowrap text-dash-muted-strong")}>
+                        {formatDate(row.createdAt)}
+                        <span className="block text-[12px] text-dash-muted">Updated {formatAgo(row.updatedAt)}</span>
+                      </td>
+                      <td className={cn(table.td, "w-[190px]")}>
+                        <Select.Root
+                          value={row.status}
+                          onValueChange={async (value) => {
+                            setError(null);
+                            try {
+                              await updateStatus(row.id, value as ApplicationStatus);
+                            } catch (cause) {
+                              setError(cause instanceof Error ? cause.message : "Could not change the stage.");
+                            }
+                          }}
+                        >
+                          <Select.Trigger aria-label={`Stage for ${name}`} />
+                          <Select.Content>
+                            {Object.entries(APPLICATION_STATUS_LABEL).map(([value, label]) => (
+                              <Select.Item key={value} value={value}>
+                                {label}
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Root>
+                      </td>
+                      <td className={cn(table.td, "text-right")}>
+                        <Button size="1" variant="outline" onClick={() => setOpenId(row.id)}>
+                          Details
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+      <CandidateDrawer application={selected} onClose={() => setOpenId(null)} onMove={updateStatus} />
+    </Page>
   );
 }

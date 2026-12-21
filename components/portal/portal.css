@@ -1,0 +1,243 @@
+/*
+ * The portal's skin for Radix Themes.
+ *
+ * Radix draws every control from its colour scales and a handful of variables, and almost all of its
+ * selectors sit inside :where(), so they weigh one class. This file (1) points those scales at the
+ * dash-* and champagne tokens in app/globals.css and (2) restyles the few components whose shape the
+ * scales cannot reach. Menus, selects and drawers are portalled to <body> and carry their own
+ * .radix-themes element, which is why the variables are set on that class and not on the shell.
+ */
+
+.radix-themes.radix-themes {
+  --default-font-family: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --heading-font-family: var(--default-font-family);
+  --default-font-size: 14px;
+  --color-background: var(--color-dash-bg);
+  --color-panel-solid: var(--color-dash-surface);
+  --color-surface: var(--color-dash-surface);
+  --gray-12: var(--color-dash-text);
+  --gray-11: var(--color-dash-muted-strong);
+  --gray-a11: var(--color-dash-muted-strong);
+
+  /* Champagne as the accent: a fill with dark type on it, and champagne-ink wherever the accent is text. */
+  --gold-1: #fdfcfa;
+  --gold-2: #faf8f2;
+  --gold-3: #f3eee2;
+  --gold-4: #ece5d4;
+  --gold-5: #e4dac3;
+  --gold-6: #d9ccad;
+  --gold-7: #ccbb93;
+  --gold-8: #b9a372;
+  --gold-9: var(--color-champagne);
+  --gold-10: var(--color-champagne-hover);
+  --gold-11: var(--color-champagne-ink);
+  --gold-12: #3b3018;
+  --gold-a2: color-mix(in srgb, var(--color-champagne-ink) 4%, transparent);
+  --gold-a3: color-mix(in srgb, var(--color-champagne-ink) 9%, transparent);
+  --gold-a4: color-mix(in srgb, var(--color-champagne-ink) 14%, transparent);
+  --gold-a5: color-mix(in srgb, var(--color-champagne-ink) 20%, transparent);
+  --gold-a6: color-mix(in srgb, var(--color-champagne-ink) 28%, transparent);
+  --gold-a7: color-mix(in srgb, var(--color-champagne-ink) 38%, transparent);
+  --gold-a8: color-mix(in srgb, var(--color-champagne-ink) 55%, transparent);
+  --gold-a11: var(--color-champagne-ink);
+  --gold-contrast: var(--color-dash-text);
+  --gold-indicator: var(--color-champagne);
+  --gold-track: var(--color-champagne);
+
+  --red-9: var(--color-dash-danger);
+  --red-10: #8f3229;
+  --red-11: var(--color-dash-danger);
+  --red-a11: var(--color-dash-danger);
+  --red-a3: color-mix(in srgb, var(--color-dash-danger) 8%, transparent);
+  --red-a4: color-mix(in srgb, var(--color-dash-danger) 13%, transparent);
+  --red-a5: color-mix(in srgb, var(--color-dash-danger) 18%, transparent);
+  --red-a8: color-mix(in srgb, var(--color-dash-danger) 50%, transparent);
+  --red-contrast: #ffffff;
+
+  --focus-8: var(--color-champagne-ink);
+  --focus-a8: var(--color-champagne-ink);
+  --color-selection-root: color-mix(in srgb, var(--color-champagne) 40%, transparent);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────────────────────── */
+
+.radix-themes .rt-BaseButton {
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out, color 0.15s ease-out;
+}
+.radix-themes .rt-BaseButton:where(:disabled, [data-disabled]) {
+  opacity: 0.45;
+  cursor: default;
+}
+.radix-themes .rt-BaseButton:where(.rt-r-size-1) {
+  height: 30px;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.radix-themes .rt-BaseButton:where(.rt-r-size-2) {
+  height: 38px;
+  padding-inline: 14px;
+  font-size: 14px;
+}
+.radix-themes .rt-BaseButton:where(.rt-r-size-3) {
+  height: 44px;
+  padding-inline: 18px;
+  font-size: 14px;
+}
+.radix-themes .rt-IconButton:where(.rt-r-size-1) {
+  width: 30px;
+  padding-inline: 0;
+}
+.radix-themes .rt-IconButton:where(.rt-r-size-2) {
+  width: 38px;
+  padding-inline: 0;
+}
+/* Secondary: a neutral outline whatever accent the button carries, unless it is destructive. */
+.radix-themes .rt-BaseButton:where(.rt-variant-outline):where(:not([data-accent-color="red"])) {
+  background: var(--color-dash-surface);
+  box-shadow: inset 0 0 0 1px var(--color-dash-line);
+  color: var(--color-dash-text);
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-outline):where(:not([data-accent-color="red"])):where(:hover, [data-state="open"]) {
+  background: var(--color-dash-wash);
+  box-shadow: inset 0 0 0 1px var(--color-dash-field);
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-soft):where(:not([data-accent-color="red"])) {
+  background: var(--color-dash-active);
+  color: var(--color-dash-text);
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-soft):where(:not([data-accent-color="red"])):where(:hover, [data-state="open"]) {
+  background: #e1dacb;
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-ghost):where(:not([data-accent-color="red"])) {
+  color: var(--color-dash-text);
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-ghost):where(:not([data-accent-color="red"])):where(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, var(--color-dash-text) 6%, transparent);
+}
+.radix-themes .rt-BaseButton:where(:focus-visible) {
+  outline: 2px solid var(--color-champagne-ink);
+  outline-offset: 2px;
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────────────────────────── */
+
+.radix-themes .rt-TextFieldRoot,
+.radix-themes .rt-TextAreaRoot,
+.radix-themes .rt-SelectTrigger {
+  border-radius: 4px;
+  font-size: 14px;
+}
+.radix-themes .rt-TextFieldRoot:where(.rt-r-size-2),
+.radix-themes .rt-SelectTrigger:where(.rt-r-size-2) {
+  height: 40px;
+}
+.radix-themes .rt-TextFieldRoot:where(.rt-variant-surface),
+.radix-themes .rt-TextAreaRoot:where(.rt-variant-surface),
+.radix-themes .rt-SelectTrigger:where(.rt-variant-surface) {
+  background-color: var(--color-dash-surface);
+  box-shadow: inset 0 0 0 1px var(--color-dash-field);
+  color: var(--color-dash-text);
+}
+.radix-themes .rt-SelectTrigger:where(.rt-variant-surface):where(:hover) {
+  box-shadow: inset 0 0 0 1px var(--color-dash-text);
+}
+.radix-themes .rt-TextFieldInput::placeholder,
+.radix-themes .rt-TextAreaInput::placeholder {
+  color: var(--color-dash-muted);
+  opacity: 1;
+}
+.radix-themes .rt-TextAreaInput {
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+.radix-themes .rt-SelectTrigger {
+  width: 100%;
+  justify-content: space-between;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  /* 16px keeps phones from zooming the page when a field takes focus. */
+  .radix-themes .rt-TextFieldRoot,
+  .radix-themes .rt-TextAreaRoot,
+  .radix-themes .rt-SelectTrigger {
+    font-size: 16px;
+  }
+  .radix-themes .rt-TextFieldRoot:where(.rt-r-size-2),
+  .radix-themes .rt-SelectTrigger:where(.rt-r-size-2) {
+    height: 44px;
+  }
+}
+
+/* ── Menus and select lists (portalled: the panel itself is the .radix-themes element) ────────── */
+
+.radix-themes.rt-PopperContent,
+.radix-themes .rt-PopperContent,
+.rt-SelectContent.rt-SelectContent,
+.rt-BaseMenuContent.rt-BaseMenuContent {
+  border: 1px solid var(--color-dash-border);
+  border-radius: 6px;
+  background: var(--color-dash-surface);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--color-midnight) 28%, transparent);
+  font-family: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+}
+.rt-SelectItem.rt-SelectItem,
+.rt-BaseMenuItem.rt-BaseMenuItem {
+  border-radius: 3px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rt-SelectItem.rt-SelectItem:where([data-highlighted]),
+.rt-BaseMenuItem.rt-BaseMenuItem:where([data-highlighted]) {
+  background: var(--color-dash-active);
+  color: var(--color-dash-text);
+}
+.rt-BaseMenuItem.rt-BaseMenuItem:where([data-accent-color="red"]) {
+  color: var(--color-dash-danger);
+}
+.rt-BaseMenuItem.rt-BaseMenuItem:where([data-accent-color="red"]):where([data-highlighted]) {
+  background: color-mix(in srgb, var(--color-dash-danger) 9%, transparent);
+  color: var(--color-dash-danger);
+}
+.rt-SelectItemIndicator.rt-SelectItemIndicator {
+  color: var(--color-champagne-ink);
+}
+
+/* ── Checkbox ───────────────────────────────────────────────────────────────────────────────── */
+
+.radix-themes .rt-BaseCheckboxRoot::before {
+  border-radius: 3px;
+}
+.radix-themes .rt-BaseCheckboxRoot:where([data-state="unchecked"])::before {
+  background: var(--color-dash-surface);
+  box-shadow: inset 0 0 0 1px var(--color-dash-field);
+}
+
+/* ── Drawer motion ──────────────────────────────────────────────────────────────────────────── */
+
+@keyframes portal-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes portal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes portal-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* A select or menu opened from inside a drawer has to sit above it. */
+.rt-PopperContent.rt-PopperContent,
+.rt-SelectContent.rt-SelectContent,
+.rt-BaseMenuContent.rt-BaseMenuContent {
+  z-index: 80;
+}

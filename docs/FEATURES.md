@@ -2,12 +2,26 @@
 
 Status is updated as work ships. **Done** means it is in the app now. **Planned** means it is scheduled in [RELEASES.md](RELEASES.md).
 
+## Build next
+
+New jobs can be shift work with hourly pay. Older seeded roles still show yearly pay until they are edited. Phone and SMS sign-in are deferred.
+
+1. **Public featured roles (Release 2 remainder).** The marketing page is live. It still needs three doors and live featured jobs an admin can choose.
+2. **Floor recruiting without texts (Release 5).** Two or three interview slots and a paid trial, shown in the app. Morning-of SMS waits until a text provider exists.
+3. **Rank by distance and a real license check (Release 7).** Shift overlap already nudges the list. Distance still needs a site pin, and a ticket is still a note.
+
 ## Shipped
 
 | Feature | Who | Status |
 | --- | --- | --- |
-| Black public landing, authenticated dashboard | Everyone | Done |
+| Public AW-TEAM landing and an authenticated dashboard | Everyone | Done |
 | Email and password sign-in, admin and user roles | Everyone | Done |
+| Google sign-in, including linking an existing email | Everyone | Done |
+| Profile phone, neighborhood, languages, and workable shifts | Candidate | Done |
+| Job pay unit, shift, site, neighborhood, headcount, hours, license note, hiring this week | Admin | Done |
+| Create and edit a job in a side drawer | Admin | Done |
+| Short apply in a side drawer: phone, neighborhood, shifts | Candidate | Done |
+| Search by shift and hiring this week; shift overlap lifts a match | Candidate | Done |
 | Profile, location, skills, work-mode preferences | Candidate | Done |
 | Ranked job search (Go) with paging | Candidate | Done |
 | Match reasons on results (category, mode, distance, title, freshness) | Candidate | Done |
@@ -28,16 +42,15 @@ Status is updated as work ships. **Done** means it is in the app now. **Planned*
 | Phone layout with a menu | Everyone | Done |
 | Delete actions open a custom confirmation dialog | Everyone | Done |
 
-Most open roles are hospitality, driving and delivery, and site work. The seeded office catalog changes in Release 3.
+New jobs are written as shift work. Older seeded roles still show yearly pay until they are edited.
 
 ## Not in this release
 
 | Feature | Release |
 | --- | --- |
-| Landing for hospitality, driving, and site work | 2 |
+| Featured hospitality, driving, and site-work jobs on the landing page | 2 |
 | Featured jobs with hourly pay, shift, and neighborhood | 2 |
-| Job families, shifts, hourly or weekly pay, headcount, tickets | 3 |
-| Short apply: name, phone, neighborhood, shifts | 3 |
+| Ticket photos and a license check that blocks a slot | 4 |
 | Phone signup, SMS reset, ticket photos | 4 |
 | Same-day slots, text confirm, paid trial, walk-in on the same queue | 5 |
 | Near-me public jobs and shift, pay, and license filters | 6 |

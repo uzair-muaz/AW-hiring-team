@@ -7,10 +7,14 @@ import { MOTION_OK, gsap, useGSAP } from "@/components/animations/gsap";
 
 gsap.registerPlugin(MotionPathPlugin);
 
-/** Region states. `LIT` matches the markup, which is what shows with reduced motion. `DIM` is repeated in globals.css as the loop's starting state. */
-const DIM = { fill: "#182a49", strokeOpacity: 0.28 };
-const LIT = { fill: "#2b4a79", strokeOpacity: 0.6 };
-const ACTIVE = { fill: "#4672b1", strokeOpacity: 1 };
+/**
+ * Country states, as opacities over the colour each country already has from the design tokens.
+ * `LIT` matches the markup, which is what shows with reduced motion. `DIM` is repeated in
+ * globals.css as the loop's starting state.
+ */
+const DIM = { fillOpacity: 0.07, strokeOpacity: 0.22 };
+const LIT = { fillOpacity: 0.2, strokeOpacity: 0.45 };
+const ACTIVE = { fillOpacity: 0.5, strokeOpacity: 1 };
 
 /** Flight speed in map units per second, and the shortest and longest a single leg may take. */
 const SPEED = 290;
@@ -30,29 +34,31 @@ const WAIT = 10;
 type Trip = { stops: string[]; legs: SVGPathElement[]; direct: boolean };
 
 /**
- * Runs the hero map's loop. The regions light up once and stay lit: East
- * Africa first, then the Middle East as the first plane approaches it. From
- * then on flights run continuously, up to three in the air together.
+ * Runs the network map's loop. The regions light up once and stay lit: the
+ * origin countries first, then the current market as the first plane
+ * approaches it. From then on flights run continuously, up to three in the
+ * air together. Every flight ends in the current market; the future markets
+ * are part of the still drawing and are never lit or flown to.
  *
  * For each flight the departure country brightens and is named, the route
  * line draws out ahead, and the plane follows it. The arrival country
  * brightens as the plane lands. Some flights then make a connection to a
  * second stop. When the journey is over its line is wound in behind the
- * plane and its stops fade, so the map never fills up. Two flights may land
- * in the same country, but no two use the same East African country at once.
+ * plane and its stops fade, so the map never fills up. Flights share their
+ * destination, but no two use the same origin country at once.
  *
  * The next flight leaves while the last one is still in mid-air, and it is
  * chosen to look different from what is already flying: from a country well
  * away from the ones in use, direct if the last one connects (and the other
- * way round), and never a second hop inside East Africa while one is under
+ * way round), and never a second hop inside Africa while one is under
  * way. The gap between take-offs and the length of each leg vary, so planes
  * do not start or land in step.
  *
- * The loop pauses while the hero is off screen, and visitors get a pause
+ * The loop pauses while the map is off screen, and visitors get a pause
  * button because it runs for as long as the page is open. With reduced motion
  * nothing here runs and the map stays still.
  */
-export function HeroMapStage({ children }: { children: React.ReactNode }) {
+export function NetworkMapStage({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const loop = useRef<gsap.core.Timeline | null>(null);
   const [userPaused, setUserPaused] = useState(false);
@@ -93,7 +99,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
         const animated = root.querySelectorAll("[data-leg], [data-dot], [data-label]");
         gsap.set(animated, { autoAlpha: 0 });
         gsap.set(root.querySelectorAll("[data-leg]"), { strokeOpacity: 0.8 });
-        gsap.set(root.querySelectorAll(".hero-trip, .hero-stop"), { opacity: 1 });
+        gsap.set(root.querySelectorAll(".net-trip, .net-stop"), { opacity: 1 });
 
         // Everything hangs off one timeline, so pausing it pauses flights and the take-off clock alike.
         const master = gsap.timeline({ autoRemoveChildren: true });
@@ -107,7 +113,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
         // The take-off count at which each trip last flew, so the ones that have waited longest come up next.
         const flownAt = new Map<Trip, number>();
         let takeOffs = 0;
-        let middleEastLit = false;
+        let destinationLit = false;
 
         /** Start a tween now, on the master timeline, so the pause button holds it too. */
         const play = (tween: gsap.core.Tween) => void master.add(tween, master.time());
@@ -150,7 +156,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
           play(gsap.to(country(id), { ...LIT, duration: 0.45, ease: "power1.inOut", overwrite: true }));
         };
 
-        /** The stops a trip keeps to itself while it flies: its East African ones. Destinations can be shared. */
+        /** The stops a trip keeps to itself while it flies: its origin ones. The destination is shared. */
         const reserved = (trip: Trip) => trip.stops.filter((id) => !destinationIds.has(id));
 
         const fly = (trip: Trip, plane: SVGGElement) => {
@@ -195,8 +201,8 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
               // Touch down: the plane settles, and leaves the map after its final leg.
               .to(plane, { scale: 0.55, autoAlpha: last ? 0 : 1, duration: 0.25, ease: "power1.in" }, land - 0.12);
 
-            if (!middleEastLit && destinationIds.has(arrival)) {
-              middleEastLit = true;
+            if (!destinationLit && destinationIds.has(arrival)) {
+              destinationLit = true;
               tl.to(destination, { ...LIT, duration: 0.45, stagger: 0.05, ease: "power2.out" }, Math.max(0, land - 1.1));
             }
             tl.call(arrive, [arrival, true], land - 0.08);
@@ -229,36 +235,34 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
           master.add(tl, master.time());
         };
 
-        /** True for a trip whose first leg stays inside East Africa. */
+        /** True for a trip whose first leg stays inside Africa. */
         const hops = (trip: Trip) => !destinationIds.has(trip.stops[1]);
 
         /**
-         * Choose the next trip. It may not use an East African stop that a flight in progress is using,
+         * Choose the next trip. It may not use an origin stop that a flight in progress is using,
          * repeat a recent trip, leave from right beside a country already in use, or be a second hop
-         * inside East Africa while one is under way. Among the rest, four things count: leaving far from
+         * inside Africa while one is under way. Among the rest, three things count: leaving far from
          * the countries in use, differing in kind from the last one (direct after a connection, a
-         * connection after a direct), heading somewhere no other plane is heading, and having waited
-         * longest since it last flew. Some chance is mixed in so the order never repeats.
+         * connection after a direct), and having waited longest since it last flew. Some chance is
+         * mixed in so the order never repeats.
          */
         const pick = () => {
           const last = recent[recent.length - 1];
           const current = [...flying];
           const inUse = current.flatMap(reserved);
-          const bound = new Set(current.flatMap((trip) => trip.stops.filter((id) => destinationIds.has(id))));
           const hopping = current.some(hops);
           let best: Trip | undefined;
           let bestScore = -1;
           for (const trip of trips) {
             if (recent.includes(trip) || trip.stops.some((id) => busy.has(id))) continue;
-            // The very first flight goes straight to the Middle East, so that is what lights the region up.
+            // The very first flight goes straight to the destination, so that is what lights it up.
             if (hops(trip) && (hopping || !last)) continue;
             const distance = inUse.length ? Math.min(...inUse.map((id) => apart(trip.stops[0], id))) : APART;
             if (distance < NEAR) continue;
             const spread = Math.min(distance, APART) / APART;
             const change = last && trip.direct !== last.direct ? 0.6 : 0;
             const waited = Math.min(takeOffs - (flownAt.get(trip) ?? -WAIT), WAIT) / WAIT;
-            const shared = trip.stops.some((id) => bound.has(id)) ? 0.5 : 0;
-            const score = spread * 0.6 + change + waited * 1.4 - shared + Math.random() * 0.5;
+            const score = spread * 0.6 + change + waited * 1.4 + Math.random() * 0.5;
             if (score > bestScore) {
               best = trip;
               bestScore = score;
@@ -276,7 +280,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
           later(gsap.utils.random(GAP[0], GAP[1]), launch);
         };
 
-        // Once, at the start: the map begins dim, East Africa lights up, and the first plane leaves.
+        // Once, at the start: the map begins dim, the origin countries light up, and the first plane leaves.
         gsap.set(all, DIM);
         master.to(origin, { ...LIT, duration: 0.45, stagger: 0.05, ease: "power2.out" }, 1);
         later(1.9, launch);
@@ -285,7 +289,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
         return () => {
           master.kill();
           loop.current = null;
-          gsap.set([...all, ...planes, ...Array.from(animated), ...Array.from(root.querySelectorAll("[data-pulse], .hero-trip, .hero-stop"))], {
+          gsap.set([...all, ...planes, ...Array.from(animated), ...Array.from(root.querySelectorAll("[data-pulse], .net-trip, .net-stop"))], {
             clearProps: "all",
           });
         };
@@ -311,7 +315,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
     <div
       ref={ref}
       data-paused={userPaused || offscreen}
-      className="hero-map relative h-[calc(min(104vw,620px)*0.95+3.5rem)] overflow-hidden lg:absolute lg:inset-0 lg:h-auto"
+      className="net-map relative aspect-square w-full overflow-hidden"
     >
       {children}
       <button
@@ -319,7 +323,7 @@ export function HeroMapStage({ children }: { children: React.ReactNode }) {
         onClick={() => setUserPaused((paused) => !paused)}
         aria-pressed={userPaused}
         aria-label={userPaused ? "Play map animation" : "Pause map animation"}
-        className="absolute bottom-0 right-6 z-20 grid size-11 place-items-center border border-ivory/25 text-ivory/80 transition-[border-color,color,transform] duration-200 ease-out hover:border-gold hover:text-gold active:scale-[0.95] motion-reduce:hidden md:right-10 lg:bottom-9 lg:right-14"
+        className="absolute bottom-0 right-0 z-20 grid size-11 place-items-center border border-line text-stone transition-[border-color,color,transform] duration-200 ease-out hover:border-champagne hover:text-champagne active:scale-[0.95] motion-reduce:hidden"
       >
         {userPaused ? (
           <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />

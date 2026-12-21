@@ -8,8 +8,8 @@ import { cn } from "@/lib/cn";
 import { navLinks, portal } from "@/lib/site";
 
 /**
- * Fixed navigation. Transparent over the hero, solid navy once the page has
- * scrolled. Below the lg breakpoint the links move into a full-screen menu.
+ * Fixed navigation. Transparent over the hero, solid midnight with a hairline
+ * once the page has scrolled. Below the lg breakpoint the links move into a full-screen menu.
  */
 export function Navbar() {
   const [solid, setSolid] = useState(false);
@@ -53,8 +53,8 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 text-ivory transition-[background-color,box-shadow] duration-300",
-          solid || open ? "bg-navy shadow-[0_1px_0_rgba(245,240,230,0.1)]" : "bg-transparent",
+          "fixed inset-x-0 top-0 z-50 text-porcelain transition-[background-color,box-shadow] duration-300",
+          solid || open ? "bg-midnight shadow-[0_1px_0_var(--color-line)]" : "bg-transparent",
         )}
       >
         <Container className="flex h-20 items-center justify-between gap-6">
@@ -63,10 +63,10 @@ export function Navbar() {
           </a>
 
           <nav aria-label="Primary" className="hidden xl:block">
-            <ul className="flex items-center gap-8 xl:gap-10">
+            <ul className="flex items-center gap-9 xl:gap-11">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="link-draw inline-flex min-h-11 items-center text-[14px] font-medium text-ivory/85 transition-colors duration-200 hover:text-ivory">
+                  <a href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13.5px] font-medium tracking-[0.01em] text-porcelain/80 transition-colors duration-200 hover:text-porcelain">
                     {link.label}
                   </a>
                 </li>
@@ -77,13 +77,13 @@ export function Navbar() {
           <div className="flex items-center gap-2 sm:gap-5">
             <Link
               href={portal.signIn}
-              className="link-draw hidden min-h-11 items-center text-[14px] font-medium text-ivory/85 transition-colors duration-200 hover:text-ivory md:inline-flex"
+              className="link-draw hidden min-h-11 items-center text-[13.5px] font-medium tracking-[0.01em] text-porcelain/80 transition-colors duration-200 hover:text-porcelain md:inline-flex"
             >
               Sign in
             </Link>
             <div className="hidden sm:block">
               <Button href={portal.register} size="sm">
-                Find Opportunities
+                Find Jobs
               </Button>
             </div>
             <button
@@ -109,7 +109,7 @@ export function Navbar() {
         inert={!open}
         data-lenis-prevent
         className={cn(
-          "fixed inset-0 z-40 overflow-y-auto bg-navy text-ivory transition-[clip-path] duration-500 ease-expo motion-reduce:transition-none xl:hidden",
+          "fixed inset-0 z-40 overflow-y-auto bg-midnight text-porcelain transition-[clip-path] duration-500 ease-expo motion-reduce:transition-none xl:hidden",
           open ? "[clip-path:inset(0_0_0_0)]" : "[clip-path:inset(0_0_100%_0)]",
         )}
       >
@@ -121,7 +121,7 @@ export function Navbar() {
                   key={link.href}
                   style={{ transitionDelay: open ? `${120 + i * 40}ms` : "0ms" }}
                   className={cn(
-                    "border-b border-ivory/10 transition-[opacity,transform] duration-500 ease-expo motion-reduce:transition-none",
+                    "border-b border-line transition-[opacity,transform] duration-500 ease-expo motion-reduce:transition-none",
                     open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
                   )}
                 >
@@ -129,12 +129,9 @@ export function Navbar() {
                     ref={i === 0 ? firstLinkRef : undefined}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-16 items-center justify-between font-display text-[34px] leading-none"
+                    className="flex min-h-[4.5rem] items-center font-display text-[40px] leading-none"
                   >
                     {link.label}
-                    <span aria-hidden="true" className="font-body text-[12px] font-semibold tracking-[0.2em] text-gold">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                   </a>
                 </li>
               ))}
@@ -142,9 +139,9 @@ export function Navbar() {
           </nav>
           <div className="flex flex-col gap-3">
             <Button href={portal.register} className="w-full">
-              Find Opportunities
+              Explore Opportunities
             </Button>
-            <Button href={portal.signIn} variant="outline-light" arrow={false} className="w-full">
+            <Button href={portal.signIn} variant="outline" arrow={false} className="w-full">
               Sign in
             </Button>
           </div>

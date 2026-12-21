@@ -11,6 +11,8 @@ const schema = z.object({
   category: z.string().optional(),
   workMode: z.string().optional(),
   remoteOnly: z.boolean().optional(),
+  shift: z.string().optional(),
+  hiringThisWeek: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -51,6 +53,8 @@ export async function POST(request: Request) {
         category: parsed.data.category,
         workMode: parsed.data.workMode,
         remoteOnly: parsed.data.remoteOnly,
+        shift: parsed.data.shift,
+        hiringThisWeek: parsed.data.hiringThisWeek,
       },
     })
     .returning();

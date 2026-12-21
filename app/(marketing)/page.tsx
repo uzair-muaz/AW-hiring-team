@@ -1,33 +1,29 @@
 import type { Metadata } from "next";
 import {
-  AudiencePaths,
-  Destinations,
+  About,
+  Employers,
+  Faq,
   FinalCTA,
   Hero,
   Industries,
-  Mission,
-  PortalPreview,
-  RecruitmentProcess,
-  RoleLevels,
-  TrustStrip,
-  WhyUs,
+  Journey,
+  Network,
+  Opportunities,
+  Responsible,
+  Stories,
 } from "@/components/sections";
-import { regions, site } from "@/lib/site";
+import { images } from "@/lib/images";
+import { corridor, site } from "@/lib/site";
 
 const title = `${site.fullName} | ${site.tagline}`;
+const share = { url: images.hero.src.src, width: images.hero.src.width, height: images.hero.src.height, alt: images.hero.alt };
 
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title,
   description: site.description,
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    title,
-    description: site.description,
-    images: [{ url: "/images/hero.jpg", width: 960, height: 720, alt: "An airport gate at sunset" }],
-  },
-  twitter: { card: "summary_large_image", title, description: site.description, images: ["/images/hero.jpg"] },
+  openGraph: { type: "website", siteName: site.name, title, description: site.description, images: [share] },
+  twitter: { card: "summary_large_image", title, description: site.description, images: [share.url] },
 };
 
 const structuredData = {
@@ -37,7 +33,7 @@ const structuredData = {
   alternateName: site.name,
   slogan: site.slogan,
   description: site.description,
-  areaServed: [regions.origin, regions.destination].map((name) => ({ "@type": "Place", name })),
+  areaServed: [corridor.origin, corridor.destination].map((name) => ({ "@type": "Place", name })),
 };
 
 export default function HomePage() {
@@ -45,15 +41,15 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <Hero />
-      <TrustStrip />
-      <Mission />
-      <Destinations />
-      <RoleLevels />
+      <About />
+      <Network />
       <Industries />
-      <AudiencePaths />
-      <RecruitmentProcess />
-      <WhyUs />
-      <PortalPreview />
+      <Opportunities />
+      <Journey />
+      <Stories />
+      <Employers />
+      <Responsible />
+      <Faq />
       <FinalCTA />
     </>
   );
