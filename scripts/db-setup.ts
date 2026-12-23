@@ -1,6 +1,7 @@
 import postgres from "postgres";
 
-const url = process.env.DATABASE_URL;
+// Schema changes need a direct connection, not the pooler. Neon supplies one as DATABASE_URL_UNPOOLED.
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL is required");
   process.exit(1);
