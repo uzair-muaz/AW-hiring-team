@@ -1,11 +1,8 @@
 @import "tailwindcss";
 
 /*
- * ───────── AW design tokens: "Midnight Editorial" ─────────
- * One palette for the whole product. The marketing site is dark-first and uses the first group;
- * the portal is light-first and uses the dash-* group. Components read these tokens (as Tailwind
- * utilities such as bg-midnight, or as var(--color-…)) and never carry their own hex values.
- * `static` keeps every token in the stylesheet, so the portal's CSS modules can read them too.
+ * Design tokens. The first group is the dark public site, dash-* is the light portal. Components use
+ * these and carry no hex values of their own. `static` keeps every token for the portal's CSS modules.
  */
 @theme static {
   /* Marketing site */
@@ -20,11 +17,7 @@
   --color-porcelain: #eeece6;
   --color-stone: #aaa69e;
 
-  /*
-   * Portal: white surfaces on a soft neutral ground. The greys carry the same faint warmth as the
-   * marketing palette (never a blue cast, never beige), so champagne and the photographs sit with them.
-   * Ink is the brand charcoal. Champagne is an accent only: the current step, a count, a link.
-   */
+  /* Portal: white on a neutral ground. Champagne is an accent only: the current step, a count, a link. */
   --color-dash-bg: #f7f7f6;
   --color-dash-surface: #ffffff;
   --color-dash-text: #1b1b19;
@@ -122,10 +115,7 @@ html:has(.mkt) {
   outline-offset: 4px;
 }
 
-/*
- * Type scale. Cormorant Garamond has a small x-height, so its sizes run larger than a text serif
- * would need, and the smallest display size steps up a weight to keep its hairlines visible.
- */
+/* Type scale. Cormorant Garamond has a small x-height, so its sizes run large. */
 .mkt .t-display-xl,
 .mkt .t-display-lg,
 .mkt .t-display-md,
@@ -158,7 +148,6 @@ html:has(.mkt) {
 .mkt .t-label { font-size: 0.75rem; font-weight: 600; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase; }
 /* The one italic: a single word or phrase per page section at most. */
 .mkt .accent { font-style: italic; color: var(--color-champagne); }
-.mkt .accent-ink { font-style: italic; color: var(--color-champagne-ink); }
 
 /* Underline that draws from the left */
 .mkt .link-draw {
@@ -195,29 +184,23 @@ html:has(.mkt) {
 .mkt .hero-frame > .hero-picture { animation: mkt-settle 1.9s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 160ms + 100ms); }
 
 /*
- * One grade for every photograph, so pictures from different sources sit together: colour pulled
- * back and every hue leaning towards the warm charcoal. Put .photo on the picture and a
- * .photo-grade element straight after it, inside the same frame. .photo-mono takes the picture
- * almost to monochrome; inside a .group it returns to the graded colour on hover.
+ * One light grade for every photograph. Put .photo on the picture and a .photo-grade element straight after
+ * it, in the same frame. .photo-zoom moves the picture closer while its .group is hovered.
  */
-.mkt .photo { filter: saturate(0.78) contrast(1.05); }
+.mkt .photo { filter: saturate(0.86) contrast(1.03); }
 .mkt .photo-grade {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--color-graphite) 34%, transparent);
+  background: color-mix(in srgb, var(--color-graphite) 20%, transparent);
   mix-blend-mode: color;
 }
-.mkt .photo-mono { filter: saturate(0.12) contrast(1.08) brightness(0.92); transition: filter 0.7s ease-out, transform 0.9s var(--ease-expo); }
+.mkt .photo-zoom { transition: transform 0.9s var(--ease-expo); }
 @media (hover: hover) {
-  .mkt .group:hover .photo-mono { filter: saturate(0.78) contrast(1.05); transform: scale(1.03); }
+  .mkt .group:hover .photo-zoom { transform: scale(1.03); }
 }
 
-/*
- * Network map. Countries are tinted by opacity alone, so their colours stay on the tokens.
- * The loop starts with every active country dim and lights each region once (NetworkMapStage);
- * without the loop the markup's resting values show.
- */
+/* Network map. The loop starts with every active country dim; without it the resting values show. */
 .mkt .map-in {
   animation: mkt-fade 1.2s ease-out both;
   animation-delay: calc(var(--i, 0) * 140ms + 150ms);
@@ -229,10 +212,7 @@ html:has(.mkt) {
   .mkt .net-map [data-country] { fill-opacity: 0.07; stroke-opacity: 0.22; }
 }
 
-/*
- * An eight-point star lattice, the geometry of Gulf screens and tilework, as a faint texture.
- * It fades out at both ends so it never fights the content sitting on it.
- */
+/* An eight-point star lattice, from Gulf screens and tilework, as a faint texture. */
 .mkt .lattice {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23c6a96c' stroke-width='1'%3E%3Cpath d='M32 9 55 32 32 55 9 32ZM15.7 15.7H48.3V48.3H15.7ZM32 0V9M32 55V64M0 32H9M55 32H64M0 0 15.7 15.7M64 0 48.3 15.7M0 64 15.7 48.3M64 64 48.3 48.3'/%3E%3C/svg%3E");
   background-size: 64px 64px;
@@ -274,9 +254,9 @@ html:has(.mkt) {
   .mkt .net-trip:nth-of-type(-n + 3),
   .mkt .net-stop { opacity: 1; }
   .mkt .link-draw,
-  .mkt .photo-mono,
+  .mkt .photo-zoom,
   .mkt .faq .faq-sign::before,
   .mkt .faq .faq-sign::after,
   .mkt .faq details::details-content { transition: none; }
-  .mkt .group:hover .photo-mono { transform: none; }
+  .mkt .group:hover .photo-zoom { transform: none; }
 }

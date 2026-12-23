@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
 import { indexing } from "@/lib/site";
+import { siteUrl } from "@/lib/site-url";
 
-/**
- * robots.txt. While `indexing` is off (see lib/site.ts) every crawler is turned away from the
- * whole site. Once it is on, the public pages are open and the portal and the API stay closed.
- */
+/** Turns every crawler away while `indexing` is off (lib/site.ts). Once on, only the portal and API stay closed. */
 export default function robots(): MetadataRoute.Robots {
   if (!indexing) {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/dashboard/", "/api/"] } };
+  const base = siteUrl();
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard/", "/api/", "/reset-password"] },
+    ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
+  };
 }

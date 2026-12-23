@@ -6,10 +6,8 @@ import { cn } from "@/lib/cn";
 import { DESKTOP_MOTION, EASE, MOTION_OK, gsap, useGSAP } from "./gsap";
 
 /**
- * A photograph in a fixed frame. On arrival the frame opens from its top edge
- * while the picture eases back from a slight zoom. On desktop the picture then
- * drifts a few percent inside the frame as the page scrolls.
- * Give the frame its size through `className` (an aspect ratio or a height).
+ * A photograph that opens from its top edge on arrival and, on desktop, drifts slightly with the scroll.
+ * Size the frame through `className` (an aspect ratio or a height).
  */
 export function ParallaxImage({
   src,

@@ -3,10 +3,7 @@
 import { Button } from "@radix-ui/themes";
 import { SideDrawer } from "@/components/side-drawer";
 
-/**
- * Asks before something is removed or withdrawn. It opens in the same side drawer as every form,
- * with the actions pinned at the bottom.
- */
+/** Asks before something is removed or withdrawn. */
 export function ConfirmDrawer({
   open,
   title,

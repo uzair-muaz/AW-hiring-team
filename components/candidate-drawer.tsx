@@ -26,10 +26,7 @@ const MESSAGE_EXAMPLE: Partial<Record<ApplicationStatus, string>> = {
   rejected: "For example: The employer is looking for candidates with table service experience.",
 };
 
-/**
- * Everything a recruiter needs on one applicant: contact details, answers, the stage and private notes.
- * Used by the pipeline board and the applications list.
- */
+/** One applicant: contact details, answers, stage and private notes. */
 export function CandidateDrawer({
   application,
   onClose,
@@ -188,9 +185,8 @@ export function CandidateDrawer({
 }
 
 /**
- * The stage menu. Choosing another stage asks for confirmation, because the change is written to the
- * candidate's history and sent to their inbox, and it can carry a message: an interview's date and place,
- * for example. The parent keys this by application and stage, so a finished move starts it afresh.
+ * The stage menu. A change asks for confirmation, because the candidate is told and it can carry a message.
+ * The parent keys this by application and stage, so a finished move starts it afresh.
  */
 function StageControl({
   application,

@@ -116,6 +116,12 @@ export const profileSchema = z
     message: "This cannot be less than the “from” figure",
   });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({ newPassword, confirm: z.string() })
+  .refine((values) => values.newPassword === values.confirm, { path: ["confirm"], message: "The two passwords do not match" });
+
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string(),
@@ -124,13 +130,8 @@ export const passwordChangeSchema = z
   })
   .refine((values) => values.newPassword === values.confirm, { path: ["confirm"], message: "The two passwords do not match" });
 
-/**
- * The sectors AW recruits for. One list for the landing page and the portal: it comes from
- * `industries` in lib/site.ts, and a job's `category` holds one of these titles.
- */
+/** The sectors, from `industries` in lib/site.ts. A job's `category` holds one of these titles. */
 export const JOB_SECTORS: readonly string[] = industries.map((industry) => industry.title);
-export const JOB_FAMILIES = JOB_SECTORS;
-export const JOB_CATEGORIES = JOB_SECTORS;
 
 /** Where candidates come from, for the profile's country field. */
 export const HOME_COUNTRIES: readonly string[] = originCountries;
@@ -177,6 +178,8 @@ export const newJobSchema = z
     salaryMin: wholeNumber("Pay", 0, PAY_MAX),
     salaryMax: wholeNumber("Pay", 0, PAY_MAX),
     licenseNote: z.string().trim().max(200, "Keep this under 200 characters"),
+    benefits: z.string().trim().max(2000, "Keep the benefits under 2,000 characters"),
+    contractLength: z.string().trim().max(80, "Keep the contract length under 80 characters"),
     /** yyyy-mm-dd from the date box, or empty for no closing date. */
     deadline: z.string().trim().refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "Choose a date"),
     questions: z

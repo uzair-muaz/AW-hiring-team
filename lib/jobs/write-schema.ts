@@ -33,6 +33,8 @@ export const jobFields = {
   salaryMin: pay,
   salaryMax: pay,
   licenseNote: optionalText(200, "the licence note"),
+  benefits: z.string().trim().max(2000, "Keep the benefits under 2,000 characters").optional(),
+  contractLength: optionalText(80, "the contract length"),
   hiringThisWeek: z.boolean().optional(),
   experienceNone: z.boolean().optional(),
   workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),

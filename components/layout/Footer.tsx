@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Container, SocialIcon, Wordmark } from "@/components/ui";
+import { Container, SiteLink, SocialIcon, Wordmark } from "@/components/ui";
 import { contact, legalLinks, licenceNote, portal, site, socials } from "@/lib/site";
 
 const linkClass = "link-draw inline-flex min-h-11 items-center text-[15px] text-stone transition-colors duration-200 hover:text-porcelain";
@@ -10,47 +10,33 @@ const columns: Array<{ title: string; links: FooterLink[] }> = [
   {
     title: "About",
     links: [
-      { label: "About AW", href: "#about" },
-      { label: "Where we connect", href: "#network" },
-      { label: "Industries", href: "#industries" },
-      { label: "Responsible recruitment", href: "#responsible" },
+      { label: `About ${site.name}`, href: "/#about" },
+      { label: "Where we connect", href: "/#network" },
+      { label: "Industries", href: "/#industries" },
+      { label: "Responsible recruitment", href: "/#responsible" },
     ],
   },
   {
-    title: "Find Jobs",
+    title: "Candidates",
     links: [
-      { label: "Opportunities", href: "#opportunities" },
-      { label: "Your journey", href: "#journey" },
+      { label: "Find jobs", href: portal.jobs },
+      { label: "How it works", href: "/#journey" },
+      { label: "Check an offer", href: "/#check-an-offer" },
       { label: "Create your profile", href: portal.register },
-      { label: "Portal sign in", href: portal.signIn },
+      { label: "Sign in", href: portal.signIn },
     ],
   },
   {
     title: "Employers",
     links: [
-      { label: "Hire talent", href: "#employers" },
-      { label: "Common questions", href: "#faq" },
-      { label: "Make an enquiry", href: `mailto:${contact.email}?subject=Employer%20enquiry` },
+      { label: "Hire talent", href: "/employers" },
+      { label: "How we screen", href: "/employers#how-we-screen" },
+      { label: "Send an enquiry", href: "/employers#enquiry" },
     ],
   },
 ];
 
-function FooterAnchor({ link }: { link: FooterLink }) {
-  return link.href.startsWith("/") ? (
-    <Link href={link.href} className={linkClass}>
-      {link.label}
-    </Link>
-  ) : (
-    <a href={link.href} className={linkClass}>
-      {link.label}
-    </a>
-  );
-}
-
-/**
- * Site footer and contact block: the enquiry route for employers and candidates alike.
- * Contact, social, legal and licence entries are placeholders in lib/site.ts.
- */
+/** Site footer and contact block. Its placeholders are in lib/site.ts. */
 export function Footer() {
   return (
     <footer id="contact" className="border-t border-line bg-midnight text-porcelain">
@@ -58,7 +44,9 @@ export function Footer() {
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="t-label text-champagne">Contact</p>
-            <p className="t-display-lg mt-8 max-w-[13ch]">Start a conversation with AW.</p>
+            <p className="t-display-lg mt-8 max-w-[15ch]">
+              Start a conversation with <span className="whitespace-nowrap">{site.name}.</span>
+            </p>
           </div>
           <dl className="border-t border-line lg:col-span-5 lg:col-start-8 lg:self-end">
             <div className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
@@ -98,7 +86,9 @@ export function Footer() {
                 <ul className="mt-4 flex flex-col">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <FooterAnchor link={link} />
+                      <SiteLink href={link.href} className={linkClass}>
+                        {link.label}
+                      </SiteLink>
                     </li>
                   ))}
                 </ul>

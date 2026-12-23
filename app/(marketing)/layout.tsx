@@ -2,11 +2,7 @@ import { SmoothScroll } from "@/components/animations";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 
-/**
- * Shell for the public marketing pages. The fonts are loaded once in the root layout;
- * the dark editorial styling is scoped to the `.mkt` wrapper, so the portal keeps its own
- * light treatment of the same brand.
- */
+/** Shell for the public pages. Their dark styling is scoped to `.mkt`, so the portal is unaffected. */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mkt flex-1 bg-midnight text-porcelain">

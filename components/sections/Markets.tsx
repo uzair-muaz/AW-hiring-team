@@ -17,11 +17,7 @@ type Landmark = {
   solid?: string[];
 };
 
-/**
- * One well-known building per destination market, as simple line drawings, keyed by market id.
- * They are stylised sketches for atmosphere, not accurate elevations, and they say nothing
- * about where offices or employers are.
- */
+/** One building per destination market, keyed by market id. Stylised, not accurate elevations. */
 const landmarks: Record<string, Landmark> = {
   // Dubai: a stepped needle tower, each setback a little higher on one side than the other.
   ARE: {
@@ -70,11 +66,7 @@ const landmarks: Record<string, Landmark> = {
   },
 };
 
-/**
- * The destination markets as a skyline: the current focus in champagne, the future markets
- * in grey, each labelled with which it is. The lines draw themselves once as the row scrolls
- * into view; with reduced motion they are simply there.
- */
+/** The destination markets as a skyline: the current one in champagne, future ones in grey, each labelled. */
 export function Markets() {
   const ref = useRef<HTMLUListElement>(null);
 
@@ -95,12 +87,12 @@ export function Markets() {
   );
 
   return (
-    <ul ref={ref} className="grid grid-cols-3 gap-y-12 lg:grid-cols-6">
+    <ul ref={ref} className="grid grid-cols-3 gap-y-12 lg:grid-cols-7 lg:grid-rows-[auto_auto] lg:gap-y-0">
       {markets.map((market) => {
         const drawing = landmarks[market.id];
         const now = market.status === "current";
         return (
-          <li key={market.id} className="flex flex-col">
+          <li key={market.id} className={cn("flex flex-col lg:row-span-2 lg:grid lg:grid-rows-subgrid", now && "col-span-3 lg:col-span-2")}>
             {drawing ? (
               <svg
                 viewBox="0 0 120 151"
@@ -109,11 +101,11 @@ export function Markets() {
                 aria-label={`Line drawing of a landmark building in ${market.place.split(" · ")[0]}, ${market.country}`}
                 fill="none"
                 stroke={now ? "var(--color-champagne)" : "var(--color-stone)"}
-                strokeOpacity={now ? 1 : 0.7}
+                strokeOpacity={now ? 1 : 0.5}
                 strokeWidth={1.15}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-[112px] w-full sm:h-[150px] lg:h-[176px]"
+                className={now ? "h-[220px] w-full sm:h-[260px] lg:h-[300px]" : "h-[100px] w-full self-end sm:h-[130px] lg:h-[140px]"}
               >
                 <g data-landmark>
                   {drawing.lines.map((d) => (
@@ -126,8 +118,8 @@ export function Markets() {
             ) : null}
             {/* The ground line runs unbroken under all six. */}
             <div className={cn("border-t pt-4", now ? "border-champagne" : "border-line")}>
-              <p className="text-[11px] font-semibold uppercase leading-tight tracking-[0.16em] text-porcelain sm:text-[12px] sm:tracking-[0.18em]">{market.country}</p>
-              <p className="mt-1.5 font-display text-[16px] leading-tight text-stone sm:text-[18px]">{market.place}</p>
+              <p className={cn("font-semibold uppercase leading-tight tracking-[0.16em]", now ? "text-[13px] text-porcelain sm:text-[14px]" : "text-[11px] text-stone sm:text-[12px]")}>{market.country}</p>
+              <p className={cn("mt-1.5 font-display leading-tight", now ? "text-[26px] text-champagne sm:text-[30px]" : "text-[16px] text-stone sm:text-[18px]")}>{market.place}</p>
               <p className={cn("mt-3 text-[10px] font-semibold uppercase leading-none tracking-[0.18em] sm:text-[11px]", now ? "text-champagne" : "text-stone/80")}>
                 {now ? "Current focus" : "Future market"}
               </p>

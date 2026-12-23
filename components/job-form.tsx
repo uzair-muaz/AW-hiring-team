@@ -49,6 +49,8 @@ const empty: JobValues = {
   salaryMin: "",
   salaryMax: "",
   licenseNote: "",
+  benefits: "",
+  contractLength: "",
   deadline: "",
   questions: "",
   workMode: "onsite",
@@ -100,6 +102,8 @@ export function JobForm({
           salaryMin: job.salaryMin?.toString() ?? "",
           salaryMax: job.salaryMax?.toString() ?? "",
           licenseNote: job.licenseNote ?? "",
+          benefits: job.benefits ?? "",
+          contractLength: job.contractLength ?? "",
           deadline: deadlineToDate(job.applicationDeadline),
           workMode: job.workMode,
           employmentType: job.employmentType,
@@ -142,6 +146,8 @@ export function JobForm({
           salaryMin: toNumber(values.salaryMin),
           salaryMax: toNumber(values.salaryMax),
           licenseNote: values.licenseNote || null,
+          benefits: values.benefits,
+          contractLength: values.contractLength || null,
           workMode: values.workMode,
           employmentType: values.employmentType,
           hiringThisWeek: values.hiringThisWeek,
@@ -199,9 +205,9 @@ export function JobForm({
           </FormField>
         </div>
         <FormField label="What the person does" error={errors.description?.message}>
-          <TextArea rows={5} {...form.register("description")} placeholder="The daily work, the team, and what the employer provides: accommodation, transport, meals." />
+          <TextArea rows={5} {...form.register("description")} placeholder="The daily work, the team and who the person reports to." />
         </FormField>
-        <FormField label="Requirements" hint="One per line: experience, language, fitness, contract length." error={errors.requirements?.message}>
+        <FormField label="Requirements" hint="One per line: experience, language, fitness." error={errors.requirements?.message}>
           <TextArea rows={4} {...form.register("requirements")} placeholder={"One per line, for example:\n1 year in a hotel or serviced residence\nBasic English"} />
         </FormField>
 
@@ -314,6 +320,17 @@ export function JobForm({
                 </Select.Root>
               )}
             />
+          </FormField>
+          <FormField label="Contract length" hint="Leave empty if it is not agreed yet." className="sm:col-span-2" error={errors.contractLength?.message}>
+            <TextField.Root {...form.register("contractLength")} placeholder="2 years, renewable" />
+          </FormField>
+          <FormField
+            label="What the employer provides"
+            hint="One per line. List only what the employer has confirmed: candidates decide on the strength of it."
+            className="sm:col-span-2"
+            error={errors.benefits?.message}
+          >
+            <TextArea rows={4} {...form.register("benefits")} placeholder={"One per line, for example:\nShared accommodation\nTransport to work\nEmployment visa and medical insurance"} />
           </FormField>
           <FormField label="Licence or certificate" hint="Leave empty if none is needed." className="sm:col-span-2" error={errors.licenseNote?.message}>
             <TextField.Root {...form.register("licenseNote")} placeholder="Forklift licence, food hygiene certificate" />

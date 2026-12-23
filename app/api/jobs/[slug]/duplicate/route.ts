@@ -42,6 +42,8 @@ export async function POST(_request: Request, context: RouteContext) {
       neighborhood: source.neighborhood,
       siteName: source.siteName,
       licenseNote: source.licenseNote,
+      benefits: source.benefits,
+      contractLength: source.contractLength,
       hiringThisWeek: source.hiringThisWeek,
       experienceNone: source.experienceNone,
       status: "draft",

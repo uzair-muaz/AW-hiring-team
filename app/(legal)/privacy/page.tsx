@@ -59,7 +59,12 @@ const sections: LegalSection[] = [
             <strong>Notes from our recruiters.</strong> A recruiter handling your application may add working notes to it.
           </li>
           <li>
-            <strong>Technical information.</strong> Your network address is used for a few minutes to limit repeated sign-in attempts. It is
+            <strong>Employer enquiries.</strong> If you write to us as an employer, the company, name, email address and other details you
+            put in the form. Our recruiters see them, and we use them to answer you.
+          </li>
+          <li>
+            <strong>Technical information.</strong> Your network address is used for up to an hour to limit repeated attempts to sign in,
+            register, reset a password or send a form. It is
             not saved to your account. <Tbc>what the hosting provider logs, and for how long</Tbc>.
           </li>
         </ul>

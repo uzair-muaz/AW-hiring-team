@@ -7,11 +7,7 @@ import { MOTION_OK, gsap, useGSAP } from "@/components/animations/gsap";
 
 gsap.registerPlugin(MotionPathPlugin);
 
-/**
- * Country states, as opacities over the colour each country already has from the design tokens.
- * `LIT` matches the markup, which is what shows with reduced motion. `DIM` is repeated in
- * globals.css as the loop's starting state.
- */
+/** Country opacities. `LIT` matches the markup; `DIM` is repeated in globals.css as the loop's starting state. */
 const DIM = { fillOpacity: 0.07, strokeOpacity: 0.22 };
 const LIT = { fillOpacity: 0.2, strokeOpacity: 0.45 };
 const ACTIVE = { fillOpacity: 0.5, strokeOpacity: 1 };
@@ -34,29 +30,8 @@ const WAIT = 10;
 type Trip = { stops: string[]; legs: SVGPathElement[]; direct: boolean };
 
 /**
- * Runs the network map's loop. The regions light up once and stay lit: the
- * origin countries first, then the current market as the first plane
- * approaches it. From then on flights run continuously, up to three in the
- * air together. Every flight ends in the current market; the future markets
- * are part of the still drawing and are never lit or flown to.
- *
- * For each flight the departure country brightens and is named, the route
- * line draws out ahead, and the plane follows it. The arrival country
- * brightens as the plane lands. Some flights then make a connection to a
- * second stop. When the journey is over its line is wound in behind the
- * plane and its stops fade, so the map never fills up. Flights share their
- * destination, but no two use the same origin country at once.
- *
- * The next flight leaves while the last one is still in mid-air, and it is
- * chosen to look different from what is already flying: from a country well
- * away from the ones in use, direct if the last one connects (and the other
- * way round), and never a second hop inside Africa while one is under
- * way. The gap between take-offs and the length of each leg vary, so planes
- * do not start or land in step.
- *
- * The loop pauses while the map is off screen, and visitors get a pause
- * button because it runs for as long as the page is open. With reduced motion
- * nothing here runs and the map stays still.
+ * Runs the map's loop: the regions light up once, then up to three flights are in the air at a time, all
+ * ending in the current market. It pauses off screen and has a pause button. With reduced motion the map stays still.
  */
 export function NetworkMapStage({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -239,12 +214,8 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
         const hops = (trip: Trip) => !destinationIds.has(trip.stops[1]);
 
         /**
-         * Choose the next trip. It may not use an origin stop that a flight in progress is using,
-         * repeat a recent trip, leave from right beside a country already in use, or be a second hop
-         * inside Africa while one is under way. Among the rest, three things count: leaving far from
-         * the countries in use, differing in kind from the last one (direct after a connection, a
-         * connection after a direct), and having waited longest since it last flew. Some chance is
-         * mixed in so the order never repeats.
+         * The next trip: not from a country in use, not a recent repeat, and not a second hop inside Africa at
+         * the same time. The rest are scored on distance, variety and how long ago they flew, plus some chance.
          */
         const pick = () => {
           const last = recent[recent.length - 1];

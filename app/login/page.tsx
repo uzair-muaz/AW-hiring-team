@@ -1,15 +1,15 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AuthFormFallback, AuthFrame, auth } from "@/components/auth-frame";
-import { googleSignInEnabled } from "@/lib/features";
+import { AuthFormFallback, AuthFrame } from "@/components/auth-frame";
+import { AuthSwitch } from "@/components/auth-links";
+import { emailEnabled, googleSignInEnabled } from "@/lib/features";
 import { site } from "@/lib/site";
 import { LoginForm } from "./login-form";
 
 /** Reads the server's configuration when the page is asked for, so Google sign-in appears only where it is set up. */
 async function Form() {
   await connection();
-  return <LoginForm google={googleSignInEnabled()} />;
+  return <LoginForm google={googleSignInEnabled()} reset={emailEnabled()} />;
 }
 
 export default function LoginPage() {
@@ -26,9 +26,7 @@ export default function LoginPage() {
       intro={
         <>
           New to {site.name}?{" "}
-          <Link href="/register" className={auth.link}>
-            Create a candidate account
-          </Link>
+          <AuthSwitch href="/register">Create a candidate account</AuthSwitch>
         </>
       }
     >

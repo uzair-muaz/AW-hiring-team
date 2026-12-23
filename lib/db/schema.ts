@@ -118,6 +118,10 @@ export const jobs = pgTable(
     neighborhood: text("neighborhood"),
     siteName: text("site_name"),
     licenseNote: text("license_note"),
+    /** What the employer provides besides pay, one per line: accommodation, transport, visa. Empty when not confirmed. */
+    benefits: text("benefits").notNull().default(""),
+    /** How long the contract runs, in the employer's words, such as "2 years, renewable". */
+    contractLength: text("contract_length"),
     hiringThisWeek: boolean("hiring_this_week").notNull().default(false),
     experienceNone: boolean("experience_none").notNull().default(false),
     status: jobStatusEnum("status").notNull().default("draft"),
@@ -323,6 +327,29 @@ export const jobViews = pgTable(
   ],
 );
 
-export type User = typeof users.$inferSelect;
+/** A business asking AW-TEAM to recruit for it, sent from the public employers page. */
+export const employerEnquiries = pgTable(
+  "employer_enquiries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    companyName: text("company_name").notNull(),
+    contactName: text("contact_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    country: text("country"),
+    industry: text("industry"),
+    roles: text("roles").notNull().default(""),
+    headcount: integer("headcount"),
+    timeline: text("timeline"),
+    message: text("message").notNull().default(""),
+    /** One of ENQUIRY_STATUSES in lib/forms/enquiry.ts. */
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("employer_enquiries_created_idx").on(t.createdAt)],
+);
+
 export type Job = typeof jobs.$inferSelect;
 export type Application = typeof applications.$inferSelect;

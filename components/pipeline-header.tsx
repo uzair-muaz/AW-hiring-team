@@ -23,11 +23,7 @@ const VIEWS = [
   { value: "list", label: "List", path: "applications", icon: List },
 ] as const;
 
-/**
- * The heading of a job's pipeline. The board and the list are two views of the same applicants, so
- * they share one heading: the job, its status and applicant count, the switch between the views and
- * the export.
- */
+/** The heading shared by a job's board and list: status, applicant count, view switch and export. */
 export function PipelineHeader({
   job,
   view,

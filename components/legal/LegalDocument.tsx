@@ -3,10 +3,7 @@ import { legal } from "@/lib/site";
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
-/**
- * A fact only the business can supply. It prints as a marked note, so a reader can see that the
- * detail is still missing and nobody mistakes a guess for a statement.
- */
+/** A fact the business still has to supply, printed as a marked note. */
 export function Tbc({ children }: { children: React.ReactNode }) {
   return (
     <mark className="bg-champagne/25 px-1.5 py-0.5 text-[0.94em] font-medium text-midnight [box-decoration-break:clone]">

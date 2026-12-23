@@ -36,7 +36,7 @@ export default function ProfilePage() {
 function ProfileForm({ me }: { me: UserMe }) {
   const qc = useQueryClient();
   const [saved, setSaved] = useState(false);
-  // Sectors are chosen from AW's list; anything else already on the profile is kept as it is.
+  // Sectors are chosen from the shared list; anything else already on the profile is kept as it is.
   const [sectors, setSectors] = useState<string[]>(me.preferences?.categories ?? []);
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),

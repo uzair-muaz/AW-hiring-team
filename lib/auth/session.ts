@@ -8,7 +8,7 @@ export type SessionPayload = {
   role: "user" | "admin";
 };
 
-function secretKey(): Uint8Array {
+export function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 32) {
     throw new Error("AUTH_SECRET must be at least 32 characters");
@@ -76,16 +76,4 @@ export async function getSession(): Promise<SessionPayload | null> {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   return verifySessionToken(token);
-}
-
-export function getSessionFromCookieHeader(
-  cookieHeader: string | null,
-): Promise<SessionPayload | null> {
-  if (!cookieHeader) return Promise.resolve(null);
-  const match = cookieHeader.match(
-    new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`),
-  );
-  const token = match?.[1];
-  if (!token) return Promise.resolve(null);
-  return verifySessionToken(decodeURIComponent(token));
 }

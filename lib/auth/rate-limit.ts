@@ -67,6 +67,11 @@ export const LIMITS = {
   loginIp: { limit: 40, windowMs: 10 * 60_000 },
   /** New accounts from one address. Generous, because a mobile network can put many people behind one. */
   registerIp: { limit: 40, windowMs: 60 * 60_000 },
+  /** Password reset emails to one address, and requests from one visitor. */
+  resetAccount: { limit: 3, windowMs: 60 * 60_000 },
+  resetIp: { limit: 20, windowMs: 60 * 60_000 },
+  /** Employer enquiries from one visitor. */
+  enquiryIp: { limit: 6, windowMs: 60 * 60_000 },
   /** Wrong current passwords when changing a password. */
   passwordChange: { limit: 6, windowMs: 10 * 60_000 },
 } as const satisfies Record<string, Limit>;

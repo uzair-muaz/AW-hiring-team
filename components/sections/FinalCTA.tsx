@@ -3,11 +3,7 @@ import { Button, Container } from "@/components/ui";
 import { images } from "@/lib/images";
 import { portal } from "@/lib/site";
 
-/**
- * Closing statement over a full-width photograph, with one action for each audience.
- * The statement sits in the sky and the actions over the water, so the skyline
- * between them stays clear. The picture does not drift here, to keep that true.
- */
+/** Closing statement over a full-width photograph. The text sits clear of the traveller, so the picture does not drift here. */
 export function FinalCTA() {
   return (
     <section className="relative isolate overflow-hidden bg-midnight">
@@ -19,10 +15,10 @@ export function FinalCTA() {
         parallax={false}
         develop
         grade={false}
-        className="!absolute inset-0 -z-20"
-        imageClassName="object-[72%_50%] md:object-[50%_30%]"
+        className="!absolute inset-x-0 bottom-0 top-[24%] -z-20 lg:top-0"
+        imageClassName="object-[86%_50%] lg:object-[60%_60%]"
       />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-midnight/80 via-midnight/30 to-midnight/85" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-midnight from-[24%] via-midnight/20 via-[46%] to-midnight/85 lg:from-midnight/85 lg:from-[30%] lg:via-midnight/20 lg:via-[62%]" />
 
       <Container className="flex min-h-[84svh] flex-col justify-between pb-14 pt-24 md:pb-24 md:pt-28 lg:min-h-[88svh]">
         <h2 className="t-display-lg text-balance">
@@ -30,8 +26,8 @@ export function FinalCTA() {
           <span className="accent block">Let’s help you reach it.</span>
         </h2>
         <div className="mt-20 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
-          <Button href={portal.register}>Find Opportunities</Button>
-          <Button href="#contact" variant="outline">
+          <Button href={portal.jobs}>Find Jobs</Button>
+          <Button href="/employers" variant="outline">
             Hire Talent
           </Button>
         </div>

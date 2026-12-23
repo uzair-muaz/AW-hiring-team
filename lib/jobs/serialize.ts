@@ -37,6 +37,8 @@ export function toJobDetail(job: Job, extras?: Partial<JobListItem>): JobDetail 
     ...toJobListItem(job, extras),
     description: job.description,
     requirements: job.requirements,
+    benefits: job.benefits,
+    contractLength: job.contractLength,
     tags: job.tags ?? [],
     country: job.country,
     applicationDeadline: job.applicationDeadline?.toISOString() ?? null,

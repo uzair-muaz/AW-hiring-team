@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AuthFormFallback, AuthFrame, auth } from "@/components/auth-frame";
+import { AuthFormFallback, AuthFrame } from "@/components/auth-frame";
+import { AuthSwitch } from "@/components/auth-links";
 import { googleSignInEnabled } from "@/lib/features";
 import { portalFeatures } from "@/lib/site";
 import { RegisterForm } from "./register-form";
@@ -20,16 +20,14 @@ export default function RegisterPage() {
           Your next job starts with a <em>profile</em>.
         </>
       }
-      lead="Register once. Then browse the roles open in the United Arab Emirates and apply from your account."
+      lead="Register once, then apply for any role open in the United Arab Emirates with the same profile."
       points={portalFeatures}
       eyebrow="Candidate account"
       title="Create your account"
       intro={
         <>
           Already registered?{" "}
-          <Link href="/login" className={auth.link}>
-            Sign in
-          </Link>
+          <AuthSwitch href="/login">Sign in</AuthSwitch>
         </>
       }
     >

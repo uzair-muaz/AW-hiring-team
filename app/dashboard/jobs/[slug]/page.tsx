@@ -93,6 +93,7 @@ function JobDetailContent() {
   const open = job.acceptingApplications ?? (job.status === undefined || job.status === "published");
   const closedByDate = !open && (job.status === undefined || job.status === "published");
   const requirements = job.requirements.split("\n").map((line) => line.trim()).filter(Boolean);
+  const benefits = job.benefits.split("\n").map((line) => line.trim()).filter(Boolean);
   const pay = formatPay(job);
 
   function startApplication() {
@@ -186,6 +187,18 @@ function JobDetailContent() {
               </ul>
             </Panel>
           ) : null}
+          {benefits.length > 0 ? (
+            <Panel title="What the employer provides">
+              <ul className="max-w-[68ch] space-y-2 text-[14.5px] leading-relaxed text-dash-text">
+                {benefits.map((line) => (
+                  <li key={line} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-champagne" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
           {questions.length > 0 ? (
             <Panel title="Questions you will be asked" description="You answer these when you apply.">
               <ol className="list-decimal space-y-1.5 pl-5 text-[14.5px] leading-relaxed text-dash-text marker:text-dash-muted">
@@ -211,6 +224,7 @@ function JobDetailContent() {
                   job.shift ? { label: "Shift", value: SHIFT_LABEL[job.shift] ?? job.shift } : null,
                   job.hoursPerWeek ? { label: "Hours", value: `${job.hoursPerWeek} a week` } : null,
                   { label: "Contract", value: EMPLOYMENT_LABEL[job.employmentType] ?? job.employmentType },
+                  job.contractLength ? { label: "Contract length", value: job.contractLength } : null,
                   { label: "Positions", value: job.headcount },
                   job.publishedAt ? { label: "Posted", value: formatRelative(job.publishedAt) } : null,
                   job.applicationDeadline ? { label: "Apply by", value: formatDate(job.applicationDeadline) } : null,

@@ -22,14 +22,6 @@ export function formatPay(job: {
   return unit ? `${currency} ${amount} / ${unit}` : `${currency} ${amount}`;
 }
 
-/** ISO date, for exports and anywhere a machine reads it. */
-export function formatUtcDate(value: string | null | undefined) {
-  if (!value) return "Not posted";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toISOString().slice(0, 10);
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** 18 Dec 2026. Read in UTC so the server and the browser agree. */

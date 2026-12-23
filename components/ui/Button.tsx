@@ -15,10 +15,7 @@ const variants: Record<Variant, string> = {
   "outline-dark": "border border-midnight/35 text-midnight hover:border-midnight hover:bg-midnight hover:text-porcelain",
 };
 
-/**
- * The one button style on the site: square corners, tracked capitals, an arrow that steps on hover.
- * Renders a Next.js link for internal routes and a plain anchor for in-page anchors, mailto and tel links.
- */
+/** The site's button: a Next.js link for pages, a plain anchor for #, mailto and tel links. */
 export function Button({
   href,
   children,

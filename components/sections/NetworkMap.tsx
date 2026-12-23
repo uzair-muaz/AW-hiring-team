@@ -42,11 +42,8 @@ const currentIds = new Set(markets.filter((market) => market.status === "current
 const HUB = markets.find((market) => market.status === "current")?.id ?? "ARE";
 
 /**
- * The itineraries the loop draws from. All of them end in the current market; some make a
- * connection inside Africa first, the rest fly direct, so the loop can follow a connecting
- * flight with a direct one from somewhere else. They are a visual motif, not a claim about
- * offices, real air routes or specific vacancies. `bow` is how far the long leg curves out
- * over the ocean. With reduced motion only the first three are shown, so keep those apart.
+ * The routes the loop picks from: a motif, not real air routes or offices. All end in the current market.
+ * `bow` is how far the long leg curves. Reduced motion shows only the first three, so keep those apart.
  */
 const TRIPS: Array<{ stops: string[]; bow: number }> = [
   { stops: ["KEN", HUB], bow: 0.2 },
@@ -128,13 +125,8 @@ function RegionLabel({ kicker, name, delay, phone, desktop }: { kicker: string; 
 }
 
 /**
- * The geographic network: Africa and the Gulf on one map. The current market is drawn in
- * champagne with a ringed marker and is where every route ends; the future markets are outlined
- * with a broken line and a hollow marker, and no route reaches them. Small planes leave the
- * origin countries at irregular moments, each drawing its route ahead of it. The sequencing
- * lives in NetworkMapStage; this file is the drawing. The still map and the moving layer are
- * separate SVGs so a flight only repaints a few small shapes. Without JavaScript the map is
- * shown lit and still; with reduced motion three routes are drawn too.
+ * The map of Africa and the Gulf. This file is the drawing; NetworkMapStage moves it. The still map and
+ * the moving layer are separate SVGs, so a flight repaints only a few small shapes.
  */
 export function NetworkMap() {
   const frame = "absolute inset-0 size-full";

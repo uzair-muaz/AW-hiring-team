@@ -6,9 +6,8 @@ import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger } from "./gsap";
 
 /**
- * Smooth wheel scrolling on desktop pointers only, driven by GSAP's ticker so
- * ScrollTrigger stays in sync. Touch devices and reduced-motion users keep
- * native scrolling. Renders nothing.
+ * Smooth wheel scrolling for desktop pointers, driven by GSAP's ticker so ScrollTrigger stays in sync.
+ * Touch devices and reduced motion keep native scrolling.
  */
 export function SmoothScroll() {
   useEffect(() => {

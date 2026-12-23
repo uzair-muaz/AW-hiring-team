@@ -1,9 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/**
- * Type-only wordmark: AW in the serif, a short champagne rule, TEAM in tracked capitals.
- * Swap for the real logo file when one exists.
- */
+/** Type-only wordmark. Swap for the real logo when one exists. */
 export function Wordmark({ className, size = "md" }: { className?: string; size?: "md" | "xl" }) {
   const xl = size === "xl";
   return (

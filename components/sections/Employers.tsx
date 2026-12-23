@@ -1,9 +1,9 @@
 import { ParallaxImage } from "@/components/animations";
-import { Button, Container, Eyebrow } from "@/components/ui";
+import { Button, Container, Eyebrow, TextLink } from "@/components/ui";
 import { images } from "@/lib/images";
-import { employerPoints } from "@/lib/site";
+import { employerPoints, site } from "@/lib/site";
 
-/** The employer's section: what AW does for a business that needs people, and how to start. */
+/** For employers: what AW-TEAM does and how to start. */
 export function Employers() {
   return (
     <section id="employers" className="bg-midnight py-24 lg:py-40">
@@ -11,16 +11,15 @@ export function Employers() {
         <ParallaxImage
           src={images.employers.src}
           alt={images.employers.alt}
-          sizes="(min-width: 1024px) 46vw, 100vw"
-          className="aspect-[3/2] lg:col-span-6 lg:aspect-[4/5]"
-          imageClassName="object-[56%_50%]"
+          sizes="(min-width: 1024px) 52vw, 100vw"
+          className="aspect-[3/2] lg:col-span-7"
         />
 
-        <div className="lg:col-span-5 lg:col-start-8">
+        <div className="lg:col-span-5 lg:pl-6 xl:pl-10">
           <Eyebrow>For employers</Eyebrow>
           <h2 className="t-display-lg mt-8">Build your workforce with the right people.</h2>
           <p className="t-lead mt-8 max-w-[46ch] text-stone">
-            AW connects employers in the Middle East with African talent for operational and general workforce roles.
+            {site.name} recruits skilled and operational staff from African countries for employers in the United Arab Emirates.
           </p>
 
           <ol className="mt-10 border-t border-line">
@@ -32,9 +31,10 @@ export function Employers() {
             ))}
           </ol>
 
-          <Button href="#contact" className="mt-10 w-full sm:w-auto">
-            Make an Enquiry
-          </Button>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+            <Button href="/employers">For Employers</Button>
+            <TextLink href="/employers#enquiry">Send an enquiry</TextLink>
+          </div>
         </div>
       </Container>
     </section>

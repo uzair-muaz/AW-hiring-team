@@ -2,11 +2,7 @@ import { Container, Eyebrow, Photo, TextLink } from "@/components/ui";
 import { images } from "@/lib/images";
 import { stories } from "@/lib/site";
 
-/**
- * Candidate stories, in their own words. The section renders nothing until lib/site.ts holds
- * at least one genuine story, so the page never shows an invented testimonial or an empty frame.
- * A story with a photograph is set beside it; one without is set as a quotation alone.
- */
+/** Candidate stories. Renders nothing until lib/site.ts holds a genuine one. */
 export function Stories() {
   if (stories.length === 0) return null;
   return (

@@ -3,23 +3,22 @@ import { cn } from "@/lib/cn";
 import type { SiteImage } from "@/lib/images";
 
 /**
- * A still photograph in a frame, with the shared grade. Size the frame through `className`
- * (an aspect ratio or a height). `mono` holds the picture near monochrome until its
- * `.group` ancestor is hovered. For a picture that reveals or drifts on scroll, use ParallaxImage.
+ * A still photograph with the shared grade. Size the frame through `className`; `zoom` moves it closer while
+ * its `.group` is hovered. For one that moves on scroll, use ParallaxImage.
  */
 export function Photo({
   image,
   sizes,
   className,
   imageClassName,
-  mono = false,
+  zoom = false,
   priority = false,
 }: {
   image: SiteImage;
   sizes: string;
   className?: string;
   imageClassName?: string;
-  mono?: boolean;
+  zoom?: boolean;
   priority?: boolean;
 }) {
   return (
@@ -31,7 +30,7 @@ export function Photo({
         sizes={sizes}
         placeholder="blur"
         priority={priority}
-        className={cn("object-cover", mono ? "photo-mono" : "photo", imageClassName)}
+        className={cn("photo object-cover", zoom && "photo-zoom", imageClassName)}
       />
       <div aria-hidden="true" className="photo-grade" />
     </div>

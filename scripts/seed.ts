@@ -1,5 +1,5 @@
 /**
- * Demo data for the AW-TEAM portal: UAE workforce roles and candidates from the countries AW recruits in.
+ * Demo data for the AW-TEAM portal: UAE workforce roles and candidates from the countries AW-TEAM recruits in.
  *
  * Everything here is FICTIONAL and for demonstration only: the employers, the people, the phone
  * numbers and the vacancies. None of it is a real company, candidate or job offer.
@@ -19,6 +19,7 @@ import {
   applicationAnswers,
   applicationStatusEvents,
   applications,
+  employerEnquiries,
   jobQuestions,
   jobViews,
   jobs,
@@ -53,15 +54,13 @@ const SECTOR = {
 type Shift = "morning" | "afternoon" | "night" | "weekend" | "split";
 type Status = "submitted" | "under_review" | "interview" | "offered" | "rejected" | "withdrawn";
 
-const PACKAGE =
-  "Provided by the employer: shared accommodation, transport between accommodation and the workplace, and medical insurance. The employer arranges the employment visa for the candidate it selects.";
+/** What the demo employers provide, one item a line, as the job form takes it. */
+const PACKAGE = "Shared accommodation.\nTransport between accommodation and the workplace.\nMedical insurance.\nThe employment visa, for the candidate the employer selects.";
 
 const PASSPORT_Q = "Do you hold a passport valid for at least 12 more months?";
 const TRAVEL_Q = "How soon could you travel after an offer?";
 
-// ---------------------------------------------------------------------------------------------
 // Jobs
-// ---------------------------------------------------------------------------------------------
 
 type DemoJob = {
   slug: string;
@@ -84,7 +83,9 @@ type DemoJob = {
   daysAgo: number;
   deadlineInDays?: number;
   description: string;
+  benefits?: string;
   requirements: string;
+  contractLength?: string;
   questions?: string[];
 };
 
@@ -107,10 +108,11 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 3,
     description:
-      "Clean and prepare 14 to 16 guest rooms a shift to the hotel's standard: beds, bathrooms, amenities and minibar checks. You work in a floor team with a supervisor and report maintenance faults and lost property the same day.\n\n" +
-      PACKAGE,
+      "Clean and prepare 14 to 16 guest rooms a shift to the hotel's standard: beds, bathrooms, amenities and minibar checks. You work in a floor team with a supervisor and report maintenance faults and lost property the same day.",
+    benefits: PACKAGE,
     requirements:
-      "At least 1 year as a room attendant or housekeeper in a hotel, serviced apartment or guest house.\nBasic spoken English.\nAble to stand, bend and lift through a full shift.\nTwo-year contract, six working days a week.",
+      "At least 1 year as a room attendant or housekeeper in a hotel, serviced apartment or guest house.\nBasic spoken English.\nAble to stand, bend and lift through a full shift.\nAvailable six days a week.",
+    contractLength: "2 years",
     questions: ["How many years have you worked in hotel housekeeping?", PASSPORT_Q, TRAVEL_Q],
   },
   {
@@ -129,8 +131,8 @@ const demoJobs: DemoJob[] = [
     employment: "contract",
     daysAgo: 6,
     description:
-      "Welcome guests, check them in and out, take payments and answer questions at the desk and by phone. Shifts rotate between morning, afternoon and night across the month.\n\n" +
-      PACKAGE,
+      "Welcome guests, check them in and out, take payments and answer questions at the desk and by phone. Shifts rotate between morning, afternoon and night across the month.",
+    benefits: PACKAGE,
     requirements:
       "2 years on a hotel front desk or in guest relations.\nFluent English; Arabic or French is an advantage.\nComfortable with a property management system such as Opera.\nA diploma in hospitality is an advantage, not a requirement.",
     questions: ["Which property management systems have you used?", PASSPORT_Q],
@@ -151,8 +153,8 @@ const demoJobs: DemoJob[] = [
     noExperience: true,
     daysAgo: 9,
     description:
-      "Greet guests at the entrance, handle luggage, escort guests to their apartments and help the concierge with deliveries and transport requests.\n\n" +
-      PACKAGE,
+      "Greet guests at the entrance, handle luggage, escort guests to their apartments and help the concierge with deliveries and transport requests.",
+    benefits: PACKAGE,
     requirements:
       "No hotel experience needed: training is given on site.\nConversational English.\nPolite, well presented and comfortable on your feet for a full shift.",
   },
@@ -173,8 +175,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 2,
     description:
-      "Sort, wash, press and fold hotel linen and guest laundry in the central laundry. You operate washer-extractors, tumble dryers and a flatwork ironer after training.\n\n" +
-      PACKAGE,
+      "Sort, wash, press and fold hotel linen and guest laundry in the central laundry. You operate washer-extractors, tumble dryers and a flatwork ironer after training.",
+    benefits: PACKAGE,
     requirements:
       "Experience in a hotel or commercial laundry is an advantage.\nAble to work nights in a warm environment.\nBasic English for safety instructions.",
   },
@@ -198,9 +200,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 1,
     description:
-      "Prepare mise en place for the hot and cold sections, cook to the recipe cards during service and keep your station clean and labelled. You report to the chef de partie.\n\n" +
-      PACKAGE +
-      " Duty meals are included.",
+      "Prepare mise en place for the hot and cold sections, cook to the recipe cards during service and keep your station clean and labelled. You report to the chef de partie.",
+    benefits: PACKAGE + "\nMeals on duty.",
     requirements:
       "2 years in a restaurant or hotel kitchen.\nKnife skills and knowledge of basic food safety.\nAble to work split shifts, weekends and public holidays.",
     questions: ["Which kitchen sections have you worked on?", PASSPORT_Q, TRAVEL_Q],
@@ -220,8 +221,8 @@ const demoJobs: DemoJob[] = [
     pay: [1800, 2300],
     daysAgo: 5,
     description:
-      "Take orders, serve food and drinks and look after a section of six to eight tables through lunch and dinner service. Service charge is shared among the team on top of the salary.\n\n" +
-      PACKAGE,
+      "Take orders, serve food and drinks and look after a section of six to eight tables through lunch and dinner service. Service charge is shared among the team on top of the salary.",
+    benefits: PACKAGE,
     requirements:
       "1 year of table service in a restaurant, café or hotel.\nGood spoken English.\nFriendly, quick and steady under pressure.",
     questions: ["Describe the busiest restaurant you have worked in.", PASSPORT_Q],
@@ -241,8 +242,8 @@ const demoJobs: DemoJob[] = [
     pay: [2200, 2800],
     daysAgo: 8,
     description:
-      "Make espresso-based drinks to the café's recipes, run the till and keep the bar clean and stocked. You open the café with one colleague on morning shifts.\n\n" +
-      PACKAGE,
+      "Make espresso-based drinks to the café's recipes, run the till and keep the bar clean and stocked. You open the café with one colleague on morning shifts.",
+    benefits: PACKAGE,
     requirements:
       "1 year as a barista on a commercial espresso machine.\nGood spoken English.\nLatte art is an advantage.",
   },
@@ -263,9 +264,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 4,
     description:
-      "Wash pots, pans and service equipment, keep the kitchen floors and walk-in fridges clean and move deliveries into storage. You work with a team of eight stewards on each shift.\n\n" +
-      PACKAGE +
-      " Duty meals are included.",
+      "Wash pots, pans and service equipment, keep the kitchen floors and walk-in fridges clean and move deliveries into storage. You work with a team of eight stewards on each shift.",
+    benefits: PACKAGE + "\nMeals on duty.",
     requirements:
       "No experience needed.\nAble to lift up to 20 kg and work nights.\nBasic English for hygiene and safety instructions.",
     questions: [PASSPORT_Q],
@@ -288,8 +288,8 @@ const demoJobs: DemoJob[] = [
     employment: "contract",
     daysAgo: 7,
     description:
-      "Lead a team of ten room attendants across four floors. You assign rooms, inspect them before release, order linen and supplies and train new starters.\n\n" +
-      PACKAGE,
+      "Lead a team of ten room attendants across four floors. You assign rooms, inspect them before release, order linen and supplies and train new starters.",
+    benefits: PACKAGE,
     requirements:
       "3 years in hotel housekeeping, with at least 1 year leading a team.\nGood spoken and written English.\nConfident with room inspection standards and stock control.",
     questions: ["How many people have you supervised, and for how long?", PASSPORT_Q, TRAVEL_Q],
@@ -311,8 +311,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 2,
     description:
-      "Keep the mall's walkways, washrooms and food court clean through the trading day. You use floor scrubbers and cleaning chemicals after training and work in a zone team with a supervisor.\n\n" +
-      PACKAGE,
+      "Keep the mall's walkways, washrooms and food court clean through the trading day. You use floor scrubbers and cleaning chemicals after training and work in a zone team with a supervisor.",
+    benefits: PACKAGE,
     requirements:
       "No experience needed.\nBasic English.\nReliable and comfortable working in a busy public place.",
     questions: [PASSPORT_Q, TRAVEL_Q],
@@ -332,8 +332,8 @@ const demoJobs: DemoJob[] = [
     pay: [1400, 1700],
     daysAgo: 11,
     description:
-      "Clean villas and apartments in teams of two, travelling between bookings in the company vehicle. Work includes dusting, floors, kitchens, bathrooms and ironing.\n\n" +
-      PACKAGE,
+      "Clean villas and apartments in teams of two, travelling between bookings in the company vehicle. Work includes dusting, floors, kitchens, bathrooms and ironing.",
+    benefits: PACKAGE,
     requirements:
       "1 year of cleaning or housekeeping work.\nBasic spoken English, enough to speak with the customer.\nCareful with customers' homes and belongings.",
   },
@@ -356,9 +356,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 1,
     description:
-      "Pick customer orders with a handheld scanner, pack and label them and load them for dispatch. The site handles retail and e-commerce stock and runs two shifts.\n\n" +
-      PACKAGE +
-      " Overtime is paid above 48 hours a week.",
+      "Pick customer orders with a handheld scanner, pack and label them and load them for dispatch. The site handles retail and e-commerce stock and runs two shifts.",
+    benefits: PACKAGE + "\nOvertime pay above 48 hours a week.",
     requirements:
       "No experience needed; warehouse or shop experience is an advantage.\nAble to read English labels and numbers accurately.\nAble to lift up to 20 kg and walk through a full shift.",
     questions: [PASSPORT_Q, TRAVEL_Q],
@@ -380,8 +379,8 @@ const demoJobs: DemoJob[] = [
     licence: "Forklift licence from your home country. A UAE licence is obtained after arrival.",
     daysAgo: 5,
     description:
-      "Operate counterbalance and reach trucks to put away pallets, replenish pick faces and load trailers. You complete daily truck checks and follow the site's traffic plan.\n\n" +
-      PACKAGE,
+      "Operate counterbalance and reach trucks to put away pallets, replenish pick faces and load trailers. You complete daily truck checks and follow the site's traffic plan.",
+    benefits: PACKAGE,
     requirements:
       "3 years operating a forklift in a warehouse or yard.\nA valid forklift licence or certificate.\nBasic English and a clean safety record.",
     questions: ["Which forklift types have you operated, and for how many years?", PASSPORT_Q],
@@ -402,8 +401,8 @@ const demoJobs: DemoJob[] = [
     licence: "Driving licence held for 3 years or more. The UAE licence is obtained after arrival.",
     daysAgo: 12,
     description:
-      "Deliver parcels across Dubai in a company van, following a route on the driver app and collecting signatures. You load your own van at the depot each morning.\n\n" +
-      PACKAGE,
+      "Deliver parcels across Dubai in a company van, following a route on the driver app and collecting signatures. You load your own van at the depot each morning.",
+    benefits: PACKAGE,
     requirements:
       "3 years of driving experience on a manual light vehicle.\nGood spoken English and able to read maps and addresses.\nA clean driving record.",
     questions: ["How many years have you held your driving licence?", PASSPORT_Q, TRAVEL_Q],
@@ -423,8 +422,8 @@ const demoJobs: DemoJob[] = [
     pay: [2400, 3000],
     daysAgo: 14,
     description:
-      "Count stock, investigate differences and keep the warehouse system accurate. You run the daily cycle counts and prepare the weekly stock report for the warehouse manager.\n\n" +
-      PACKAGE,
+      "Count stock, investigate differences and keep the warehouse system accurate. You run the daily cycle counts and prepare the weekly stock report for the warehouse manager.",
+    benefits: PACKAGE,
     requirements:
       "2 years in stock control or warehouse administration.\nGood English and confident with spreadsheets.\nAccurate with numbers.",
   },
@@ -447,8 +446,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 3,
     description:
-      "Lay blockwork and plaster on a residential towers project, working from drawings under a foreman. Summer working hours follow the midday break rules on site.\n\n" +
-      PACKAGE,
+      "Lay blockwork and plaster on a residential towers project, working from drawings under a foreman. Summer working hours follow the midday break rules on site.",
+    benefits: PACKAGE,
     requirements:
       "3 years as a mason on building sites.\nAble to read simple drawings and levels.\nPhysically fit for outdoor work.",
     questions: ["What kind of projects have you worked on as a mason?", PASSPORT_Q, TRAVEL_Q],
@@ -469,8 +468,8 @@ const demoJobs: DemoJob[] = [
     employment: "contract",
     daysAgo: 10,
     description:
-      "Cut, bend and fix reinforcement steel for slabs, columns and walls to the bar bending schedule. You work in a gang of six under a charge hand.\n\n" +
-      PACKAGE,
+      "Cut, bend and fix reinforcement steel for slabs, columns and walls to the bar bending schedule. You work in a gang of six under a charge hand.",
+    benefits: PACKAGE,
     requirements:
       "2 years as a steel fixer.\nAble to read a bar bending schedule.\nComfortable working at height with a harness.",
   },
@@ -491,8 +490,8 @@ const demoJobs: DemoJob[] = [
     hiringNow: true,
     daysAgo: 4,
     description:
-      "Support the trades on a villas project: move materials, mix mortar, clear work areas and help with loading and unloading. A safety induction is given before you start on site.\n\n" +
-      PACKAGE,
+      "Support the trades on a villas project: move materials, mix mortar, clear work areas and help with loading and unloading. A safety induction is given before you start on site.",
+    benefits: PACKAGE,
     requirements:
       "No experience needed.\nPhysically fit for outdoor manual work.\nAble to follow safety instructions in basic English.",
     questions: [PASSPORT_Q],
@@ -516,8 +515,8 @@ const demoJobs: DemoJob[] = [
     licence: "Trade certificate or diploma in electrical installation",
     daysAgo: 6,
     description:
-      "Carry out planned and reactive electrical maintenance in office towers: lighting, distribution boards, small power and basic fault finding. Shifts rotate and include an on-call rota.\n\n" +
-      PACKAGE,
+      "Carry out planned and reactive electrical maintenance in office towers: lighting, distribution boards, small power and basic fault finding. Shifts rotate and include an on-call rota.",
+    benefits: PACKAGE,
     requirements:
       "4 years as an electrician in buildings or facilities maintenance.\nA trade certificate or diploma.\nBasic English for work orders and safety permits.",
     questions: ["Describe the electrical maintenance work you do now.", PASSPORT_Q, TRAVEL_Q],
@@ -538,8 +537,8 @@ const demoJobs: DemoJob[] = [
     licence: "Security licensing course completed after arrival, arranged by the employer",
     daysAgo: 13,
     description:
-      "Control access at the gate house, patrol the community, monitor CCTV and write the shift report. You work twelve-hour shifts on a rotating pattern.\n\n" +
-      PACKAGE,
+      "Control access at the gate house, patrol the community, monitor CCTV and write the shift report. You work twelve-hour shifts on a rotating pattern.",
+    benefits: PACKAGE,
     requirements:
       "1 year in security, the police or the armed forces is an advantage.\nGood spoken and written English.\nMinimum height and fitness standards apply for licensing.",
   },
@@ -560,8 +559,8 @@ const demoJobs: DemoJob[] = [
     daysAgo: 9,
     deadlineInDays: 10,
     description:
-      "Look after the pantry and meeting rooms in a client's offices: prepare tea and coffee, set up rooms, receive deliveries and keep shared areas tidy.\n\n" +
-      PACKAGE,
+      "Look after the pantry and meeting rooms in a client's offices: prepare tea and coffee, set up rooms, receive deliveries and keep shared areas tidy.",
+    benefits: PACKAGE,
     requirements:
       "No experience needed; office or hotel service experience is an advantage.\nConversational English.\nWell presented and discreet.",
   },
@@ -583,8 +582,8 @@ const demoJobs: DemoJob[] = [
     status: "draft",
     daysAgo: 0,
     description:
-      "Set up sun loungers and towels, serve guests around the pool and keep the pool deck clean and safe. Draft: waiting for the employer to confirm the start date.\n\n" +
-      PACKAGE,
+      "Set up sun loungers and towels, serve guests around the pool and keep the pool deck clean and safe. Draft: waiting for the employer to confirm the start date.",
+    benefits: PACKAGE,
     requirements: "Conversational English.\nAble to swim.\nHotel experience is an advantage.",
   },
   {
@@ -603,7 +602,8 @@ const demoJobs: DemoJob[] = [
     status: "closed",
     daysAgo: 28,
     description:
-      "Set up function rooms and serve food and drinks at weddings, conferences and banquets.\n\n" + PACKAGE,
+      "Set up function rooms and serve food and drinks at weddings, conferences and banquets.",
+    benefits: PACKAGE,
     requirements: "1 year in banqueting or restaurant service.\nBasic English.",
   },
 ];
@@ -613,9 +613,7 @@ const CITY: Record<DemoJob["city"], { lat: number; lng: number }> = {
   "Abu Dhabi": { lat: 24.4539, lng: 54.3773 },
 };
 
-// ---------------------------------------------------------------------------------------------
 // People
-// ---------------------------------------------------------------------------------------------
 
 type DemoUser = {
   email: string;
@@ -822,9 +820,7 @@ const candidates: DemoUser[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------------------------
 // Applications: [candidate email, job slug, applied days ago, the steps it has been through]
-// ---------------------------------------------------------------------------------------------
 
 type Step = [status: Status, daysAgo: number, note: string];
 type DemoApplication = {
@@ -1060,7 +1056,35 @@ const demoApplications: DemoApplication[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------------------------
+
+const demoEnquiries = [
+  {
+    companyName: "Palm Court Residences",
+    contactName: "Layla Haddad",
+    email: "layla.haddad@palmcourt.example",
+    country: "United Arab Emirates",
+    industry: SECTOR.housekeeping,
+    roles: "Room attendants, public area cleaners",
+    headcount: 30,
+    timeline: "In one to three months",
+    message: "We open a second building in Deira in spring. We need people with at least one year of hotel housekeeping.\nAccommodation, transport and medical insurance are provided.",
+    status: "new",
+    createdAt: ago(0, 4),
+  },
+  {
+    companyName: "Desert Line Logistics",
+    contactName: "Omar Siddiqui",
+    email: "omar.siddiqui@desertline.example",
+    country: "United Arab Emirates",
+    industry: SECTOR.logistics,
+    roles: "Forklift operators, warehouse pickers",
+    headcount: 15,
+    timeline: "Within a month",
+    message: "Forklift operators must hold a licence or be ready to take the test on arrival.",
+    status: "contacted",
+    createdAt: ago(3, 2),
+  },
+];
 
 async function reset() {
   // Jobs take their applications, questions, answers, notes, saves and views with them.
@@ -1200,6 +1224,8 @@ async function main() {
         title: job.title,
         description: job.description,
         requirements: job.requirements,
+        benefits: job.benefits ?? "",
+        contractLength: job.contractLength ?? null,
         companyName: job.company,
         category: job.sector,
         tags: job.tags,
@@ -1385,6 +1411,10 @@ async function main() {
       createdAt: ago(1, 4),
     },
   ]);
+
+  // What the employers page sends. Fictional companies, on addresses that can never exist.
+  await db.delete(employerEnquiries).where(inArray(employerEnquiries.email, demoEnquiries.map((enquiry) => enquiry.email)));
+  await db.insert(employerEnquiries).values(demoEnquiries);
 
   // A brand-new account, exactly as registration leaves it: a name and nothing else.
   const newcomer = await upsertUser(NEWCOMER.email, "user", passwordHash, ago(0, 2));

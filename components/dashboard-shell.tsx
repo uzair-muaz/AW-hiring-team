@@ -8,6 +8,7 @@ import {
   Bell,
   Bookmark,
   BellRing,
+  Building2,
   ClipboardList,
   FileText,
   House,
@@ -48,6 +49,7 @@ const candidateLinks: NavItem[] = [
 const recruiterLinks: NavItem[] = [
   { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/admin/jobs", label: "Jobs & pipelines", icon: ClipboardList },
+  { href: "/dashboard/admin/enquiries", label: "Employer enquiries", icon: Building2 },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {

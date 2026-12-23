@@ -63,6 +63,9 @@ export type JobListItem = {
 export type JobDetail = JobListItem & {
   description: string;
   requirements: string;
+  /** One per line. Empty when the employer has confirmed none. */
+  benefits: string;
+  contractLength: string | null;
   tags: string[];
   country: string | null;
   applicationDeadline: string | null;
@@ -156,4 +159,20 @@ export type AdminStats = {
     jobSlug: string;
     companyName: string;
   }>;
+};
+
+export type EmployerEnquiry = {
+  id: string;
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone: string | null;
+  country: string | null;
+  industry: string | null;
+  roles: string;
+  headcount: number | null;
+  timeline: string | null;
+  message: string;
+  status: "new" | "contacted" | "closed";
+  createdAt: string;
 };

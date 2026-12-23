@@ -18,9 +18,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 const FooterSlot = createContext<HTMLElement | null | undefined>(undefined);
 
 /**
- * A form's actions. Inside a drawer they are pinned under the scrolling body; on a page they sit
- * under the form. The buttons live outside the <form> element when pinned, so give a submit button
- * the form's id: <Button type="submit" form={id}>.
+ * A form's actions: pinned in a drawer, under the form on a page. When pinned they sit outside the <form>,
+ * so the submit button needs the form's id: <Button type="submit" form={id}>.
  */
 export function DrawerFooter({ children }: { children: React.ReactNode }) {
   const slot = useContext(FooterSlot);
@@ -30,11 +29,7 @@ export function DrawerFooter({ children }: { children: React.ReactNode }) {
   return slot ? createPortal(children, slot) : null;
 }
 
-/**
- * The one way anything opens over a portal page: forms, confirmations, the inbox, a candidate's details.
- * It slides in from the right, traps the keyboard while it is open and gives focus back when it closes.
- * `footer` stays pinned under the scrolling body and holds the actions.
- */
+/** The drawer used for forms, confirmations, the inbox and candidate details. `footer` stays pinned at the bottom. */
 export function SideDrawer({
   open,
   title,

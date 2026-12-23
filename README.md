@@ -1,13 +1,12 @@
 # AW-TEAM job portal
 
-The public AW-TEAM site at `/` (see [Landing page](#landing-page)) and, behind sign-in, two portals in one app: the **candidate portal** and the **recruiter portal**. Next.js 16, PostgreSQL, JWT sessions, Go route handlers for search ranking, TanStack Query on the client.
+The public AW-TEAM site (see [Public site](#public-site)) and, behind sign-in, two portals in one app: the **candidate portal** and the **recruiter portal**. Next.js 16, PostgreSQL, JWT sessions, Go route handlers for search ranking, TanStack Query on the client.
 
 | Document | What it is for |
 |----------|----------------|
 | [`docs/client-demo-guide/`](docs/client-demo-guide/index.html) | The guide for the client: what the portal is, the test accounts, a ten-minute tour, every screen with a picture, what is not built yet. Open `index.html` in a browser, or send [`AW-TEAM-demo-guide.pdf`](docs/client-demo-guide/AW-TEAM-demo-guide.pdf) |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Every feature and whether it is live, switched off or not built |
 | [`docs/RELEASES.md`](docs/RELEASES.md) | What to build next, in order, and what the launch still needs |
-| [`docs/SYSTEM_SPEC.md`](docs/SYSTEM_SPEC.md) | The original plan. Kept for reference; the code has moved on from it |
 
 ## Test accounts
 
@@ -29,7 +28,7 @@ The recruiter account is the one whose email is in `INITIAL_ADMIN_EMAIL` (`admin
 
 To go back to a clean demo at any time: `npm run db:seed -- --reset`. It removes every job, application, notification and job alert and the demo accounts, then builds the set again. Accounts you registered yourself are kept, without their applications.
 
-Everything in the demo set is **fictional**: the employers, the roles, the people, the phone numbers. It is never shown on the public landing page unless `LANDING_JOBS=on` is set.
+Everything in the demo set is **fictional**: the employers, the roles, the people, the phone numbers. The jobs show on the public site only when `LANDING_JOBS=on` is set.
 
 | What | Count |
 |------|-------|
@@ -68,7 +67,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 **Candidates** register (email and password, or Google), complete a profile with a photo and a description of their experience, search and filter roles, see recommended roles, save roles, set job alerts, apply (with the employer's screening questions), follow each application on a timeline that carries any message the recruiter wrote, withdraw, and read status messages in the inbox. They can change their password from the profile page.
 
-**Recruiters** see an overview, post and edit jobs (with pay, shift, headcount, closing date and up to 8 screening questions), publish or close them, move applicants through the pipeline on a board or in a table, read each candidate's profile and answers, keep internal notes, and export a job's applicants as CSV. Changing the stage from a candidate's details asks for confirmation and takes an optional message to the candidate, such as the time and place of an interview; dragging a card or using the stage menu in the table moves the person at once.
+**Recruiters** see an overview, post and edit jobs (with pay, shift, headcount, closing date and up to 8 screening questions), publish or close them, move applicants through the pipeline on a board or in a table, read each candidate's profile and answers, keep internal notes, and export a job's applicants as CSV. They also see the enquiries employers send from the website, and mark each one as new, in conversation or closed. Changing the stage from a candidate's details asks for confirmation and takes an optional message to the candidate, such as the time and place of an interview; dragging a card or using the stage menu in the table moves the person at once.
 
 Rules worth knowing:
 
@@ -84,11 +83,13 @@ Rules worth knowing:
 
 ### Optional features
 
-Two features depend on environment values. While the values are missing the feature is switched off everywhere: its buttons are not shown and its routes refuse. The checks are in [`lib/features.ts`](lib/features.ts).
+Four features depend on environment values. While the values are missing the feature is switched off everywhere: its buttons are not shown and its routes refuse. The checks are in [`lib/features.ts`](lib/features.ts).
 
 | Feature | Needs | Without it |
 |---------|-------|------------|
 | Google sign-in | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | No "Continue with Google" button on the sign-in and registration pages; people use email and password |
+| Jobs on the public site | `LANDING_JOBS=on` | `/jobs` and the landing page invite people to register and list nothing |
+| Password reset by email | `RESEND_API_KEY` and `EMAIL_FROM` (a [Resend](https://resend.com) account with the site's domain verified), and the site's address | The sign-in page tells people to write to the contact address |
 | Profile photos | The four `R2_*` values (a private **Cloudflare R2** bucket; the free plan is enough), or `UPLOADS_DIR` for a folder on the server's disk | No photo section on the profile page; people are shown by their initials |
 
 Set the values in `.env` (see `.env.example`) and restart the server.
@@ -114,7 +115,8 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 - Set a real `AUTH_SECRET` (the app refuses the `change-me…` value in production) and the real `INITIAL_ADMIN_EMAIL`, then register that account **before anyone else can reach the site**. Registration does not verify email addresses, so whoever registers that email first becomes the recruiter.
 - Add the Cloudflare R2 values if profile photos are wanted. Without them the photo section stays hidden.
 - Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` if Google sign-in is wanted, and test it once: it has not been run against real Google credentials. Without them the button stays hidden.
-- There is no "forgot password" email yet, because the app has no email provider. The sign-in page tells people to write to the contact address. Add a provider and a reset flow, or handle resets by hand.
+- Add `RESEND_API_KEY` and `EMAIL_FROM` for password reset emails, and test one: the flow has been run against a stand-in for Resend, not the real service. Without them, resets are handled by hand.
+- Set `LANDING_JOBS=on` when the portal holds real roles. A published job, with its employer's name, is then public: check that each employer agrees to be named.
 - Replace the placeholder contact details and everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts`, fill in `legal`, and have the legal pages reviewed.
 - Set `NEXT_PUBLIC_SITE_URL` to the site's address and rebuild. Without it the picture and title shown when the link is shared point at `localhost`. On Vercel it can stay unset: the project's production domain is used.
 - Set `SITE_INDEXING=on` when the site may be found.
@@ -143,9 +145,18 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 
 There are no automated tests in the repository yet; that is item 3 of the build order in [`docs/RELEASES.md`](docs/RELEASES.md).
 
-## Landing page
+## Public site
 
-The public AW-TEAM homepage lives in the `(marketing)` route group. It shares its design tokens and fonts with the portal.
+The public pages live in the `(marketing)` route group and share their design tokens and fonts with the portal.
+
+| Page | What it does |
+|------|--------------|
+| `/` | The landing page, with a job search and the newest roles |
+| `/jobs` | Every open role, searched by word, industry and city. The search is in the address, so it can be shared |
+| `/jobs/<slug>` | One role in full. "Apply now" goes to registration (or straight to the portal when signed in) and comes back to the role |
+| `/employers` | What AW-TEAM offers an employer, how candidates are screened, who does what, and the enquiry form |
+
+The public pages read the jobs through a cache of about a minute, so a new or closed job can take that long to change there. An enquiry is stored in `employer_enquiries`, appears under **Employer enquiries** in the recruiter portal, and sends the recruiter an inbox message.
 
 | What | Where |
 |------|-------|
@@ -153,13 +164,14 @@ The public AW-TEAM homepage lives in the `(marketing)` route group. It shares it
 | All copy, links, markets and placeholder contact details | [`lib/site.ts`](lib/site.ts) |
 | Sections, in page order | [`components/sections`](components/sections): Hero, About, Network, Industries, Opportunities, Journey, Stories, Employers, Responsible, Faq, FinalCTA |
 | Network map (looping routes) | [`components/sections/NetworkMap.tsx`](components/sections/NetworkMap.tsx); country shapes are generated by [`scripts/gen-network-map.py`](scripts/gen-network-map.py) |
-| Live vacancies on the landing page | [`lib/jobs/featured.ts`](lib/jobs/featured.ts). Off until `LANDING_JOBS=on` (see `.env.example`); until then the section invites people to register |
-| Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/`, sources in [`images/README.md`](images/README.md) |
+| Jobs on the public pages | [`lib/jobs/public.ts`](lib/jobs/public.ts), [`components/jobs`](components/jobs). Off until `LANDING_JOBS=on` |
+| Employers page and enquiry form | [`app/(marketing)/employers/page.tsx`](app/(marketing)/employers/page.tsx), [`components/employers/EnquiryForm.tsx`](components/employers/EnquiryForm.tsx), rules in [`lib/forms/enquiry.ts`](lib/forms/enquiry.ts) |
+| Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/`, notes in [`images/README.md`](images/README.md) |
 | Fonts | [`lib/fonts.ts`](lib/fonts.ts): Cormorant Garamond for display, Manrope for text and the portal |
 | Design tokens (colours, type scale, motion) | the top of [`app/globals.css`](app/globals.css). Marketing tokens first, then the `dash-*` portal tokens |
 | Portal chrome that reads those tokens | [`components/dashboard-shell.tsx`](components/dashboard-shell.tsx), [`components/auth-frame.tsx`](components/auth-frame.tsx), [`components/portal/portal.css`](components/portal/portal.css) |
-| Shot list and image prompts | [`images/prompts.json`](images/prompts.json) |
+| Prompts for generating the pictures | [`images/PROMPT.md`](images/PROMPT.md) |
 
-The identity is "Midnight Editorial": charcoal grounds, porcelain type and a champagne accent on the public site; a neutral white portal that keeps champagne as its accent. [`docs/creative-direction/index.html`](docs/creative-direction/index.html) records the earlier navy direction and is kept for reference only.
+The identity is "Midnight Editorial": charcoal grounds, porcelain type and a champagne accent on the public site; a neutral white portal that keeps champagne as its accent.
 
-Before launch, replace everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts` (email, phone, social links, the `legal` facts, licence note, origin countries, FAQ answers) and the stand-in photographs. Candidate stories stay hidden until real ones are added to `stories` in `lib/site.ts`.
+Before launch, replace everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts` (email, phone, social links, the `legal` facts, licence note, origin countries, FAQ answers). The pictures are AI-generated: replace them with real photographs when there are some, and never present the people in them as real candidates or staff. Candidate stories stay hidden until real ones are added to `stories` in `lib/site.ts`.

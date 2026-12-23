@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { Button, Container, Wordmark } from "@/components/ui";
+import { Button, Container, SiteLink, Wordmark } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { navLinks, portal } from "@/lib/site";
 
-/**
- * Fixed navigation. Transparent over the hero, solid midnight with a hairline
- * once the page has scrolled. Below the lg breakpoint the links move into a full-screen menu.
- */
+/** Fixed navigation: transparent over the hero, solid once scrolled, a full-screen menu on small screens. */
 export function Navbar() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -49,8 +46,9 @@ export function Navbar() {
     toggleRef.current?.focus();
   }
 
+  // The bar stays mounted between the public pages, so following any link in it closes the menu.
   return (
-    <>
+    <div onClick={(event) => (event.target as Element).closest("a") && setOpen(false)}>
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 text-porcelain transition-[background-color,box-shadow] duration-300",
@@ -58,17 +56,17 @@ export function Navbar() {
         )}
       >
         <Container className="flex h-20 items-center justify-between gap-6">
-          <a href="#top" aria-label="AW-TEAM, back to top" className="flex min-h-11 items-center">
+          <SiteLink href="/#top" aria-label="AW-TEAM, home" className="flex min-h-11 items-center">
             <Wordmark />
-          </a>
+          </SiteLink>
 
           <nav aria-label="Primary" className="hidden xl:block">
             <ul className="flex items-center gap-9 xl:gap-11">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13.5px] font-medium tracking-[0.01em] text-porcelain/80 transition-colors duration-200 hover:text-porcelain">
+                  <SiteLink href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13.5px] font-medium tracking-[0.01em] text-porcelain/80 transition-colors duration-200 hover:text-porcelain">
                     {link.label}
-                  </a>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
@@ -82,7 +80,7 @@ export function Navbar() {
               Sign in
             </Link>
             <div className="hidden sm:block">
-              <Button href={portal.register} size="sm">
+              <Button href={portal.jobs} size="sm">
                 Find Jobs
               </Button>
             </div>
@@ -125,21 +123,20 @@ export function Navbar() {
                     open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
                   )}
                 >
-                  <a
+                  <SiteLink
                     ref={i === 0 ? firstLinkRef : undefined}
                     href={link.href}
-                    onClick={() => setOpen(false)}
                     className="flex min-h-[4.5rem] items-center font-display text-[40px] leading-none"
                   >
                     {link.label}
-                  </a>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
           </nav>
           <div className="flex flex-col gap-3">
-            <Button href={portal.register} className="w-full">
-              Explore Opportunities
+            <Button href={portal.jobs} className="w-full">
+              Find Jobs
             </Button>
             <Button href={portal.signIn} variant="outline" arrow={false} className="w-full">
               Sign in
@@ -147,6 +144,6 @@ export function Navbar() {
           </div>
         </Container>
       </div>
-    </>
+    </div>
   );
 }

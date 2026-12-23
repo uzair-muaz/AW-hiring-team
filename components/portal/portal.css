@@ -1,11 +1,7 @@
 /*
- * The portal's skin for Radix Themes.
- *
- * Radix draws every control from its colour scales and a handful of variables, and almost all of its
- * selectors sit inside :where(), so they weigh one class. This file (1) points those scales at the
- * dash-* and champagne tokens in app/globals.css and (2) restyles the few components whose shape the
- * scales cannot reach. Menus, selects and drawers are portalled to <body> and carry their own
- * .radix-themes element, which is why the variables are set on that class and not on the shell.
+ * The portal's skin for Radix Themes: points Radix's colour scales at the tokens in app/globals.css and
+ * restyles what the scales cannot reach. Menus, selects and drawers are portalled to <body> with their own
+ * .radix-themes element, so the variables are set on that class.
  */
 
 .radix-themes.radix-themes {

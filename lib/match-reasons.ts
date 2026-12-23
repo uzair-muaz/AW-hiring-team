@@ -1,9 +1,6 @@
 import type { JobListItem, UserMe } from "@/lib/types/api";
 
-/**
- * Why a job is shown to this candidate, in the candidate's words. These mirror what the ranking
- * query in internal/search/search.go scores: preferred sector, shift availability and recency.
- */
+/** Why a job is shown to this candidate. Mirrors the ranking in internal/search/search.go. */
 export function matchReasons(
   job: JobListItem,
   me: UserMe | undefined,

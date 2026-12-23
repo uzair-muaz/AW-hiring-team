@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { jobs, notifications, savedSearches } from "@/lib/db/schema";
 
@@ -33,9 +32,4 @@ export async function notifySavedSearches(job: AlertJob) {
       href: `/dashboard/jobs/${job.slug}`,
     })),
   );
-}
-
-export async function jobBySlug(slug: string) {
-  const [job] = await db.select().from(jobs).where(eq(jobs.slug, slug)).limit(1);
-  return job;
 }

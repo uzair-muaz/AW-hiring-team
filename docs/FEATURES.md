@@ -1,6 +1,6 @@
 # Feature list
 
-What the AW-TEAM site and portal do today. Every line was checked against the code on 21 December 2026.
+What the AW-TEAM site and portal do today. Every line was checked against the code on 23 December 2026.
 
 - **Live**: in the app now.
 - **Off**: built, and hidden until its settings are added.
@@ -12,14 +12,19 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Landing page: hero, about, network map, six sectors, how the portal works, the four-step journey, employers, commitments, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
+| Landing page: hero, about, network map, six sectors, job search and newest roles, the four-step journey with who acts in each step, employers, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
+| Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city. No account needed |
+| A page for each job, with a link to share | Live with `LANDING_JOBS=on` | Pay, place, workplace, contract and its length, hours, shift, positions, dates, what the employer provides and asks for. A detail that is missing is left out. A closed job keeps its page and says so |
+| Apply from a public job page | Live | Leads to registration or sign-in and then back to that role |
+| "New" and "Closing soon" labels | Live | From real dates: published in the last 7 days, closing in the next 7 |
+| Employers page | Live | Roles, where candidates come from, how screening works, who does what, employers' questions |
+| Employer enquiry form | Live | Stored in the portal for the recruiter. Limited per network address, with a trap for automated senders |
 | Links into the portal ("Create your profile", "Sign in") | Live | |
 | Candidate stories | Off | The section appears when real stories are added to `stories` in `lib/site.ts`. None are invented |
-| Live vacancies on the landing page | Off | Set `LANDING_JOBS=on` once the portal holds real roles. Until then the section invites people to register |
 | Privacy policy and terms | Live, as drafts | Not reviewed by a lawyer. Facts only the business knows print as "To be confirmed" |
 | Hidden from search engines | Live | Every page says `noindex` and `/robots.txt` turns crawlers away, until `SITE_INDEXING=on` |
 | Page-not-found and error pages | Live | |
-| Public page for each job, with a link to share | Not built | Later |
+| Sitemap for search engines | Off | Empty until `SITE_INDEXING=on` |
 
 ## Accounts and sign-in
 
@@ -32,7 +37,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Change the password from the profile page | Live | At least 8 characters |
 | Limit on sign-in attempts and on new accounts | Live | 8 failed sign-ins per email and network address in 10 minutes; 40 new accounts per address an hour |
 | Sign in with Google | Off | Needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
-| Password reset by email | Not built · 1 | The app has no email provider. The sign-in page tells people to write to the contact address |
+| Password reset by email | Off | Needs `RESEND_API_KEY` and `EMAIL_FROM`. The link works once, for 30 minutes. Until then the sign-in page tells people to write to the contact address |
 | Check that an email address belongs to the person | Not built · 1 | |
 | A second recruiter account, by invitation | Not built · 8 | |
 | Delete my account, download my data | Not built · 5 | Today a person writes to the contact address |
@@ -46,7 +51,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Find jobs | Live | Search by word; filter by sector, by shift, and "only roles hiring this week" |
 | Why a role is shown | Live | Short reasons on a result: "In a sector you chose", "Fits your night availability", "Title matches your search", "No experience required", "New this week" |
 | Recommended roles | Live | Scored from the roles the person viewed, their chosen sectors and shifts, and how new a role is. Roles they applied for are left out. A scoring rule, not an AI model |
-| Job page | Live | Pay, place, shift, hours, contract, number of positions, apply-by date, licence, requirements, similar roles |
+| Job page | Live | Pay, place, shift, hours, contract and its length, number of positions, apply-by date, licence, what the employer provides, requirements, similar roles |
 | Save a role for later | Live | |
 | Apply | Live | Opens in a side drawer: phone number, where the person lives, shifts they can work, the employer's questions, an optional note |
 | Applications list | Live | Each application with its stage, the date applied and the last update |
@@ -68,7 +73,8 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | --- | --- | --- |
 | Overview | Live | Open positions, applications this week, people at interview, offers made; applications by stage; the latest applications; the busiest pipelines |
 | Jobs & pipelines | Live | Every job, filtered by All, Published, Draft or Closed |
-| Post and edit a job | Live | In a side drawer: title, employer, sector, description, requirements, city, area, workplace, shift, hours a week, contract, positions, closing date, pay and currency, licence, "hiring this week", "no experience needed" |
+| Employer enquiries | Live | Every request sent from the website, with a status (new, in conversation, closed) and a button to answer by email |
+| Post and edit a job | Live | In a side drawer: title, employer, sector, description, requirements, what the employer provides, contract length, city, area, workplace, shift, hours a week, contract, positions, closing date, pay and currency, licence, "hiring this week", "no experience needed" |
 | Questions for applicants | Live | Up to 8 per job. Locked once the job has applicants |
 | Publish, close, reopen | Live | |
 | Duplicate a job as a draft | Live | |
@@ -80,7 +86,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | A message to the candidate with a stage change | Live | Changing the stage in a candidate's details asks for confirmation and takes an optional message, such as the time and place of an interview. The candidate reads it in the history of their application. Dragging a card, or the stage menu in the list, moves the person at once without a message |
 | Private recruiter notes | Live | Candidates never see them |
 | Export a job's applicants as CSV | Live | Name, email, phone, where they live, stage, date applied, note, answers |
-| Inbox | Live | A message for each new application |
+| Inbox | Live | A message for each new application and each employer enquiry |
 | Candidate view | Live | A recruiter can open the candidate pages from the sidebar |
 | Open a candidate's documents | Not built · 6 | |
 | Search across all candidates | Not built · 8 | Today a recruiter sees the applicants of one job at a time |

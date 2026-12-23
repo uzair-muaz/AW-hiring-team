@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       tags: data.tags ?? [],
       city: data.city,
       region: data.region,
-      // Every role AW recruits for today is in the United Arab Emirates.
+      // Every role today is in the United Arab Emirates.
       country: data.country ?? "AE",
       lat: data.lat,
       lng: data.lng,
@@ -98,6 +98,8 @@ export async function POST(request: Request) {
       neighborhood: data.neighborhood,
       siteName: data.siteName,
       licenseNote: data.licenseNote,
+      benefits: data.benefits ?? "",
+      contractLength: data.contractLength,
       hiringThisWeek: data.hiringThisWeek ?? false,
       experienceNone: data.experienceNone ?? false,
       status,

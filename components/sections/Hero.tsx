@@ -8,7 +8,7 @@ const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
 
 const current = markets.find((market) => market.status === "current");
 
-/** Where AW works, in three plain facts. They close the first screen. */
+/** The three facts that close the first screen. */
 const facts = [
   { term: "Talent from", detail: corridor.origin },
   { term: "Current focus", detail: current?.country ?? corridor.destination },
@@ -16,14 +16,13 @@ const facts = [
 ];
 
 /**
- * First screen: who AW is for, what it does, where it connects people and what to do next.
- * The photograph fills the right of the screen on desktop and sits behind the text on phones
- * and tablets. The entrance is CSS only (globals.css), so it runs before hydration.
+ * First screen. The photograph is on the right on desktop and above the headline on phones and tablets.
+ * The entrance is CSS only (globals.css), so it runs before hydration.
  */
 export function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden bg-midnight">
-      <div className="hero-frame absolute inset-0 -z-10 lg:left-auto lg:w-[42%]">
+      <div className="hero-frame absolute inset-x-0 top-16 -z-10 h-[112vw] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[42%]">
         <div className="hero-picture absolute inset-0">
           <Image
             src={images.hero.src}
@@ -32,16 +31,16 @@ export function Hero() {
             priority
             placeholder="blur"
             sizes="(min-width: 1024px) 42vw, 100vw"
-            className="photo object-cover object-[50%_0%] lg:object-[58%_50%]"
+            className="photo object-cover object-top lg:object-center"
           />
           <div aria-hidden="true" className="photo-grade" />
         </div>
-        {/* Scrims: under the navigation, and on phones under the text as well. */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-midnight/75 to-transparent" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-[18%] via-midnight/80 via-[52%] to-midnight to-[68%] lg:hidden" />
+        {/* Scrims: under the navigation on desktop, and on phones and tablets down into the text. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 hidden h-44 bg-gradient-to-b from-midnight/90 to-transparent lg:block" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-[40%] via-midnight/85 via-[66%] to-midnight to-[88%] lg:hidden" />
       </div>
 
-      <Container className="flex min-h-[100svh] flex-col justify-end pb-9 pt-32 lg:min-h-[max(100svh,740px)] lg:pb-12">
+      <Container className="flex min-h-[100svh] flex-col justify-end pb-9 pt-[calc(4rem+62vw)] lg:min-h-[max(100svh,740px)] lg:pb-12 lg:pt-32">
         <div className="lg:w-[52%]">
           <p className="fade-up t-label flex items-center gap-4 text-champagne" style={i(0)}>
             {corridor.origin}
@@ -68,13 +67,13 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="fade-up t-lead mt-7 max-w-[40ch] text-porcelain/85 lg:mt-9 lg:text-stone" style={i(1)}>
-            Connecting African talent with meaningful employment opportunities across the Middle East.
+          <p className="fade-up t-lead mt-7 max-w-[46ch] text-porcelain/85 lg:mt-9 lg:text-stone" style={i(1)}>
+            We connect skilled people from Africa with employers in the United Arab Emirates. Applying is free, and you can follow each application in your account.
           </p>
 
           <div className="fade-up mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4" style={i(2)}>
-            <Button href={portal.register}>Explore Opportunities</Button>
-            <Button href="#employers" variant="outline" arrow={false}>
+            <Button href={portal.jobs}>Find Jobs</Button>
+            <Button href="/employers" variant="outline" arrow={false}>
               For Employers
             </Button>
           </div>
@@ -101,6 +100,7 @@ export function Hero() {
         <div className="hero-picture relative aspect-[4/3]">
           <Image src={images.dubaiDusk.src} alt={images.dubaiDusk.alt} fill placeholder="blur" sizes="260px" className="photo object-cover" />
           <div aria-hidden="true" className="photo-grade" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-midnight/90 to-transparent" />
         </div>
         <figcaption className="absolute bottom-3 left-3 text-[10px] font-semibold uppercase leading-none tracking-[0.2em] text-porcelain">Dubai, UAE</figcaption>
       </figure>

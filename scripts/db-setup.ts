@@ -23,6 +23,29 @@ async function main() {
   await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS photo_key text`;
   await sql`ALTER TABLE user_profiles ALTER COLUMN country DROP DEFAULT`;
   console.log("profile columns up to date");
+
+  await sql`ALTER TABLE jobs ADD COLUMN IF NOT EXISTS benefits text NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE jobs ADD COLUMN IF NOT EXISTS contract_length text`;
+  console.log("job columns up to date");
+
+  await sql`CREATE TABLE IF NOT EXISTS employer_enquiries (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_name text NOT NULL,
+    contact_name text NOT NULL,
+    email text NOT NULL,
+    message text NOT NULL DEFAULT '',
+    country text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  await sql`ALTER TABLE employer_enquiries ALTER COLUMN message SET DEFAULT ''`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS phone text`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS industry text`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS roles text NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS headcount integer`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS timeline text`;
+  await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'new'`;
+  await sql`CREATE INDEX IF NOT EXISTS employer_enquiries_created_idx ON employer_enquiries (created_at)`;
+  console.log("employer enquiries table ready");
   await sql.end();
 }
 

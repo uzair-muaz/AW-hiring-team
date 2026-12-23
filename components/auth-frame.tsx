@@ -5,11 +5,7 @@ import { Wordmark } from "@/components/ui";
 import { images } from "@/lib/images";
 import { corridor, markets, originCountries, site } from "@/lib/site";
 
-/**
- * Sign-in and registration. The photograph side is the landing page carried over: the Dubai skyline,
- * the serif line, champagne on midnight, and the Africa-to-Middle-East route the hero map draws.
- * The form side is the white portal the form leads into.
- */
+/** The frame of the sign-in, registration and password pages: photograph on one side, form on the other. */
 export function AuthFrame({
   headline,
   lead,
@@ -45,7 +41,7 @@ export function AuthFrame({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(16_16_15/0.78)_0%,rgb(16_16_15/0.28)_34%,rgb(16_16_15/0.55)_62%,rgb(16_16_15/0.94)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(16_16_15/0.8)_0%,rgb(16_16_15/0.6)_26%,rgb(16_16_15/0.74)_62%,rgb(16_16_15/0.95)_100%)]"
         />
 
         <div className="flex items-center justify-between gap-4">
@@ -60,7 +56,7 @@ export function AuthFrame({
         </div>
 
         <div className="mt-8 max-w-[34rem] lg:mt-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-champagne motion-safe:animate-[auth-rise_0.7s_var(--ease-expo)_both]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-porcelain/90 motion-safe:animate-[auth-rise_0.7s_var(--ease-expo)_both]">
             {site.descriptor}
           </p>
           <p className="mt-3 font-display text-[34px] font-medium leading-[1.02] tracking-[-0.015em] motion-safe:animate-[auth-rise_0.8s_var(--ease-expo)_0.06s_both] sm:text-[44px] lg:mt-5 lg:text-[56px] xl:text-[64px] [&_em]:text-champagne">

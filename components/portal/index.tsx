@@ -6,10 +6,7 @@ import { cn } from "@/lib/cn";
 import { initials } from "@/lib/format";
 import type { ApplicationStatus, JobStatus } from "@/lib/types/api";
 
-/*
- * The portal's building blocks. Every dashboard page is made from these, so headers, panels,
- * statuses and empty states look the same everywhere. Colours are the dash-* tokens in globals.css.
- */
+/* The portal's building blocks: headers, panels, statuses and empty states. */
 
 /** The page's width and vertical rhythm. `narrow` is for a single form or a reading column. */
 export function Page({ children, narrow, className }: { children: React.ReactNode; narrow?: boolean; className?: string }) {
@@ -64,10 +61,8 @@ export function PageHeader({
 }
 
 /**
- * The heading band while a page waits for the data its heading is made of: the same band, the way
- * back, and bars where the title and its line of detail will be, so nothing jumps when they arrive.
- * `label` is the page's name for a screen reader. Whatever is already known (the title, the
- * description, the buttons) is passed in and shown as it is.
+ * The heading while its data loads, at the same height so nothing jumps. `label` is the page's name for
+ * screen readers; anything already known is passed in and shown.
  */
 export function PageHeaderSkeleton({
   label,

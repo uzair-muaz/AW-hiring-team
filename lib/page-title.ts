@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
 /**
- * A portal page's name for the browser tab, as in "Find jobs | AW-TEAM".
- *
- * It is a default with a template, not a plain string: a plain string in a layout stops the root
- * layout's template from reaching the pages nested below it, and their tabs would lose the site name.
+ * A portal page's browser-tab name, as in "Find jobs | AW-TEAM". A plain string in a layout would stop the
+ * root template from reaching nested pages, so this returns a default with a template.
  */
 export function pageTitle(name: string): Metadata["title"] {
   return { default: name, template: `%s | ${site.name}` };

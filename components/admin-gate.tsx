@@ -4,9 +4,8 @@ import { InlineLink, Notice, Page, PageHeaderSkeleton, Panel, SkeletonRows } fro
 import { useMe } from "@/lib/hooks/queries";
 
 /**
- * Shows a recruiter page to recruiters only. It sits inside each page, not in the layout: a layout
- * that holds back its children hides the page from Next.js's navigation checks. The API routes
- * enforce the role on their own; this only decides what is drawn.
+ * Shows a recruiter page to recruiters only. The API routes enforce the role; this only decides what is
+ * drawn. It sits in each page because a layout that holds back its children hides them from Next.js.
  */
 export function AdminGate({
   children,

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleAlert, Lock, Mail } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -16,8 +17,8 @@ import { contact } from "@/lib/site";
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-/** The sign-in form. `google` says whether Google sign-in is configured on this server. */
-export function LoginForm({ google }: { google: boolean }) {
+/** The sign-in form. `google` and `reset` say whether Google sign-in and reset emails are configured on this server. */
+export function LoginForm({ google, reset }: { google: boolean; reset: boolean }) {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const [error, setError] = useState<string | null>(googleError(params.get("error")));
@@ -96,12 +97,21 @@ export function LoginForm({ google }: { google: boolean }) {
         )}
       </button>
       <p className={auth.note}>
-        Forgotten your password? Write to{" "}
-        <a href={`mailto:${contact.email}?subject=Password%20reset`} className="font-semibold text-dash-text underline underline-offset-[3px]">
-          {contact.email}
-        </a>{" "}
-        from the address you registered with and we will reset it.
+        {reset ? (
+          <Link href="/forgot-password" className="font-semibold text-dash-text underline underline-offset-[3px]">
+            Forgot your password?
+          </Link>
+        ) : (
+          <>
+            Forgotten your password? Write to{" "}
+            <a href={`mailto:${contact.email}?subject=Password%20reset`} className="font-semibold text-dash-text underline underline-offset-[3px]">
+              {contact.email}
+            </a>{" "}
+            from the address you registered with and we will reset it.
+          </>
+        )}
       </p>
+      <p className={auth.note}>Recruiters use this page too. Their accounts are set up by the agency, not through registration.</p>
     </form>
   );
 }

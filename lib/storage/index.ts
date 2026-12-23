@@ -5,16 +5,9 @@ import { r2Configured } from "@/lib/features";
 import { photoUrlFor } from "./photo";
 
 /**
- * Where uploaded files (profile photos) are kept. Storage is off until it is configured, and
- * while it is off the portal does not offer photo upload at all (see lib/features.ts).
- *
- * Cloudflare R2: a private bucket, reached with the S3 API. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
- * R2_SECRET_ACCESS_KEY and R2_BUCKET. The bucket stays private: files are only ever read back
- * through the app, which checks who is asking.
- *
- * Local disk: set UPLOADS_DIR to a folder (for example `.uploads` while developing). Use this in
- * production only if the folder is on a disk that survives deploys; serverless hosts throw local
- * files away.
+ * Profile photos. Off until configured.
+ * R2: a private bucket (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET), read only through the app.
+ * Disk: UPLOADS_DIR, for development or a server whose disk survives deploys.
  */
 
 type Stored = { body: ArrayBuffer; contentType: string };

@@ -39,6 +39,7 @@ export const queryKeys = {
   admin: {
     all: ["admin"] as const,
     stats: () => [...queryKeys.admin.all, "stats"] as const,
+    enquiries: () => [...queryKeys.admin.all, "enquiries"] as const,
     applications: (jobId: string) =>
       [...queryKeys.admin.all, "applications", jobId] as const,
   },

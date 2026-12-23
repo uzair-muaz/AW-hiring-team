@@ -2,13 +2,13 @@
 
 AW-TEAM places people from African countries in workforce roles in the United Arab Emirates: hotels, restaurants, housekeeping, logistics, construction and facilities. Candidates apply from another country, mostly on a phone, for a contract abroad. The steps are a profile, an application, screening, an interview, an offer, and then the formalities of moving.
 
-Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURES.md). This file says what comes next and in what order. Last revised on 21 December 2026.
+Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURES.md). This file says what comes next and in what order. Last revised on 23 December 2026.
 
 ## The build order
 
 | # | What | Why at this point | Size | Needs from outside |
 | --- | --- | --- | --- | --- |
-| 1 | [Email: password reset, address check, status emails](#1-email) | People forget passwords from the first day, and today only a developer can reset one. Item 8 also needs email | Medium | An email service account and DNS records on the site's domain |
+| 1 | [Email: address check, status emails](#1-email) | Password reset is built and needs only the account. Item 8 also needs email | Medium | An email service account and DNS records on the site's domain |
 | 2 | [Database migrations](#2-database-migrations) | Every item from 6 on changes the database. The present way of changing it is safe only while it is empty | Small | Nothing |
 | 3 | [Tests in the repository](#3-tests-in-the-repository) | So the next changes cannot quietly break applying, the pipeline or sign-in | Small | Nothing |
 | 4 | [Backups and error reports](#4-backups-and-error-reports) | From launch day the database holds real people's details | Small | A hosting decision; an error-report service |
@@ -36,15 +36,19 @@ The public site; candidate accounts; search with reasons, recommendations, saved
 
 Two parts are built and switched off until their settings are added: Google sign-in and profile photos.
 
+**Added on 23 December 2026**, after a review of the live site: public job pages with search, an employers page with an enquiry form and an inbox for it in the recruiter portal, password reset by email (off until an email account is connected), how to check that an offer is real, who acts in each step of the journey, and two new facts on a job: what the employer provides and how long the contract is.
+
 ## Release 1.1 — Launch readiness
 
 ### 1. Email
 
-**Candidate.** "Forgot your password?" sends a link that sets a new one. A new account confirms its email address before it can apply. A stage change sends an email as well as the inbox message, unless the person turned that off.
+**Built.** "Forgot your password?" sends a link that sets a new one. It works once, for 30 minutes. It needs a Resend account, the domain's DNS records, and `RESEND_API_KEY` and `EMAIL_FROM` in the environment.
 
-**Recruiter.** An email when a new application arrives, if wanted.
+**Candidate.** A new account confirms its email address before it can apply. A stage change sends an email as well as the inbox message, unless the person turned that off.
 
-**Platform.** One email service, with its key in the environment. Off wherever the key is missing, like the other optional features ([`lib/features.ts`](../lib/features.ts)). Reset links expire and work once. Changing a password signs out the other devices, which it does not do today.
+**Recruiter.** An email when a new application or an employer enquiry arrives, if wanted.
+
+**Platform.** One email service, with its key in the environment. Off wherever the key is missing, like the other optional features ([`lib/features.ts`](../lib/features.ts)). Changing or resetting a password signs out the other devices, which it does not do today.
 
 ### 2. Database migrations
 
@@ -121,7 +125,6 @@ Not scheduled. In rough order of value.
 - **After the offer.** Stages for what follows an offer, such as documents checked, medical, visa and travel, so the candidate and the recruiter both see where things stand. The pipeline ends at "Offered" today. No stage would promise a visa or a job.
 - **Offers and placements.** Record the offer itself (employer, site, pay, start date) and the answer. A placement lowers the number of open positions.
 - **Reports.** Time from posting to offer, by employer and by sector. Placement fees expected and paid.
-- **Public job pages.** A page for each published role that can be shared and found by search engines, once the site is open to them.
 - **Sign in with a phone number.** Many candidates use a phone number more than an email address. Possible once the messaging provider of item 7 is in place.
 - **A message thread on an application.** For questions such as "what time should I arrive?".
 - **Candidate pool extras.** Tags on a person, a referral code, a warning for a duplicate phone number.
@@ -129,6 +132,6 @@ Not scheduled. In rough order of value.
 
 ## Not planned
 
-An earlier version of this plan was written for local shift work in the United States, where a person applies in the morning and starts the same week. These parts of it do not fit recruitment across borders and have been dropped: same-day interview slots and paid trial shifts, walk-in applications and QR posters at a venue, ranking roles by distance from the candidate's home, and offering an open shift first to people who turned up before. The research behind that plan is kept in [reports/Frontline hiring platform gaps.md](../reports/Frontline%20hiring%20platform%20gaps.md).
+An earlier version of this plan was written for local shift work in the United States, where a person applies in the morning and starts the same week. These parts of it do not fit recruitment across borders and have been dropped: same-day interview slots and paid trial shifts, walk-in applications and QR posters at a venue, ranking roles by distance from the candidate's home, and offering an open shift first to people who turned up before.
 
 The portal also does not add same-day pay, GPS clock-in, a public marketplace of shifts, or AI voice screening.

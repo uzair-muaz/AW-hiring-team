@@ -3,29 +3,39 @@ import { Container, Eyebrow, Photo, TextLink } from "@/components/ui";
 import { images } from "@/lib/images";
 import { site } from "@/lib/site";
 
-/** Introduction: what AW does and for whom, beside two photographs of people at work. */
+/** No history or figures here: none have been supplied. */
+const approach = [
+  { term: "For candidates", detail: "The whole role in front of you before you register, a clear place to follow your application, and an answer even when it is no." },
+  { term: "For employers", detail: "One team that finds, screens and puts forward people who fit, so you spend your time on the ones worth meeting." },
+  { term: "For both", detail: "The same facts about the job on each side: the work, the place, the pay and what is asked." },
+];
+
+/** What AW-TEAM does and for whom. */
 export function About() {
   return (
     <section id="about" className="bg-charcoal py-24 lg:py-40">
       <Container className="grid gap-x-10 gap-y-16 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <Eyebrow>About AW</Eyebrow>
-          <h2 className="t-display-lg mt-8 max-w-[15ch]">
-            Talent has no borders. <span className="text-stone">Neither should opportunity.</span>
+          <Eyebrow>About {site.name}</Eyebrow>
+          <h2 className="t-display-lg mt-8 max-w-[16ch]">
+            We recruit in Africa for employers in the Emirates.
           </h2>
 
-          <p className="t-lead mt-12 max-w-[44ch] text-porcelain lg:mt-16">
+          <p className="t-lead mt-10 max-w-[46ch] text-porcelain lg:mt-14">
             {site.name} is an international recruitment and workforce agency. We connect people from African countries with
-            employers across the Middle East.
+            employers in the United Arab Emirates, and we are building towards the wider Middle East.
           </p>
-          <p className="mt-6 max-w-[50ch] text-stone">
-            Our first focus is the United Arab Emirates, in Dubai and Abu Dhabi, and we are building towards the wider region.
-            For candidates, that means a clear route to work abroad. For employers, it means a dependable way to reach people
-            who are ready to work.
-          </p>
-          <div className="mt-10 flex max-w-[50ch] flex-wrap gap-x-10 gap-y-2 border-t border-line pt-6">
-            <TextLink href="#journey">For candidates</TextLink>
-            <TextLink href="#employers">For employers</TextLink>
+          <dl className="mt-10 max-w-[54ch] border-t border-line">
+            {approach.map((point) => (
+              <div key={point.term} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[9rem_1fr]">
+                <dt className="text-[15px] font-semibold text-porcelain">{point.term}</dt>
+                <dd className="text-[15px] leading-relaxed text-stone">{point.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex max-w-[50ch] flex-wrap gap-x-10 gap-y-2">
+            <TextLink href="#journey">How it works</TextLink>
+            <TextLink href="/employers">For employers</TextLink>
           </div>
         </div>
 
@@ -42,7 +52,6 @@ export function About() {
             image={images.aboutKitchen}
             sizes="(min-width: 1024px) 24vw, 60vw"
             className="!absolute bottom-0 left-0 aspect-[3/2] w-[58%] border-[6px] border-charcoal lg:-left-[30%] lg:w-[64%]"
-            imageClassName="object-[30%_50%]"
           />
         </div>
       </Container>

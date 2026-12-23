@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleAlert, Lock, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -10,12 +11,17 @@ import { AuthField, PasswordStrength } from "@/components/auth-fields";
 import { GoogleMark, auth } from "@/components/auth-frame";
 import { ApiError, apiFetch } from "@/lib/api/fetcher";
 import { leaveTo } from "@/lib/auth/boundary";
+import { safeNext } from "@/lib/auth/next-path";
 import { registerSchema } from "@/lib/forms/schemas";
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
 /** The registration form. `google` says whether Google sign-in is configured on this server. */
 export function RegisterForm({ google }: { google: boolean }) {
+  // Someone who came to apply goes back to the role; anyone else starts with their profile.
+  const wanted = useSearchParams().get("next");
+  const next = wanted ? safeNext(wanted) : "/dashboard/profile?welcome=1";
+  const applying = next.startsWith("/dashboard/jobs/");
   const [error, setError] = useState<string | null>(null);
   // The account exists, and the portal is loading as a new page.
   const [leaving, setLeaving] = useState(false);
@@ -47,11 +53,16 @@ export function RegisterForm({ google }: { google: boolean }) {
     // Empty the form first, so no copy of this page that the browser keeps holds the password.
     setLeaving(true);
     form.reset();
-    leaveTo("/dashboard/profile?welcome=1");
+    leaveTo(next);
   });
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      {applying ? (
+        <p className="mt-6 border-l-2 border-champagne bg-dash-wash px-4 py-3 text-[14px] leading-relaxed text-dash-text">
+          Create your account to apply. You go straight back to the role afterwards.
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className={auth.error}>
           <CircleAlert size={17} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0 text-dash-danger" />
@@ -60,7 +71,7 @@ export function RegisterForm({ google }: { google: boolean }) {
       ) : null}
       {google ? (
         <>
-          <a href="/api/auth/google?next=/dashboard/profile" className={auth.google}>
+          <a href={`/api/auth/google?next=${encodeURIComponent(wanted ? next : "/dashboard/profile")}`} className={auth.google}>
             <GoogleMark />
             Continue with Google
           </a>
@@ -73,8 +84,9 @@ export function RegisterForm({ google }: { google: boolean }) {
         label="Full name"
         icon={UserRound}
         autoComplete="name"
-        placeholder="As it appears on your passport"
+        placeholder="Amina Wanjiru"
         error={errors.displayName?.message}
+        hint="As on your passport, so it matches if an employer makes you an offer. We do not ask for the passport itself."
         {...form.register("displayName")}
       />
       <AuthField

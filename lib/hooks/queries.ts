@@ -13,6 +13,7 @@ import type {
   AdminStats,
   ApplicationDetail,
   ApplicationSummary,
+  EmployerEnquiry,
   JobDetail,
   JobListItem,
   JobSearchParams,
@@ -120,6 +121,23 @@ export function useAdminStats() {
   return useQuery({
     queryKey: queryKeys.admin.stats(),
     queryFn: () => apiFetch<AdminStats>("/api/admin/stats"),
+  });
+}
+
+export function useEnquiries() {
+  return useQuery({
+    queryKey: queryKeys.admin.enquiries(),
+    queryFn: () => apiFetch<{ enquiries: EmployerEnquiry[] }>("/api/admin/enquiries"),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useEnquiryStatusMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: Pick<EmployerEnquiry, "id" | "status">) =>
+      apiFetch<{ enquiry: EmployerEnquiry }>(`/api/admin/enquiries/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.enquiries() }),
   });
 }
 

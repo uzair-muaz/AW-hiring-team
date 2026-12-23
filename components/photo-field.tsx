@@ -12,11 +12,7 @@ import { queryKeys } from "@/lib/query-keys";
 const EDGE = 640;
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
-/**
- * Crops the chosen picture to a centred square, scales it to 640px and re-encodes it as a JPEG. That
- * keeps uploads small on a slow connection and drops whatever the camera wrote into the file
- * (location, device) before it leaves the phone.
- */
+/** Crops to a square, scales to 640px and re-encodes as JPEG, which also drops location and device data. */
 async function prepare(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {

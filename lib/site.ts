@@ -2,10 +2,9 @@ import type { SocialName } from "@/components/ui/social-paths";
 import type { images } from "@/lib/images";
 
 /**
- * Single source of content for the AW marketing site.
- * Anything flagged PLACEHOLDER is dummy data to be replaced by the business.
- * Anything flagged DRAFT is copy written from the brief and should be confirmed before launch.
- * Nothing here states a statistic, a client, a licence or a vacancy.
+ * All copy, links and contact details of the public site.
+ * PLACEHOLDER: dummy data the business must replace. DRAFT: copy to confirm before launch.
+ * Never add a statistic, client, licence or vacancy that is not real.
  */
 
 export const site = {
@@ -21,8 +20,10 @@ export const site = {
   year: 2026,
 } as const;
 
-/** The existing candidate portal in this app. */
+/** The public jobs pages, and the candidate portal in this app. */
 export const portal = {
+  /** Every published role, open to anyone. */
+  jobs: "/jobs",
   register: "/register",
   signIn: "/login",
   /** A job's page inside the portal. Visitors who are not signed in are sent to sign in first. */
@@ -49,11 +50,7 @@ export const legalLinks = [
   { label: "Terms & Conditions", href: "/terms" },
 ];
 
-/**
- * PLACEHOLDER: the facts the legal pages need from the business. While a value is null the pages
- * print a visible "to be confirmed" note in its place, so nothing is invented. Fill these in and
- * have both pages reviewed by a lawyer before launch.
- */
+/** PLACEHOLDER: facts for the legal pages. A null prints "to be confirmed". Have both pages reviewed by a lawyer. */
 export const legal: {
   entity: string | null;
   address: string | null;
@@ -69,31 +66,24 @@ export const legal: {
   updated: "21 December 2026",
 };
 
-/**
- * Search engines. Off until launch: every page carries a noindex tag and robots.txt turns crawlers
- * away. To switch it on, set SITE_INDEXING=on in the environment and rebuild.
- */
+/** Search engines are turned away unless SITE_INDEXING=on at build time. */
 export const indexing = process.env.SITE_INDEXING === "on";
 
 /** PLACEHOLDER: replace with the real licence and registration statement. */
 export const licenceNote = "Licence and registration details to be added.";
 
+/** Hash links carry the "/" so they also work from the jobs and employers pages. */
 export const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Industries", href: "#industries" },
-  { label: "Opportunities", href: "#opportunities" },
-  { label: "Employers", href: "#employers" },
+  { label: "About", href: "/#about" },
+  { label: "Industries", href: "/#industries" },
+  { label: "For Employers", href: "/employers" },
   { label: "Contact", href: "#contact" },
 ];
 
 /** The corridor, as the hero states it. */
 export const corridor = { origin: "Africa", destination: "Middle East" } as const;
 
-/**
- * Destination markets. Only `current` is where AW is focused today; the rest are markets the
- * business intends to reach, and the page says so wherever they appear. Change a market's
- * status here when that changes. Ids match the shapes in the network map.
- */
+/** Destination markets. Only `current` is served today; the page labels the rest as future. Ids match the map. */
 export type Market = { id: string; country: string; place: string; status: "current" | "future" };
 export const markets: Market[] = [
   { id: "ARE", country: "United Arab Emirates", place: "Dubai · Abu Dhabi", status: "current" },
@@ -104,10 +94,7 @@ export const markets: Market[] = [
   { id: "KWT", country: "Kuwait", place: "Kuwait City", status: "future" },
 ];
 
-/**
- * The countries the map draws routes from. They come from the earlier client brief, which named
- * them as where AW's candidates come from. DRAFT: confirm the list.
- */
+/** DRAFT: where candidates come from, per the first client brief. Confirm the list. */
 export const originCountries = ["Tanzania", "Kenya", "Uganda", "Rwanda", "Burundi", "DR Congo"];
 
 /** DRAFT: the sectors and role types named in the brief. Keys match lib/images.ts. */
@@ -123,22 +110,21 @@ export const industries: Array<{ key: keyof typeof images; title: string; descri
 /** What a registered candidate can do in the portal today. Each line names a real portal feature. */
 export const portalFeatures = [
   { title: "Create your profile", description: "Register once and tell us about your experience and the work you are looking for." },
-  { title: "Browse and save roles", description: "Search the roles published in the portal and keep the ones that suit you." },
+  { title: "Search and save roles", description: "Keep the roles that suit you and get an alert when a new one matches." },
   { title: "Apply and follow progress", description: "Apply from your account and see each application's status in one place." },
 ];
 
-/** The four steps in the brief. DRAFT: the descriptions. */
+/** The four steps in the brief, and who acts in each. DRAFT: the descriptions. */
 export const journey = [
-  { title: "Discover opportunities", description: "Browse the roles published in the AW portal and find the ones that match your experience." },
-  { title: "Create your profile and apply", description: "Register once, complete your profile and apply to the roles that suit you." },
-  { title: "Screening and employer selection", description: "Applications are screened and suitable candidates are put forward. The employer makes the selection." },
-  { title: "Placement and employment formalities", description: "If you are selected, we guide you through the offer and the formalities that apply to the role." },
+  { title: "Discover opportunities", who: "You", description: "Read the open roles in full on this site. You do not need an account to look." },
+  { title: "Create your profile and apply", who: "You", description: "Register once. Your profile is reused, so each application only asks what is new." },
+  { title: "Screening and selection", who: "AW-TEAM, then the employer", description: "We screen applications and put suitable candidates forward. The employer makes the selection." },
+  { title: "Offer and employment formalities", who: "The employer, with our guidance", description: "The employer makes the offer. We guide you through it and the formalities that apply to the role." },
 ];
 
 /**
- * Candidate stories. Empty until there are genuine ones: the section renders nothing while this is empty.
- * Add a story only with the candidate's consent. `photo` is a key in lib/images.ts; `video` is a link to a
- * hosted film of the candidate, if one exists.
+ * Candidate stories: genuine ones only, with the candidate's consent. The section is hidden while this is empty.
+ * `photo` is a key in lib/images.ts; `video` is a link.
  */
 export type Story = { quote: string; name: string; role: string; placement: string; photo?: keyof typeof images; video?: string };
 export const stories: Story[] = [];
@@ -150,36 +136,77 @@ export const employerPoints = [
   { title: "You make the selection", description: "You decide who to hire. We stay involved through the steps that follow." },
 ];
 
-/** The five commitments in the brief. DRAFT: the descriptions. */
-export const principles = [
-  { title: "Transparency", description: "Candidates and employers see the same information about a role: the work, the location and what is required." },
-  { title: "Candidate support", description: "People are guided through each stage instead of being left to work it out alone." },
-  { title: "Clear communication", description: "We say where an application stands, and we say so when the answer is no." },
-  { title: "Responsible practices", description: "Recruitment is carried out with care for how people are sourced, screened and introduced." },
-  { title: "Respect for workers", description: "Every candidate is a person with a family, a skill and a future, and is treated that way." },
+/** The screening steps. Each describes what the portal does today; add documents or references once they exist. */
+export const screening = [
+  { title: "A complete profile", description: "Each candidate registers their experience, skills, languages and the shifts they can work." },
+  { title: "Your own questions", description: "You choose up to eight questions for a role. A candidate has to answer them before the application can be sent." },
+  { title: "A recruiter reads it", description: "Our recruiters read the profile and the answers, and keep notes on every application." },
+  { title: "Interview", description: "Candidates who fit are invited to interview, and told where they stand at each stage." },
+  { title: "Your decision", description: "You meet the people we put forward and decide who to hire." },
 ];
 
-/**
- * DRAFT: answers written only from what this site and the brief already state. Questions the business
- * still has to answer (fees, documents, visas, timelines) are deliberately left out. Add them here.
- */
+/** DRAFT: who does what. Confirm with the business, and add visas, travel and fees once they are settled. */
+export const responsibilities = [
+  {
+    title: "What AW-TEAM does",
+    items: [
+      "Publishes your role with the details you confirm.",
+      "Finds candidates and collects their applications.",
+      "Screens applications and puts forward those who fit.",
+      "Keeps candidates informed, including when the answer is no.",
+    ],
+  },
+  {
+    title: "What you do",
+    items: [
+      "Give full and accurate details of the work, the pay and what you provide.",
+      "Choose the screening questions for each role.",
+      "Interview the candidates and make the selection.",
+      "Make the offer and provide the employment contract.",
+    ],
+  },
+];
+
+/** DRAFT: the commitments in the brief. */
+export const principles = [
+  { title: "Clear job details first", description: "You can read a role in full before you register. If the employer has not confirmed something, we leave it out and do not guess." },
+  { title: "No false promises", description: "Applying does not guarantee an offer or a visa. The employer makes the selection." },
+  { title: "You know where you stand", description: "Every application shows its stage in your account, from sent to decided. We also say so when the answer is no." },
+  { title: "Your information is protected", description: "Only our recruiters see your profile. An employer receives your details only for a role you applied for." },
+  { title: "Respect for workers", description: "We answer every candidate plainly and treat them fairly, hired or not." },
+];
+
+/** General advice on checking an offer, not claims about AW-TEAM. */
+export const offerChecks = [
+  { title: "Find the role here", short: "Look for the role on this site. If it is not here, check with us first.", description: "Look for the role on this site. If someone offers you a job in our name and you cannot find it here, check with us first." },
+  { title: "Check who is writing", short: "Make sure a message came from us before you send personal details.", description: "Our contact details are at the foot of every page. Make sure a message came from us before you send a passport copy or any personal details." },
+  { title: "Do not pay on a message", short: "Creating an account and applying are free. If anyone asks for money in our name, stop and ask us.", description: "Creating an account and applying are free. If anyone asks you for money in our name, stop and ask us before you pay." },
+  { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing.", description: "An offer comes from the employer, with its own terms. Read them before you accept, and ask about anything that is missing." },
+];
+
+/** DRAFT. Left out until the business answers them: later fees, visas and permits, what employers pay, how long it takes. */
 export const faqs: Array<{ audience: "Candidates" | "Employers"; items: Array<{ q: string; a: string }> }> = [
   {
     audience: "Candidates",
     items: [
-      { q: "How do I apply for a role?", a: "Create a profile in the AW portal, then apply to any published role from your account. You can follow each application from the same place." },
-      { q: "Do I need an account to see roles?", a: "Yes. Roles are listed inside the candidate portal, so you register and sign in to browse them and apply." },
-      { q: "Where are the roles based?", a: "Our first focus is the United Arab Emirates, particularly Dubai and Abu Dhabi. Over time we intend to reach the wider Middle East. Every role states its own location." },
-      { q: "Which kinds of work do you recruit for?", a: "Hospitality and hotels, restaurants and food services, housekeeping and cleaning, logistics and warehousing, construction and general labour, and facilities and support services." },
+      { q: "Do I need an account to see jobs?", a: "No. Every open role can be read in full on the jobs page. You create an account when you decide to apply." },
+      { q: "Do I need to pay to register or apply?", a: "No. Creating an account, looking at roles and applying are free. If anyone asks you for money in our name, stop and contact us." },
+      { q: "How do I know a job is genuine?", a: "Look for it on our jobs page. If someone offers you a job in our name that is not listed there, write to us before you send money, documents or personal details." },
+      { q: "Do I need to have worked abroad before?", a: "That depends on the role. Each one lists what the employer asks for, and some are marked as needing no experience." },
+      { q: "What documents do I need?", a: "You do not upload any documents to register or apply. If a role needs a licence or a certificate, its page says so." },
+      { q: "Where are the roles based?", a: "Our first focus is the United Arab Emirates, particularly Dubai and Abu Dhabi. Every role states its own location." },
       { q: "Does registering guarantee me a job?", a: "No. Registering lets you apply for roles. Employers make the final selection, and no stage of the process guarantees an offer or a visa." },
+      { q: "What happens if I withdraw my application?", a: "It leaves the employer’s list. You can apply again for the same role while it is still open." },
     ],
   },
   {
     audience: "Employers",
     items: [
-      { q: "How do we start recruiting through AW?", a: "Use the contact details at the foot of this page and tell us about the roles you need to fill. We will arrange a conversation about your requirements." },
-      { q: "Where do your candidates come from?", a: "From African countries. We connect them with employers in the Middle East, beginning with the United Arab Emirates." },
-      { q: "Which roles can you help us fill?", a: "Operational and general workforce roles across hospitality, food services, housekeeping, logistics, construction and facilities." },
+      { q: "How do we send you a request?", a: "Use the form on the employers page. Tell us the roles, the number of people and when you need them. Our recruitment team answers by email." },
+      { q: "Which roles can you help us fill?", a: "Skilled and operational roles in hospitality, food services, housekeeping, logistics, construction and facilities." },
+      { q: "Where do your candidates come from?", a: `We recruit from ${originCountries.slice(0, -1).join(", ")} and ${originCountries.at(-1)}.` },
+      { q: "How are candidates screened?", a: "Each candidate completes a profile and answers the questions you choose for the role. Our recruiters read both before anyone is put forward to you." },
+      { q: "Who decides who is hired?", a: "You do. We put forward candidates who fit. You interview, select and make the offer." },
     ],
   },
 ];

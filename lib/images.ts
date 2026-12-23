@@ -15,21 +15,20 @@ import closing from "@/public/images/closing.jpg";
 export type SiteImage = { src: StaticImageData; alt: string };
 
 /**
- * Every file here is a STAND-IN: a free-licence stock photograph, not a picture of AW's own
- * candidates, clients or premises. Sources are listed in images/README.md. To replace one, drop a
- * file with the same name into public/images and update its alt text below to describe the new picture.
+ * AI-generated from images/PROMPT.md: never caption anyone in them as a real candidate, client or member of staff.
+ * To replace one, save a file with the same name in public/images and update its alt text here.
  */
 export const images = {
-  hero: { src: hero, alt: "A chef in a dark uniform at the stove of a professional kitchen, a pan flaming beside her" },
-  dubaiDusk: { src: dubaiDusk, alt: "The Dubai skyline in silhouette across the water at dusk" },
-  aboutPortrait: { src: aboutPortrait, alt: "Portrait of a worker in a hard hat and work shirt, looking into the camera" },
-  aboutKitchen: { src: aboutKitchen, alt: "A cook in whites and a hair net working at the pass of a commercial kitchen" },
-  hotels: { src: hotels, alt: "The reception desk of a hotel lobby, with dark shelving and a carved screen behind it" },
-  restaurants: { src: restaurants, alt: "A bartender in an apron smiling behind the counter of a bar" },
-  housekeeping: { src: housekeeping, alt: "A housekeeper in a dark uniform making up a hotel bed" },
-  logistics: { src: logistics, alt: "A warehouse worker in a high-visibility vest carrying a box between stacks of cartons" },
-  construction: { src: construction, alt: "A construction worker in a hard hat and harness beside steel reinforcement on a building site" },
-  facilities: { src: facilities, alt: "A member of staff sweeping the floor of a darkened hall" },
-  employers: { src: employers, alt: "Four site workers in matching blue uniforms and sun hats talking together on a building site" },
-  closing: { src: closing, alt: "The Dubai skyline at sunset, reflected in the water" },
+  hero: { src: hero, alt: "A chef with her arms folded, with a site worker in a hard hat and a hotel receptionist beside her, in front of an arched stone entrance" },
+  dubaiDusk: { src: dubaiDusk, alt: "The Dubai skyline across the water at dusk, with the Burj Khalifa lit" },
+  aboutPortrait: { src: aboutPortrait, alt: "Portrait of a woman in a dark blazer, looking into the camera" },
+  aboutKitchen: { src: aboutKitchen, alt: "A cook in chef’s whites plating a dish at the pass of a restaurant kitchen" },
+  hotels: { src: hotels, alt: "A front-office manager in a dark suit welcoming a guest at a hotel reception desk" },
+  restaurants: { src: restaurants, alt: "A barista in a dark apron pouring milk into a cup at a restaurant counter" },
+  housekeeping: { src: housekeeping, alt: "A housekeeper in a dark tunic smoothing the linen of a hotel bed" },
+  logistics: { src: logistics, alt: "A warehouse team leader in a high-visibility vest checking stock with a scanner and a tablet" },
+  construction: { src: construction, alt: "A site foreman in a hard hat and safety glasses holding rolled drawings on a building site" },
+  facilities: { src: facilities, alt: "A maintenance technician in dark overalls turning a valve in a plant room" },
+  employers: { src: employers, alt: "A manager with a tablet briefing a chef, a receptionist, a housekeeper and a technician in a hotel courtyard" },
+  closing: { src: closing, alt: "A traveller with a small suitcase looking out at the sunrise from an airport terminal" },
 } satisfies Record<string, SiteImage>;

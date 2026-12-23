@@ -39,11 +39,7 @@ const legend = [
   },
 ];
 
-/**
- * Geographic coverage: the map that used to sit in the hero, now with room to be read.
- * It separates where AW is focused today from where it intends to go, in the drawing, in the
- * legend beside it and in the skyline of markets beneath it.
- */
+/** Where AW-TEAM works today and where it intends to go: map, legend and skyline. */
 export function Network() {
   return (
     <section id="network" className="relative isolate overflow-hidden bg-midnight py-24 lg:py-36">
@@ -51,7 +47,7 @@ export function Network() {
         <div className="grid items-center gap-x-10 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Eyebrow>Where we connect</Eyebrow>
-            <h2 className="t-display-lg mt-8">Connecting talent with opportunity across borders.</h2>
+            <h2 className="t-display-lg mt-8">From Africa to the United Arab Emirates.</h2>
             <p className="mt-8 max-w-[44ch] text-stone">
               Our work begins with the United Arab Emirates, in Dubai and Abu Dhabi. The other Gulf states are where we intend
               to go next, as the business grows.
