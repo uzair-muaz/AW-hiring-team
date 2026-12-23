@@ -1,6 +1,43 @@
-# Hiring Agency Job Portal
+# AW-TEAM job portal
 
-AW-TEAM marketing landing at `/` (see [Landing page](#landing-page)). Authenticated dashboard with **admin** and **user** roles, PostgreSQL, JWT sessions, **Go route handlers** for search ranking, and **TanStack Query** on the client.
+The public AW-TEAM site at `/` (see [Landing page](#landing-page)) and, behind sign-in, two portals in one app: the **candidate portal** and the **recruiter portal**. Next.js 16, PostgreSQL, JWT sessions, Go route handlers for search ranking, TanStack Query on the client.
+
+| Document | What it is for |
+|----------|----------------|
+| [`docs/client-demo-guide/`](docs/client-demo-guide/index.html) | The guide for the client: what the portal is, the test accounts, a ten-minute tour, every screen with a picture, what is not built yet. Open `index.html` in a browser, or send [`AW-TEAM-demo-guide.pdf`](docs/client-demo-guide/AW-TEAM-demo-guide.pdf) |
+| [`docs/FEATURES.md`](docs/FEATURES.md) | Every feature and whether it is live, switched off or not built |
+| [`docs/RELEASES.md`](docs/RELEASES.md) | What to build next, in order, and what the launch still needs |
+| [`docs/SYSTEM_SPEC.md`](docs/SYSTEM_SPEC.md) | The original plan. Kept for reference; the code has moved on from it |
+
+## Test accounts
+
+After `npm run db:seed` (see [Quick start](#quick-start)), sign in at [http://localhost:3000/login](http://localhost:3000/login). Every account uses the password **`password123`**.
+
+| Portal | Email | What you will see |
+|--------|-------|-------------------|
+| **Recruiter** (admin) | `admin@agency.local` | Overview with the numbers and the latest applications, every job (published, draft, closed), the pipeline board and applicant table for each job, candidate details with notes, CSV export, posting and editing jobs |
+| **Candidate**, full history | `seeker@example.com` (Amina Wanjiru) | Recommendations, 4 applications at different stages with timelines, 2 saved roles, 2 job alerts, inbox messages, a complete profile |
+| **Candidate**, just registered | `newcomer@example.com` (Daniel Otieno) | The first-run experience: an empty profile, no applications, nothing saved |
+| Candidate with an offer | `patrick.mukendi@example.com` | An application at the "offered" stage |
+| Candidate, warehouse | `joseph.okello@example.com` | Logistics recommendations and applications |
+| Candidate, no experience | `aisha.nakato@example.com` | A school leaver's profile and the roles marked "no experience needed" |
+| Other candidates | `neema.mushi@example.com`, `jc.habimana@example.com`, `grace.achieng@example.com`, `emmanuel.ndayisenga@example.com`, `fatuma.hassan@example.com`, `samuel.mwangi@example.com` | Their own applications and profiles |
+
+You can also register a new candidate at `/register` with any email address.
+
+The recruiter account is the one whose email is in `INITIAL_ADMIN_EMAIL` (`admin@agency.local` unless you changed it). Only that email becomes a recruiter when it registers; everyone else is a candidate.
+
+To go back to a clean demo at any time: `npm run db:seed -- --reset`. It removes every job, application, notification and job alert and the demo accounts, then builds the set again. Accounts you registered yourself are kept, without their applications.
+
+Everything in the demo set is **fictional**: the employers, the roles, the people, the phone numbers. It is never shown on the public landing page unless `LANDING_JOBS=on` is set.
+
+| What | Count |
+|------|-------|
+| Jobs | 23 (21 published, 1 draft, 1 closed) across six sectors, in Dubai and Abu Dhabi, paid in AED per month |
+| Candidates | 10 with full profiles, from Kenya, Uganda, Tanzania, Rwanda, Burundi and DR Congo, plus 1 newcomer |
+| Applications | 22, at every stage, with timelines, screening answers and recruiter notes |
+
+The seed is for local and demo databases. It refuses to run against a production or remote database unless `ALLOW_DEMO_SEED=yes` is set, because the accounts share a public password and `--reset` deletes data. Do not load it into the live site.
 
 ## Prerequisites
 
@@ -16,64 +53,96 @@ cp .env.example .env
 
 docker compose up -d
 npm install
-npm run db:push
-npm run db:setup   # pg_trgm for search
-npm run db:seed
+npm run db:push    # creates the tables. For a NEW, EMPTY database only: see the warning below
+npm run db:setup   # search indexes, and any columns added since the database was created
+npm run db:seed    # demo data and the test accounts above
 
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Demo data
+> **Do not run `npm run db:push` on a database that already holds data.** On a populated database drizzle-kit can ask "Do you want to truncate users table?", and answering yes deletes every account. To bring an existing database up to date, run `npm run db:setup`, which only adds what is missing. Before launch, switch to generated migrations (`npm run db:generate`, then `npm run db:migrate`).
 
-`npm run db:seed` fills an empty database with a demo set. `npm run db:seed -- --reset` removes every job, application, notification and saved search and the sample accounts, then builds the set again: use it to return to a clean demo.
+## What is in the portal
 
-Everything in the set is fictional: the employers, the roles, the people, the phone numbers. It exists to show how the portal looks with real-shaped data and is never shown on the public landing page unless `LANDING_JOBS=on` is set.
+**Candidates** register (email and password, or Google), complete a profile with a photo and a description of their experience, search and filter roles, see recommended roles, save roles, set job alerts, apply (with the employer's screening questions), follow each application on a timeline that carries any message the recruiter wrote, withdraw, and read status messages in the inbox. They can change their password from the profile page.
 
-| What | Count |
-|------|-------|
-| Jobs | 23 (21 published, 1 draft, 1 closed) across six sectors, in Dubai and Abu Dhabi, paid in AED per month |
-| Candidates | 10, from Kenya, Uganda, Tanzania, Rwanda, Burundi and DR Congo |
-| Applications | 22, at every stage, with timelines, screening answers and recruiter notes |
+**Recruiters** see an overview, post and edit jobs (with pay, shift, headcount, closing date and up to 8 screening questions), publish or close them, move applicants through the pipeline on a board or in a table, read each candidate's profile and answers, keep internal notes, and export a job's applicants as CSV. Changing the stage from a candidate's details asks for confirmation and takes an optional message to the candidate, such as the time and place of an interview; dragging a card or using the stage menu in the table moves the person at once.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Recruiter (admin) | admin@agency.local | password123 |
-| Candidate (Amina Wanjiru, the fullest account) | seeker@example.com | password123 |
-| Other candidates | joseph.okello@example.com, neema.mushi@example.com, grace.achieng@example.com and six more: see [`scripts/seed.ts`](scripts/seed.ts) | password123 |
+Rules worth knowing:
+
+- A candidate applies once per role. After withdrawing they can apply again while the role is open.
+- A role stops taking applications when it is closed or its closing date has passed.
+- Only the candidate can withdraw. A recruiter cannot move a withdrawn application.
+- Screening questions are locked once a role has applicants.
+- A candidate can hold up to 20 job alerts, and each needs at least one filter.
+- Sign-in is limited to 8 failed attempts per email and network address in 10 minutes, and registration to 40 new accounts per address an hour. The per-address limits need the host to forward the visitor's address (`x-forwarded-for` or `x-real-ip`); where it does not, only the per-email limit applies. The limiter lives in the memory of one server process; with several instances, move it to a shared store.
+- If someone registered with a password and later signs in with Google using the same email, the Google sign-in takes over the account and the old password stops working. They can set a new one from the profile page.
+- Signing in, registering and signing out each load a new page, and a portal or sign-in page that the browser's Back button brings back is loaded again. The framework otherwise keeps visited pages alive in the background, and on a shared computer the next person would find what the last one typed. If a session ends while a page is open, the next request sends the person to sign in and brings them back to that page. The code is in [`lib/auth/boundary.ts`](lib/auth/boundary.ts).
+- Recommendations are a scoring rule in [`internal/search/search.go`](internal/search/search.go), not a trained model: tags shared with the roles a candidate viewed, their chosen sectors and shifts, and how recently a role was published.
+
+### Optional features
+
+Two features depend on environment values. While the values are missing the feature is switched off everywhere: its buttons are not shown and its routes refuse. The checks are in [`lib/features.ts`](lib/features.ts).
+
+| Feature | Needs | Without it |
+|---------|-------|------------|
+| Google sign-in | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | No "Continue with Google" button on the sign-in and registration pages; people use email and password |
+| Profile photos | The four `R2_*` values (a private **Cloudflare R2** bucket; the free plan is enough), or `UPLOADS_DIR` for a folder on the server's disk | No photo section on the profile page; people are shown by their initials |
+
+Set the values in `.env` (see `.env.example`) and restart the server.
+
+Photos are cropped to a square in the browser, checked on the server (JPEG, PNG or WebP, up to 2 MB) and stored privately: they are served only through `/api/profile/photo/<user>` to the person themselves and to recruiters. To try photos while developing, set `UPLOADS_DIR=.uploads` (the folder is ignored by git). The code is in [`lib/storage`](lib/storage). The R2 path has not been run against a real bucket yet: test one upload after adding the keys.
+
+### Search engines
+
+The site is hidden from search engines until launch: every page carries a `noindex` tag and [`/robots.txt`](app/robots.ts) turns all crawlers away. To open it, set `SITE_INDEXING=on` and rebuild. The portal and the API stay closed to crawlers either way. The switch is `indexing` in [`lib/site.ts`](lib/site.ts).
+
+### Legal pages
+
+[`/privacy`](app/(legal)/privacy/page.tsx) and [`/terms`](app/(legal)/terms/page.tsx) are **drafts**. They describe what the portal does today and have not been reviewed by a lawyer. The facts only the business can supply (registered name and address, governing law, minimum age, fee policy, hosting providers, retention periods) print as highlighted "To be confirmed" notes; the first four are filled in through `legal` in [`lib/site.ts`](lib/site.ts). The 404 and error pages are [`app/not-found.tsx`](app/not-found.tsx), [`app/error.tsx`](app/error.tsx), [`app/global-error.tsx`](app/global-error.tsx) and, inside the portal, [`app/dashboard/not-found.tsx`](app/dashboard/not-found.tsx) and [`app/dashboard/error.tsx`](app/dashboard/error.tsx).
 
 ### Portal design
 
-The portal uses Radix Themes components under one skin, [`components/portal/portal.css`](components/portal/portal.css), with the shared page pieces in [`components/portal/index.tsx`](components/portal/index.tsx). Forms and confirmations open in a side drawer: [`components/side-drawer.tsx`](components/side-drawer.tsx) and [`components/confirm-drawer.tsx`](components/confirm-drawer.tsx).
+The portal is white and neutral: a white sidebar that stays in place, a white heading band pinned at the top of each page, and content that scrolls under it on a near-white ground. The greys lean very slightly warm so that they sit with the charcoal and champagne of the public site; they are never beige. Primary buttons are ink; champagne is kept for small accents. On a phone the sidebar becomes a menu and every table restacks into rows (the "Tables that restack" part of the skin). The board and the list of a pipeline share one header, [`components/pipeline-header.tsx`](components/pipeline-header.tsx). While a page waits for its data it draws the same heading band with bars in place of the text (`PageHeaderSkeleton` in the shared pieces), so nothing jumps when the data arrives. Each page's name for the browser tab is set in a `layout.tsx` beside it, through [`lib/page-title.ts`](lib/page-title.ts). It uses Radix Themes components under one skin, [`components/portal/portal.css`](components/portal/portal.css), with the shared page pieces in [`components/portal/index.tsx`](components/portal/index.tsx) and the frame in [`components/dashboard-shell.tsx`](components/dashboard-shell.tsx). Forms and confirmations open in a side drawer: [`components/side-drawer.tsx`](components/side-drawer.tsx) and [`components/confirm-drawer.tsx`](components/confirm-drawer.tsx). Sign-in and registration share [`components/auth-frame.tsx`](components/auth-frame.tsx).
 
-Recommendations are a scoring rule in [`internal/search/search.go`](internal/search/search.go), not a trained model: tags shared with the roles a candidate viewed, their chosen sectors and shifts, and how recently a role was published.
+Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts), and used by both the forms ([`lib/forms/schemas.ts`](lib/forms/schemas.ts)) and the API routes.
+
+## Before launch
+
+- Set a real `AUTH_SECRET` (the app refuses the `change-me…` value in production) and the real `INITIAL_ADMIN_EMAIL`, then register that account **before anyone else can reach the site**. Registration does not verify email addresses, so whoever registers that email first becomes the recruiter.
+- Add the Cloudflare R2 values if profile photos are wanted. Without them the photo section stays hidden.
+- Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` if Google sign-in is wanted, and test it once: it has not been run against real Google credentials. Without them the button stays hidden.
+- There is no "forgot password" email yet, because the app has no email provider. The sign-in page tells people to write to the contact address. Add a provider and a reset flow, or handle resets by hand.
+- Replace the placeholder contact details and everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts`, fill in `legal`, and have the legal pages reviewed.
+- Set `NEXT_PUBLIC_SITE_URL` to the site's address and rebuild. Without it the picture and title shown when the link is shared point at `localhost`.
+- Set `SITE_INDEXING=on` when the site may be found.
+- Do not seed the live database.
 
 ## Architecture
 
 | Layer | Tech |
 |-------|------|
-| UI | Next.js 16 App Router, Tailwind 4 |
+| UI | Next.js 16 App Router, Tailwind 4, Radix Themes in the portal |
 | Client data | TanStack Query + [`lib/query-keys.ts`](lib/query-keys.ts) |
-| Auth | JWT cookie `ha_session`, middleware on `/dashboard` + APIs |
+| Auth | JWT cookie `ha_session`, 7 days; [`proxy.ts`](proxy.ts) turns signed-out visitors away from `/dashboard` and the API, and every route handler checks the session (and the recruiter role) itself. [`lib/auth/boundary.ts`](lib/auth/boundary.ts) makes every move between signed out and signed in a full page load |
 | CRUD APIs | TypeScript route handlers |
 | Search / recommendations | **Go** [`app/api/search/jobs/route.go`](app/api/search/jobs/route.go), [`app/api/jobs/recommendations/route.go`](app/api/jobs/recommendations/route.go) |
 | DB | PostgreSQL 16, Drizzle ORM |
-
-## Application tracking (user flow)
-
-1. User applies on **Job detail** → redirected to **`/dashboard/applications/[id]`** with confirmation banner.
-2. **My applications** lists all submissions with current status.
-3. **Application tracker** shows a **status timeline** (`application_status_events`); page refetches every 60s.
-4. User can **withdraw** while still active; admin updates status from **Admin → Jobs → Applications**.
+| Files | [`lib/storage`](lib/storage): Cloudflare R2, or a folder named by `UPLOADS_DIR`. Off until one is configured |
 
 ## Scripts
 
 - `npm run dev` — development (Turbopack + Go routes)
 - `npm run build` — production build (requires Go for route compilation)
-- `npm run db:push` / `db:seed` — schema and demo data
+- `npm run lint` — ESLint
+- `npm run db:push` — create the tables in a new, empty database
+- `npm run db:setup` — search indexes and added columns; safe to run again
+- `npm run db:seed` — demo data; add `-- --reset` to rebuild it
 
-Specification: [`docs/SYSTEM_SPEC.md`](docs/SYSTEM_SPEC.md).
+There are no automated tests in the repository yet; that is item 3 of the build order in [`docs/RELEASES.md`](docs/RELEASES.md).
+
 ## Landing page
 
 The public AW-TEAM homepage lives in the `(marketing)` route group. It shares its design tokens and fonts with the portal.
@@ -88,9 +157,9 @@ The public AW-TEAM homepage lives in the `(marketing)` route group. It shares it
 | Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/`, sources in [`images/README.md`](images/README.md) |
 | Fonts | [`lib/fonts.ts`](lib/fonts.ts): Cormorant Garamond for display, Manrope for text and the portal |
 | Design tokens (colours, type scale, motion) | the top of [`app/globals.css`](app/globals.css). Marketing tokens first, then the `dash-*` portal tokens |
-| Portal chrome that reads those tokens | [`components/dashboard-shell.module.css`](components/dashboard-shell.module.css), [`components/auth-frame.module.css`](components/auth-frame.module.css) |
+| Portal chrome that reads those tokens | [`components/dashboard-shell.tsx`](components/dashboard-shell.tsx), [`components/auth-frame.tsx`](components/auth-frame.tsx), [`components/portal/portal.css`](components/portal/portal.css) |
 | Shot list and image prompts | [`images/prompts.json`](images/prompts.json) |
 
-The identity is "Midnight Editorial": charcoal grounds, porcelain type and a champagne accent on the public site; a light portal with a charcoal sidebar. [`docs/creative-direction/index.html`](docs/creative-direction/index.html) records the earlier navy direction and is kept for reference only.
+The identity is "Midnight Editorial": charcoal grounds, porcelain type and a champagne accent on the public site; a neutral white portal that keeps champagne as its accent. [`docs/creative-direction/index.html`](docs/creative-direction/index.html) records the earlier navy direction and is kept for reference only.
 
-Before launch, replace everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts` (email, phone, social links, legal pages, licence note, origin countries, FAQ answers) and the stand-in photographs. Candidate stories stay hidden until real ones are added to `stories` in `lib/site.ts`.
+Before launch, replace everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts` (email, phone, social links, the `legal` facts, licence note, origin countries, FAQ answers) and the stand-in photographs. Candidate stories stay hidden until real ones are added to `stories` in `lib/site.ts`.

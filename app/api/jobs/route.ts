@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { applications, jobQuestions, jobs } from "@/lib/db/schema";
@@ -7,34 +6,8 @@ import { requireAdmin, requireSession, isNextResponse } from "@/lib/auth/guards"
 import { notifySavedSearches } from "@/lib/jobs/alerts";
 import { slugifyTitle } from "@/lib/jobs/slug";
 import { toJobDetail } from "@/lib/jobs/serialize";
-import { jobShapeSchema } from "@/lib/jobs/write-schema";
-
-const createSchema = z.object({
-  title: z.string().min(3),
-  description: z.string().min(10),
-  requirements: z.string().optional(),
-  companyName: z.string().optional(),
-  category: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  city: z.string().nullable().optional(),
-  region: z.string().nullable().optional(),
-  ...jobShapeSchema,
-  country: z.string().optional(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
-  workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
-  employmentType: z
-    .enum(["full_time", "part_time", "contract", "internship"])
-    .optional(),
-  salaryMin: z.number().int().nullable().optional(),
-  salaryMax: z.number().int().nullable().optional(),
-  status: z.enum(["draft", "published", "closed", "archived"]).optional(),
-  applicationDeadline: z.string().datetime().optional(),
-  questions: z
-    .array(z.object({ prompt: z.string().min(3), required: z.boolean().optional() }))
-    .max(8)
-    .optional(),
-});
+import { createJobSchema, jobProblem } from "@/lib/jobs/write-schema";
+import { invalid } from "@/lib/api/respond";
 
 export async function GET(request: Request) {
   const session = await requireSession();
@@ -47,9 +20,10 @@ export async function GET(request: Request) {
     const admin = await requireAdmin();
     if (isNextResponse(admin)) return admin;
 
-    const status = searchParams.get("status");
+    const requested = searchParams.get("status");
+    const status = (jobs.status.enumValues as readonly string[]).includes(requested ?? "") ? requested : null;
     const rows =
-      status && status !== "all"
+      status
         ? await db
             .select()
             .from(jobs)
@@ -85,28 +59,31 @@ export async function POST(request: Request) {
   if (isNextResponse(admin)) return admin;
 
   const body = await request.json().catch(() => null);
-  const parsed = createSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-  }
+  const parsed = createJobSchema.safeParse(body);
+  if (!parsed.success) return invalid(parsed.error);
 
   const data = parsed.data;
   const status = data.status ?? "draft";
   const slug = slugifyTitle(data.title);
+  const applicationDeadline = data.applicationDeadline ? new Date(data.applicationDeadline) : null;
+  const problem = jobProblem({ salaryMin: data.salaryMin, salaryMax: data.salaryMax, status, applicationDeadline });
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
-  const [job] = await db
+  const job = await db.transaction(async (tx) => {
+  const [job] = await tx
     .insert(jobs)
     .values({
       slug,
       title: data.title,
       description: data.description,
       requirements: data.requirements ?? "",
-      companyName: data.companyName ?? "Hiring Agency",
+      companyName: data.companyName ?? "Employer to be confirmed",
       category: data.category ?? "General",
       tags: data.tags ?? [],
       city: data.city,
       region: data.region,
-      country: data.country,
+      // Every role AW recruits for today is in the United Arab Emirates.
+      country: data.country ?? "AE",
       lat: data.lat,
       lng: data.lng,
       workMode: data.workMode ?? "onsite",
@@ -125,15 +102,13 @@ export async function POST(request: Request) {
       experienceNone: data.experienceNone ?? false,
       status,
       publishedAt: status === "published" ? new Date() : null,
-      applicationDeadline: data.applicationDeadline
-        ? new Date(data.applicationDeadline)
-        : null,
+      applicationDeadline,
       createdById: admin.sub,
     })
     .returning();
 
   if (data.questions?.length) {
-    await db.insert(jobQuestions).values(
+    await tx.insert(jobQuestions).values(
       data.questions.map((question, index) => ({
         jobId: job.id,
         prompt: question.prompt,
@@ -142,6 +117,8 @@ export async function POST(request: Request) {
       })),
     );
   }
+  return job;
+  });
 
   await notifySavedSearches(job);
   return NextResponse.json({ job: toJobDetail(job) }, { status: 201 });

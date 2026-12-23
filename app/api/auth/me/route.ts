@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { userPreferences, userProfiles, users } from "@/lib/db/schema";
 import { requireSession, isNextResponse } from "@/lib/auth/guards";
+import { photoUrl, storageReady } from "@/lib/storage";
 import type { UserMe } from "@/lib/types/api";
 
 export async function GET() {
@@ -42,10 +43,13 @@ export async function GET() {
     email: user.email,
     role: user.role,
     signIn: user.passwordHash && user.googleSub ? "both" : user.googleSub ? "google" : "password",
+    features: { photoUpload: storageReady },
     profile: profile
       ? {
           displayName: profile.displayName,
+          photoUrl: photoUrl(user.id, profile.photoKey),
           headline: profile.headline,
+          about: profile.about,
           phone: profile.phone,
           neighborhood: profile.neighborhood,
           languages: profile.languages ?? [],

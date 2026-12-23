@@ -1,169 +1,134 @@
 # Release plan
 
-Most roles are hospitality, driving and delivery, and site work: kitchen, service, housekeeping, events, warehouse, cleaning, and facilities. People apply on a phone. Pay is hourly or weekly. The fit is the shift, the site, and a start this week.
+AW-TEAM places people from African countries in workforce roles in the United Arab Emirates: hotels, restaurants, housekeeping, logistics, construction and facilities. Candidates apply from another country, mostly on a phone, for a contract abroad. The steps are a profile, an application, screening, an interview, an offer, and then the formalities of moving.
 
-A scan of Indeed, Snagajob, JobGet, Poached, Culinary Agents, Indeed Flex, Instawork, Wonolo, Qwick, Harri, Seasoned, and 7shifts, plus Reddit threads from 2022–2026, is written up in [reports/Frontline hiring platform gaps.md](../reports/Frontline%20hiring%20platform%20gaps.md). The essentials that came out of it:
+Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURES.md). This file says what comes next and in what order. Last revised on 21 December 2026.
 
-- The post shows the hourly rate, days, clock times, weekly hours, and the site. “Flexible” is not a schedule.
-- One short phone application lands in the placer’s queue. A walk-in is written into that same queue.
-- A few checks before anyone travels: can they work those shifts, can they start on the posted date, and, for driving, the published license and violation rule.
-- A text within about an hour offers two or three slots. The interview is the same day or the next. No confirm, no held slot. The morning-of text names the address, who to ask for, and parking.
-- The post exists only while there is a live order. Silence is a “no current order,” not a vanished application.
-- The offer repeats the rate and the hours from the post. A different number is a new post.
-- A hospitality trial is paid, scheduled, and agreed. It is not a same-day cover shift.
+## The build order
 
-This portal does not add same-day pay, GPS clock-in, a public shift marketplace, AI voice screening, or a QR code that opens a generic careers page. Those belong to payroll apps and multi-employer gig boards.
+| # | What | Why at this point | Size | Needs from outside |
+| --- | --- | --- | --- | --- |
+| 1 | [Email: password reset, address check, status emails](#1-email) | People forget passwords from the first day, and today only a developer can reset one. Item 8 also needs email | Medium | An email service account and DNS records on the site's domain |
+| 2 | [Database migrations](#2-database-migrations) | Every item from 6 on changes the database. The present way of changing it is safe only while it is empty | Small | Nothing |
+| 3 | [Tests in the repository](#3-tests-in-the-repository) | So the next changes cannot quietly break applying, the pipeline or sign-in | Small | Nothing |
+| 4 | [Backups and error reports](#4-backups-and-error-reports) | From launch day the database holds real people's details | Small | A hosting decision; an error-report service |
+| 5 | [Delete my account, download my data](#5-delete-my-account-download-my-data) | Must exist before passports are stored (item 6) | Small | Nothing |
+| 6 | [Document upload](#6-document-upload) | Top priority 1 | Medium | The Cloudflare R2 storage that photos use |
+| 7 | [WhatsApp or SMS updates](#7-whatsapp-or-sms-updates) | Top priority 2 | Medium | A paid messaging provider, and its approval |
+| 8 | [Recruiter tools](#8-recruiter-tools) | Top priority 3 | Large | Item 1 |
+| 9 | [Languages](#9-languages) | Top priority 4 | Medium | A native speaker to review each translation |
+| 10 | [Employer view](#10-employer-view) | Top priority 5 | Large | Updated privacy policy and terms |
 
-Release 1 is shipped. The seeded catalog is still office-shaped. Release 3 replaces that shape. Releases 2–18 finish the agency.
+Sizes are estimates for one developer: small is a few days, medium is one to two weeks, large is several weeks.
 
-The living checklist is [FEATURES.md](FEATURES.md).
+Items 6 to 10 are the top-priority list set on 21 December 2026, in the order it was given. Items 1 to 5 are placed ahead of them because the five depend on them or should not go live without them. Four of those take a few days each; only email is larger.
 
-## Release 1 — Hiring desk (shipped)
+## Before launch: settings and content
 
-Candidates search, see why a job matched, save searches, apply with screening answers, and track status. Admins edit, duplicate, preview, and run a kanban board with private notes and a CSV export.
+Nothing here needs building. The technical steps are in the [README](../README.md#before-launch).
 
-The public URL is the AW-TEAM marketing site. Featured shift jobs and admin editing of that page are still Release 2.
+- **From the business:** the real email address, phone number and social links; the registered name, address and the other facts the legal pages mark "To be confirmed"; a lawyer's review of the privacy policy and the terms; the licence statement; a decision on the name shown (AW-TEAM or Afrikan Warriors); real photographs; the first real roles.
+- **From the developer:** a real `AUTH_SECRET`; the recruiter's email address in `INITIAL_ADMIN_EMAIL`, registered before anyone else can reach the site; the storage values if photos are wanted; the site's address in `NEXT_PUBLIC_SITE_URL`, so that shared links show the right picture and title; `SITE_INDEXING=on` and `LANDING_JOBS=on` when the site may be found and holds real roles. The demo data is never loaded into the live database.
 
-## Release 2 — Public landing
+## Release 1 — The portal (built, December 2026)
 
-**Visitor.** A dark page on `/` aimed at people looking for shift work and at hotels, restaurants, fleets, and venues that need a crew. Three doors: hospitality, driving, site work. Featured roles show hourly pay, shift, and neighborhood. Applying still asks for an account, and the form is short.
+The public site; candidate accounts; search with reasons, recommendations, saved roles and job alerts; applying with the employer's questions; a tracker and an inbox for each application; and for the recruiter an overview, job posting, a pipeline board and list, candidate details with private notes, a message to the candidate with a stage change, and CSV export. Works on a phone.
 
-**Admin.** Edit the headline, the three doors, and which jobs are featured.
+Two parts are built and switched off until their settings are added: Google sign-in and profile photos.
 
-**Platform.** Featured jobs are published roles only. Match reasons stay inside the dashboard.
+## Release 1.1 — Launch readiness
 
-## Release 3 — The job itself
+### 1. Email
 
-This is the catalog these roles actually need.
+**Candidate.** "Forgot your password?" sends a link that sets a new one. A new account confirms its email address before it can apply. A stage change sends an email as well as the inbox message, unless the person turned that off.
 
-**Candidate.** A job shows site address, hourly or weekly pay, tips, meals, transport, or lodging when offered, shift (morning, afternoon, night, weekend, split), hours per week, how many people are needed, and whether it starts this week. Experience can be “none needed.” Driving roles show license class and whether the vehicle is yours, a company van, or a bike. A duty line can say standing, lifting, or nights. Apply asks for name, phone, neighborhood, and which shifts you can work. A resume is optional.
+**Recruiter.** An email when a new application arrives, if wanted.
 
-**Admin.** Create a job in one of those families: kitchen, front of house, housekeeping, events, driving, warehouse, cleaning. Set headcount, pay unit, shift, start window, license, and tickets. Mark “hiring this week.” Duplicate a role onto another site.
+**Platform.** One email service, with its key in the environment. Off wherever the key is missing, like the other optional features ([`lib/features.ts`](../lib/features.ts)). Reset links expire and work once. Changing a password signs out the other devices, which it does not do today.
 
-**Platform.** Search can filter by family, shift, pay unit, license, and “starts this week.” Distance uses the site address. Annual-salary fields stay available and stop being the default.
+### 2. Database migrations
 
-## Release 4 — Phone account
+**Platform.** Generate migration files from the schema (`npm run db:generate`), keep them in the repository and apply them on deploy (`npm run db:migrate`). `db:push` stops being part of setup: on a database with data it can offer to empty a table.
 
-**Candidate.** Sign up with a phone number. SMS code for password reset. Profile holds shifts you can work, languages you speak, neighborhood, and photos of tickets (license, food handler, forklift, alcohol service). Those photos are visible to the agency only. Resume upload stays optional. Download or delete your data.
+### 3. Tests in the repository
 
-**Admin.** See tickets on the board card. Missing ticket for a required license is called out on the card.
+**Platform.** Move the browser suites used during development into the repository: one walks the main journeys as a candidate and as a recruiter, one covers edge cases and phone widths, and one checks sign-in, sign-out and what is left on the page for the next person on a shared computer. Run them on every change before it is deployed.
 
-**Platform.** Rate limits on login, SMS, search, and apply. SMS is for codes and for messages the person opted into.
+### 4. Backups and error reports
 
-## Release 5 — Floor recruiting
+**Platform.** A daily database backup that has been restored once to prove it works. A service that reports errors from the live site. A monitor that calls `/api/health`. If the site runs on more than one server, the sign-in limiter moves to a shared store.
 
-**Candidate.** A text offers two or three times the same day or the next day. Confirming holds the slot. The morning-of text names the address, who to ask for, and parking. A paid trial shows the hours and the rate before they agree. A walk-in is the same application, marked arrived.
+### 5. Delete my account, download my data
 
-**Admin.** Open times the candidate can book. Drop an unconfirmed name off the calendar. Templates for server, line cook, housekeeper, delivery driver, and warehouse associate. A venue QR opens that site’s live order only, and marks the person arrived. When the order closes, the post and the QR stop.
+**Candidate.** Download everything the portal holds about them. Delete the account, with a confirmation.
 
-**Platform.** A failed shift or license check sends a notice and never holds a slot. Headcount falls as people are marked hired.
+**Platform.** Deleting removes the profile, the applications and every stored file. Today a person asks for this in writing, as the privacy policy says.
 
-## Release 6 — Jobs near me
+## Release 2 — Top priority
 
-**Candidate.** Public job pages and share links. Filters that matter here: distance, shift, hourly pay, license, family, and posted date. A saved search can be “night kitchen within 10 km.” Digest by SMS or email.
+### 6. Document upload
 
-**Admin.** Mark a job public. Preview it. “Hiring this week” expires with the deadline.
+CV, passport copy and certificates, reusing the photo storage. This is the feature recruiters will ask for first.
 
-**Platform.** Expired and filled jobs leave search. Public pages show pay, shift, and site. They omit personal match reasons.
+**Candidate.** Upload a CV, a passport copy and certificates from the profile page (PDF, JPEG or PNG). See what is on file, replace a document, remove it.
 
-## Release 7 — Who sees the job first
+**Recruiter.** Open a candidate's documents from the candidate drawer. A role can ask for a document, and the board card says when it is missing.
 
-**Candidate.** The list leads with roles you can reach, on shifts you said you can work, where you hold the ticket the job asks for, and that start when you can start. Reasons say that in plain words: “2 km away,” “night shift,” “food handler,” “starts this week.”
+**Platform.** Files go to the same private storage as profile photos and are served only through the app, to the owner and to recruiters. The feature is off wherever storage is not configured. The privacy policy names the new documents and how long they are kept.
 
-**Admin.** Funnel per job and per site: views, applies, trials, hires. Source: search, QR, share link, or a friend.
+### 7. WhatsApp or SMS updates
 
-**Platform.** Ranking stays in Go. Keyword match remains. Commute, shift, ticket, and start window outrank a clever text match.
+Most candidates are on phones; a status message there will be read sooner than the portal inbox.
 
-## Release 8 — Team and referrals
+**Candidate.** Choose to get status updates on WhatsApp or by SMS: interview set, offer made, not selected. Opt out at any time; the portal inbox keeps working.
 
-**Candidate.** Optional “a friend referred me” code. Google sign-in is already available. Phone remains the main login once Release 4 ships.
+**Recruiter.** Nothing extra to do: the message goes out when the status changes on the board.
 
-**Admin.** Invite a recruiter. See referral source on the card. Admin sign-in can require a second factor.
+**Platform.** Needs a messaging provider, which is a paid service with its own keys (WhatsApp Business API or an SMS gateway). Off until those keys are set. Messages are tied to an existing application and sent only to people who opted in. WhatsApp asks for an approved business account and approved message wording before anything can be sent, so the application to WhatsApp should start early.
 
-**Platform.** Roles are candidate, recruiter, and admin. One agency.
+### 8. Recruiter tools
 
-## Release 9 — Talent pool
+Search across all candidates, more than one recruiter account with invitations, and interview date and place on the pipeline.
 
-**Candidate.** One profile across every application and every site.
+**Recruiter.** Search every candidate by sector, shift, language, country and skills, not only the applicants of one job. Set an interview's date, time and place in fields of their own when moving someone to interview; the candidate sees them on their tracker. Today a recruiter writes these in the free-text message that goes with a stage change, so nothing can be sorted or reminded by date.
 
-**Recruiter.** Search people by family, ticket, shift, language, radius, and last active date. Tag a person “reliable on weekends.” Put someone who already works banquet shifts onto a new event without a second account. Flag a duplicate phone number.
+**Admin.** Invite another recruiter by email. Remove a recruiter's access.
 
-**Platform.** Pool search is a Go query. Deleted accounts leave the pool.
+**Platform.** Roles become candidate, recruiter and admin. Invitations go out through the email service of item 1. The three parts are independent and can ship one at a time; interview date and place is the smallest.
 
-## Release 10 — Clients and sites
+### 9. Languages
 
-Clients are hotels, restaurant groups, fleets, venues, and warehouses. A client has many sites.
+Swahili and French for candidates; Arabic if employers get their own view.
 
-**Candidate.** The job names the site. The brand shows when the agency allows it. A confidential opening hides the brand and still shows the neighborhood.
+**Candidate.** Use the portal in English, Swahili or French. Job text stays in the language the recruiter wrote it in.
 
-**Recruiter.** Client, sites, and a site contact. Attach a job to a site. Filter the board by client, site, and shift.
+**Platform.** Arabic, with right-to-left layout, is added together with the employer view below. The translations need a native speaker's review before they go live.
 
-**Platform.** A client with open jobs cannot be deleted. Past applications keep the site name from the day of apply.
+### 10. Employer view
 
-## Release 11 — Texts and short threads
+A read-only page where an employer sees the candidates put forward for their roles.
 
-**Candidate.** SMS when a trial is set, when they are not selected, and when they are hired, if they opted in. A short thread on the application for “what time should I arrive?”
+**Employer.** Sign in and see only their own roles and the candidates a recruiter has put forward for them. Read-only.
 
-**Recruiter.** Templates for those three messages, plus a free reply in the thread. No bulk blast to people who never applied.
+**Recruiter.** Choose who is put forward for a role.
 
-**Platform.** SMS and the thread are tied to an existing application. Opt-out stops SMS and leaves the in-app thread.
+**Platform.** Today the employer is a line of text on each job. This item first makes employers records of their own, so a login can be tied to one. An employer account cannot reach other employers' roles, recruiter notes, or candidates who were not put forward. The privacy policy and the terms must be updated before this ships, because candidates' details become visible to a third party inside the portal.
 
-## Release 12 — You’re hired
+## Later
 
-**Candidate.** The offer is a start: site, shift, hourly or weekly pay, meals or transport if included, start date, and accept or decline.
+Not scheduled. In rough order of value.
 
-**Recruiter.** Send that offer. On accept, record a placement against the site and drop the open headcount. A trial that does not continue is a status, not a deleted application.
+- **After the offer.** Stages for what follows an offer, such as documents checked, medical, visa and travel, so the candidate and the recruiter both see where things stand. The pipeline ends at "Offered" today. No stage would promise a visa or a job.
+- **Offers and placements.** Record the offer itself (employer, site, pay, start date) and the answer. A placement lowers the number of open positions.
+- **Reports.** Time from posting to offer, by employer and by sector. Placement fees expected and paid.
+- **Public job pages.** A page for each published role that can be shared and found by search engines, once the site is open to them.
+- **Sign in with a phone number.** Many candidates use a phone number more than an email address. Possible once the messaging provider of item 7 is in place.
+- **A message thread on an application.** For questions such as "what time should I arrive?".
+- **Candidate pool extras.** Tags on a person, a referral code, a warning for a duplicate phone number.
+- **Recruiter security.** A second sign-in step, "sign out other devices", and a record of who changed what.
 
-**Platform.** One active offer per application. The placement is the agency’s record. It does not move money.
+## Not planned
 
-## Release 13 — Site manager portal
+An earlier version of this plan was written for local shift work in the United States, where a person applies in the morning and starts the same week. These parts of it do not fit recruitment across borders and have been dropped: same-day interview slots and paid trial shifts, walk-in applications and QR posters at a venue, ranking roles by distance from the candidate's home, and offering an open shift first to people who turned up before. The research behind that plan is kept in [reports/Frontline hiring platform gaps.md](../reports/Frontline%20hiring%20platform%20gaps.md).
 
-**Site contact.** A login for the hotel or fleet manager. They see only their sites, the shortlist a recruiter shared, and can mark yes, no, or later. They do not see other clients, recruiter notes, or the whole pool.
-
-**Recruiter.** Build the shortlist. Read the manager’s mark on the card.
-
-**Platform.** Site contacts cannot call recruiter or candidate APIs. Shortlist links expire.
-
-## Release 14 — Fill the roster
-
-**Recruiter.** Report by site and shift: seats open, applied, in trial, hired, and days from post to first hire. Fees expected from placements.
-
-**Admin.** Fee terms per client, percentage or flat per hire. Mark a fee invoiced or paid. Export placements.
-
-**Platform.** Reports read placements and status events. They are not an accounting system.
-
-## Release 15 — Map, posters, and the careers list
-
-**Visitor.** A map and a list of public jobs, filterable by family and shift, on top of the Release 2 page. Each job has a stable URL.
-
-**Candidate.** Apply from the map pin. The same tracker follows.
-
-**Recruiter.** Printable QR poster for a site. Packet export for a partner board: title, pay, shift, neighborhood, apply link.
-
-**Platform.** Sitemap lists public jobs only. Confidential jobs never appear. Filled headcount removes the pin.
-
-## Release 16 — Who gets the next call
-
-When a seat no-shows, the next offer goes to someone who has already shown up for this agency.
-
-**Candidate.** They get a text for a real, paid, scheduled shift. There is no public board of other companies’ shifts, and no star rating.
-
-**Recruiter.** See an internal order of people who showed for a trial or a start. Offer the open seat to them first. Everyone else stays in the pool.
-
-**Platform.** Show history is private to the agency. It is not a badge the person carries to another employer.
-
-## Release 17 — Language and crew rollouts
-
-**Candidate.** The phone UI can run in the languages the agency turns on. Job text stays in the language the recruiter wrote, with an optional second language on the same job.
-
-**Recruiter.** Open the same role across several sites in one action (a new hotel floor, a new delivery zone). Each site keeps its own headcount, address, and QR code.
-
-**Platform.** UI language does not change ranking. A rollout creates real jobs, so closing one site does not close the others.
-
-## Release 18 — Trust and operations
-
-**Candidate.** Consent at apply, and a plain notice of how long an application and ticket photo are kept.
-
-**Admin.** Roles: recruiter, lead, finance (fees only), and site contact. Sign out other sessions. Health check covers the database, search, and SMS. Logs omit ticket photos, phone numbers, and note bodies.
-
-**Platform.** Audit covers shortlists, offers, fees, and role changes. Tests cover short apply, trial shift, hire, headcount, and a site-manager shortlist.
+The portal also does not add same-day pay, GPS clock-in, a public marketplace of shifts, or AI voice screening.

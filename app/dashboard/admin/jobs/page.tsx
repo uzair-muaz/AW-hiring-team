@@ -7,7 +7,7 @@ import { EmptyState, JobStatusBadge, Notice, Page, PageHeader, Panel, SkeletonRo
 import { SideDrawer } from "@/components/side-drawer";
 import { apiFetch } from "@/lib/api/fetcher";
 import { cn } from "@/lib/cn";
-import { formatAgo, formatLocation, formatPay } from "@/lib/format";
+import { formatAgo, formatDate, formatLocation, formatPay, isPast } from "@/lib/format";
 import { useAdminJobs } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { AdminJob } from "@/lib/types/api";
@@ -117,7 +117,7 @@ function Jobs() {
       ) : (
         <Panel flush>
           <div className={table.wrap}>
-            <table className={cn(table.root, "min-w-[860px]")}>
+            <table className={cn(table.root, "min-w-[860px]")} data-stack="wide" style={{ "--pt-action": "132px" } as React.CSSProperties}>
               <thead>
                 <tr>
                   <th scope="col" className={table.th}>Role</th>
@@ -133,7 +133,7 @@ function Jobs() {
               <tbody>
                 {jobs.map((job) => (
                   <tr key={job.id} className={table.row}>
-                    <td className={table.td}>
+                    <td className={table.td} data-cell="main">
                       <button
                         type="button"
                         onClick={() => setEditor(job)}
@@ -147,18 +147,27 @@ function Jobs() {
                     </td>
                     <td className={cn(table.td, "text-dash-muted-strong")}>{formatLocation(job)}</td>
                     <td className={cn(table.td, "whitespace-nowrap tabular-nums")}>{formatPay(job)?.replace(" / ", " /") ?? "—"}</td>
-                    <td className={cn(table.td, "text-right")}>
+                    <td className={cn(table.td, "text-right")} data-label="Applicants">
                       <span className="font-semibold tabular-nums">{job.applicationCount}</span>
                       <span className="text-dash-muted-strong"> / {job.headcount}</span>
                       <span className="sr-only"> positions</span>
                     </td>
-                    <td className={cn(table.td, "whitespace-nowrap")}>
-                      <JobStatusBadge status={job.status ?? "draft"} />
-                      <p className="mt-1 text-[12px] text-dash-muted">
-                        {job.status === "published" && job.publishedAt ? `Posted ${formatAgo(job.publishedAt)}` : `Edited ${formatAgo(job.updatedAt)}`}
-                      </p>
+                    <td className={cn(table.td, "whitespace-nowrap")} data-cell="full">
+                      <div className="pt-meta">
+                        <JobStatusBadge status={job.status ?? "draft"} />
+                        <p className="mt-1 text-[12px] text-dash-muted">
+                          {job.status === "published" && job.publishedAt ? `Posted ${formatAgo(job.publishedAt)}` : `Edited ${formatAgo(job.updatedAt)}`}
+                        </p>
+                        {job.status === "published" && job.applicationDeadline ? (
+                          isPast(job.applicationDeadline) ? (
+                            <p className="mt-0.5 text-[12px] font-semibold text-dash-danger">Closing date passed</p>
+                          ) : (
+                            <p className="mt-0.5 text-[12px] text-dash-muted">Closes {formatDate(job.applicationDeadline)}</p>
+                          )
+                        ) : null}
+                      </div>
                     </td>
-                    <td className={cn(table.td, "whitespace-nowrap text-right")}>
+                    <td className={cn(table.td, "whitespace-nowrap text-right")} data-cell="action">
                       <div className="inline-flex items-center gap-2">
                         {job.status === "draft" ? (
                           <Button size="1" onClick={() => changeJobStatus(job.slug, "published")}>

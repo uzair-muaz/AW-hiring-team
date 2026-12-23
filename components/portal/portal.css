@@ -95,6 +95,18 @@
   width: 38px;
   padding-inline: 0;
 }
+/* Primary: ink on the white portal (the landing page is the reverse: champagne on midnight). */
+.radix-themes .rt-BaseButton:where(.rt-variant-solid):where(:not([data-accent-color="red"])) {
+  background: var(--color-dash-text);
+  color: #ffffff;
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-solid):where(:not([data-accent-color="red"])):where(:hover, [data-state="open"]) {
+  background: var(--color-dash-text-hover);
+}
+.radix-themes .rt-BaseButton:where(.rt-variant-solid):where(:not([data-accent-color="red"])):where(:active) {
+  background: #000000;
+  filter: none;
+}
 /* Secondary: a neutral outline whatever accent the button carries, unless it is destructive. */
 .radix-themes .rt-BaseButton:where(.rt-variant-outline):where(:not([data-accent-color="red"])) {
   background: var(--color-dash-surface);
@@ -110,7 +122,7 @@
   color: var(--color-dash-text);
 }
 .radix-themes .rt-BaseButton:where(.rt-variant-soft):where(:not([data-accent-color="red"])):where(:hover, [data-state="open"]) {
-  background: #e1dacb;
+  background: color-mix(in srgb, var(--color-dash-text) 9%, var(--color-dash-surface));
 }
 .radix-themes .rt-BaseButton:where(.rt-variant-ghost):where(:not([data-accent-color="red"])) {
   color: var(--color-dash-text);
@@ -214,6 +226,191 @@
 .radix-themes .rt-BaseCheckboxRoot:where([data-state="unchecked"])::before {
   background: var(--color-dash-surface);
   box-shadow: inset 0 0 0 1px var(--color-dash-field);
+}
+
+/* ── Tables that restack ─────────────────────────────────────────────────────────────────────────
+ *
+ * A table stays a table while its panel is wide enough to hold the columns. Below that (a phone, a
+ * narrow window) each row becomes a block: the main cell and its action on the first line, the other
+ * cells in a line under it. The header row is kept for screen readers only.
+ *
+ *   <div class="pt-wrap"><table class="pt" data-stack="narrow | wide">
+ *   td data-cell="main"     the row's name; takes the first line (set --pt-action on the table to the
+ *                           width the action needs beside it)
+ *   td data-cell="action"   the row's button, top right
+ *   td data-cell="full"     a line of its own
+ *   td data-label="Applied" the column name the cell loses with the header row
+ *
+ * The two blocks are the same rules at two widths: "narrow" for tables of four or five short columns,
+ * "wide" for the ones with six or with a control in a cell.
+ */
+.pt-wrap {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: auto;
+}
+@container (max-width: 639.98px) {
+  .pt[data-stack="narrow"] {
+    display: block;
+    min-width: 0;
+  }
+  .pt[data-stack="narrow"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pt[data-stack="narrow"] tbody {
+    display: block;
+  }
+  .pt[data-stack="narrow"] tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--color-dash-border);
+  }
+  .pt[data-stack="narrow"] tr:last-child {
+    border-bottom: 0;
+  }
+  .pt[data-stack="narrow"] td {
+    display: block;
+    order: 2;
+    width: auto;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    text-align: left;
+    white-space: normal;
+  }
+  .pt[data-stack="narrow"] td[data-cell="main"] {
+    order: 0;
+    flex: 1 1 calc(100% - var(--pt-action, 0px));
+    min-width: 0;
+    font-size: 14px;
+  }
+  .pt[data-stack="narrow"] td[data-cell="action"] {
+    order: 1;
+    flex: none;
+    margin-left: auto;
+  }
+  .pt[data-stack="narrow"] td[data-cell="full"] {
+    flex: 0 0 100%;
+  }
+  .pt[data-stack="narrow"] td[data-label]::before {
+    content: attr(data-label) "\a0";
+    font-weight: 400;
+    color: var(--color-dash-muted);
+  }
+  .pt[data-stack="narrow"] .pt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .pt[data-stack="narrow"] .pt-meta > * {
+    margin-top: 0;
+  }
+  .pt[data-stack="narrow"] .pt-sub {
+    display: inline;
+    margin-left: 8px;
+  }
+  /* A row that opens something: the whole block is the target, not just its title. */
+  .pt[data-stack="narrow"] .pt-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+@container (max-width: 899.98px) {
+  .pt[data-stack="wide"] {
+    display: block;
+    min-width: 0;
+  }
+  .pt[data-stack="wide"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pt[data-stack="wide"] tbody {
+    display: block;
+  }
+  .pt[data-stack="wide"] tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--color-dash-border);
+  }
+  .pt[data-stack="wide"] tr:last-child {
+    border-bottom: 0;
+  }
+  .pt[data-stack="wide"] td {
+    display: block;
+    order: 2;
+    width: auto;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    text-align: left;
+    white-space: normal;
+  }
+  .pt[data-stack="wide"] td[data-cell="main"] {
+    order: 0;
+    flex: 1 1 calc(100% - var(--pt-action, 0px));
+    min-width: 0;
+    font-size: 14px;
+  }
+  .pt[data-stack="wide"] td[data-cell="action"] {
+    order: 1;
+    flex: none;
+    margin-left: auto;
+  }
+  .pt[data-stack="wide"] td[data-cell="full"] {
+    flex: 0 0 100%;
+  }
+  .pt[data-stack="wide"] td[data-label]::before {
+    content: attr(data-label) "\a0";
+    font-weight: 400;
+    color: var(--color-dash-muted);
+  }
+  .pt[data-stack="wide"] .pt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .pt[data-stack="wide"] .pt-meta > * {
+    margin-top: 0;
+  }
+  .pt[data-stack="wide"] .pt-sub {
+    display: inline;
+    margin-left: 8px;
+  }
+  /* A row that opens something: the whole block is the target, not just its title. */
+  .pt[data-stack="wide"] .pt-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Removing a row (a saved job, a job alert): quiet until the pointer is on it. */
+.radix-themes .rt-BaseButton.row-remove {
+  color: var(--color-dash-muted-strong);
+}
+.radix-themes .rt-BaseButton.row-remove:where(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-dash-danger) 9%, transparent);
+  color: var(--color-dash-danger);
 }
 
 /* ── Drawer motion ──────────────────────────────────────────────────────────────────────────── */

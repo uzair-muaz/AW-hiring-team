@@ -1,15 +1,40 @@
 "use client";
 
+import { ConfirmDrawer } from "@/components/confirm-drawer";
 import { EmptyState, Page, PageHeader, Panel, SkeletonRows, Tag } from "@/components/portal";
+import { apiFetch } from "@/lib/api/fetcher";
+import { queryKeys } from "@/lib/query-keys";
 import { SHIFT_LABEL } from "@/lib/forms/schemas";
 import { formatDate } from "@/lib/format";
 import { useSavedSearches } from "@/lib/hooks/queries";
-import { Button } from "@radix-ui/themes";
+import { Button, IconButton } from "@radix-ui/themes";
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function SavedSearchesPage() {
   const { data, isLoading } = useSavedSearches();
   const searches = data?.searches ?? [];
+  const qc = useQueryClient();
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    if (!removing) return;
+    setPending(true);
+    setError(null);
+    try {
+      await apiFetch("/api/saved-searches", { method: "DELETE", body: JSON.stringify({ id: removing.id }) });
+      await qc.invalidateQueries({ queryKey: queryKeys.savedSearches.all });
+      setRemoving(null);
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message ? cause.message : "The alert could not be deleted. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <Page>
@@ -62,15 +87,42 @@ export default function SavedSearchesPage() {
                       <span className="text-[12.5px] text-dash-muted">Saved {formatDate(search.createdAt)}</span>
                     </div>
                   </div>
-                  <Button asChild variant="outline" className="shrink-0">
-                    <Link href={`/dashboard/jobs?${params.toString()}`}>See matching roles</Link>
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button asChild variant="outline">
+                      <Link href={`/dashboard/jobs?${params.toString()}`}>See matching roles</Link>
+                    </Button>
+                    <IconButton
+                      variant="ghost"
+                      color="gray"
+                      className="row-remove"
+                      aria-label={`Delete the alert ${search.name}`}
+                      title="Delete alert"
+                      onClick={() => {
+                        setError(null);
+                        setRemoving({ id: search.id, name: search.name });
+                      }}
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </IconButton>
+                  </div>
                 </li>
               );
             })}
           </ul>
         </Panel>
       )}
+      <ConfirmDrawer
+        open={removing !== null}
+        title="Delete this job alert?"
+        description="You will no longer get a message when a new role matches it. Roles you have saved or applied for are not affected."
+        confirmLabel="Delete alert"
+        pending={pending}
+        error={error}
+        onCancel={() => setRemoving(null)}
+        onConfirm={remove}
+      >
+        <p className="text-[14px] font-semibold text-dash-text">{removing?.name}</p>
+      </ConfirmDrawer>
     </Page>
   );
 }

@@ -28,7 +28,7 @@ export async function notifySavedSearches(job: AlertJob) {
   await db.insert(notifications).values(
     matches.map((search) => ({
       userId: search.userId,
-      title: "New job matches a saved search",
+      title: "A new role matches your job alert",
       body: `${job.title} matches “${search.name}”.`,
       href: `/dashboard/jobs/${job.slug}`,
     })),

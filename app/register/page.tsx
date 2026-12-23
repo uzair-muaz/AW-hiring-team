@@ -1,45 +1,28 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AuthFrame, GoogleMark, auth } from "@/components/auth-frame";
-import { apiFetch } from "@/lib/api/fetcher";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { AuthFormFallback, AuthFrame, auth } from "@/components/auth-frame";
+import { googleSignInEnabled } from "@/lib/features";
 import { portalFeatures } from "@/lib/site";
+import { RegisterForm } from "./register-form";
+
+/** Reads the server's configuration when the page is asked for, so Google sign-in appears only where it is set up. */
+async function Form() {
+  await connection();
+  return <RegisterForm google={googleSignInEnabled()} />;
+}
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    const fd = new FormData(e.currentTarget);
-    try {
-      await apiFetch("/api/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          email: fd.get("email"),
-          password: fd.get("password"),
-          displayName: fd.get("displayName"),
-        }),
-      });
-      router.push("/dashboard/profile");
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <AuthFrame
-      headline="Your next job starts with a profile."
+      headline={
+        <>
+          Your next job starts with a <em>profile</em>.
+        </>
+      }
       lead="Register once. Then browse the roles open in the United Arab Emirates and apply from your account."
       points={portalFeatures}
+      eyebrow="Candidate account"
       title="Create your account"
       intro={
         <>
@@ -50,37 +33,9 @@ export default function RegisterPage() {
         </>
       }
     >
-      <form onSubmit={onSubmit}>
-        {error ? (
-          <p role="alert" className={auth.error}>
-            {error}
-          </p>
-        ) : null}
-        <a href="/api/auth/google?next=/dashboard/profile" className={auth.google}>
-          <GoogleMark />
-          Continue with Google
-        </a>
-        <p className={auth.divider}>or with your email</p>
-        <label className={auth.field}>
-          Full name
-          <input name="displayName" autoComplete="name" required className={auth.input} />
-        </label>
-        <label className={auth.field}>
-          Email
-          <input name="email" type="email" required autoComplete="email" className={auth.input} />
-        </label>
-        <label className={auth.field}>
-          Password
-          <input name="password" type="password" required minLength={8} autoComplete="new-password" className={auth.input} />
-          <span className={auth.hint}>At least 8 characters.</span>
-        </label>
-        <button type="submit" disabled={loading} className={auth.submit}>
-          {loading ? "Creating your account…" : "Create account"}
-        </button>
-        <p className={auth.note}>
-          Registering lets you apply for roles. Employers make the selection, and no stage guarantees a job offer or a visa.
-        </p>
-      </form>
+      <Suspense fallback={<AuthFormFallback fields={3} />}>
+        <Form />
+      </Suspense>
     </AuthFrame>
   );
 }

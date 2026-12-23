@@ -46,35 +46,43 @@ const STAGES: ApplicationStatus[] = ["submitted", "under_review", "interview", "
 /** The four stages an application moves through, with the current one marked. */
 export function ApplicationStages({ status }: { status: ApplicationStatus }) {
   const reached = STAGES.indexOf(status);
+  // In a narrow panel (a phone) the step's mark sits above its name, so no name is cut short.
   return (
-    <ol className="grid grid-cols-4 gap-2">
-      {STAGES.map((stage, index) => {
-        const done = reached > index;
-        const current = reached === index;
-        return (
-          <li key={stage} aria-current={current ? "step" : undefined} className="min-w-0">
-            <span
-              aria-hidden="true"
-              className={cn("block h-1 rounded-full", done || current ? "bg-champagne" : "bg-dash-border")}
-            />
-            <span className="mt-2.5 flex items-center gap-1.5">
+    <div className="@container">
+      <ol className="grid grid-cols-4 gap-2">
+        {STAGES.map((stage, index) => {
+          const done = reached > index;
+          const current = reached === index;
+          return (
+            <li key={stage} aria-current={current ? "step" : undefined} className="min-w-0">
               <span
                 aria-hidden="true"
-                className={cn(
-                  "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-                  done ? "bg-dash-text text-white" : current ? "bg-champagne text-midnight" : "bg-dash-bg text-dash-muted",
-                )}
-              >
-                {done ? <Check size={11} strokeWidth={3} /> : index + 1}
+                className={cn("block h-1 rounded-full", done || current ? "bg-champagne" : "bg-dash-border")}
+              />
+              <span className="mt-2.5 flex flex-col items-start gap-1.5 @md:flex-row @md:items-center">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                    done ? "bg-dash-text text-white" : current ? "bg-champagne text-midnight" : "bg-dash-bg text-dash-muted-strong",
+                  )}
+                >
+                  {done ? <Check size={11} strokeWidth={3} /> : index + 1}
+                </span>
+                <span
+                  className={cn(
+                    "text-[12.5px] leading-tight @md:truncate @md:text-[13px]",
+                    current ? "font-semibold text-dash-text" : done ? "font-medium text-dash-text" : "text-dash-muted-strong",
+                  )}
+                >
+                  {stage === "offered" ? "Offer" : APPLICATION_STATUS_LABEL[stage]}
+                  {done ? <span className="sr-only"> (done)</span> : null}
+                </span>
               </span>
-              <span className={cn("truncate text-[13px]", current ? "font-semibold text-dash-text" : done ? "font-medium text-dash-text" : "text-dash-muted-strong")}>
-                {stage === "offered" ? "Offer" : APPLICATION_STATUS_LABEL[stage]}
-                {done ? <span className="sr-only"> (done)</span> : null}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

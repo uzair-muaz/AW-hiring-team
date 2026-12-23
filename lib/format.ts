@@ -78,3 +78,8 @@ export function payParts(job: Parameters<typeof formatPay>[0]) {
   const [amount, unit] = text.split(" / ");
   return { amount, unit: unit ? `per ${unit}` : "" };
 }
+
+/** True when a date-time has already gone by. */
+export function isPast(value: string | null | undefined, now = Date.now()) {
+  return value ? new Date(value).getTime() < now : false;
+}

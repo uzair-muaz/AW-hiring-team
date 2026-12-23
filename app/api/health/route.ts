@@ -1,22 +1,13 @@
 import { NextResponse } from "next/server";
-import postgres from "postgres";
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db";
 
+/** Is the app up and can it reach the database? Uses the shared pool, so it opens nothing new. */
 export async function GET() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    return NextResponse.json(
-      { ok: false, error: "DATABASE_URL missing" },
-      { status: 503 },
-    );
-  }
   try {
-    const sql = postgres(url, { max: 1, connect_timeout: 5 });
-    await sql`SELECT 1`;
-    await sql.end();
+    await db.execute(sql`select 1`);
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ ok: false, error: "Database unreachable" }, {
-      status: 503,
-    });
+    return NextResponse.json({ ok: false, error: "Database unreachable" }, { status: 503 });
   }
 }

@@ -52,6 +52,17 @@ export function useJobDetail(slug: string) {
   });
 }
 
+export type JobQuestion = { id: string; prompt: string; required: boolean };
+
+/** A job's screening questions, in the order they are asked. */
+export function useJobQuestions(slug: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.jobs.questions(slug ?? ""),
+    queryFn: async () => (await apiFetch<{ questions: JobQuestion[] }>(`/api/jobs/${slug}/questions`)).questions,
+    enabled: Boolean(slug),
+  });
+}
+
 export function useMyApplications() {
   return useQuery({
     queryKey: queryKeys.applications.mine(),
@@ -189,9 +200,12 @@ export type AdminApplication = {
   phone: string | null;
   neighborhood: string | null;
   shifts: string[];
+  applicantId: string;
   applicantEmail: string;
   applicantName: string | null;
+  photoUrl: string | null;
   headline: string | null;
+  about: string | null;
   city: string | null;
   country: string | null;
   languages: string[];

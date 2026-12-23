@@ -40,7 +40,9 @@ function Overview() {
     {
       label: "Open positions",
       value: data?.openPositions,
-      note: data ? `across ${data.publishedJobs} published ${data.publishedJobs === 1 ? "job" : "jobs"}` : "",
+      note: data
+        ? `${data.publishedJobs} published ${data.publishedJobs === 1 ? "job" : "jobs"}${data.draftJobs > 0 ? ` · ${data.draftJobs} in draft` : ""}`
+        : "",
     },
     {
       label: "Applications this week",
@@ -55,7 +57,7 @@ function Overview() {
     {
       label: "Offers made",
       value: pipeline?.offered,
-      note: data ? `${data.draftJobs} ${data.draftJobs === 1 ? "job" : "jobs"} in draft` : "",
+      note: pipeline ? `${pipeline.rejected} not selected` : "",
     },
   ];
 
@@ -124,7 +126,7 @@ function Overview() {
                     href={`/dashboard/admin/jobs/${application.jobSlug}/board`}
                     className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-dash-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-champagne-ink"
                   >
-                    <Avatar name={application.applicantName ?? application.applicantEmail} size={34} />
+                    <Avatar name={application.applicantName ?? application.applicantEmail} size={34} src={application.photoUrl} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold text-dash-text">
                         {application.applicantName ?? application.applicantEmail}
@@ -172,7 +174,7 @@ function Overview() {
             flush
           >
             <div className={table.wrap}>
-              <table className={table.root}>
+              <table className={table.root} data-stack="narrow" style={{ "--pt-action": "132px" } as React.CSSProperties}>
                 <thead>
                   <tr>
                     <th scope="col" className={table.th}>Role</th>
@@ -187,14 +189,18 @@ function Overview() {
                 <tbody>
                   {busiest.map((job) => (
                     <tr key={job.id} className={table.row}>
-                      <td className={table.td}>
+                      <td className={table.td} data-cell="main">
                         <p className="font-semibold">{job.title}</p>
                         <p className="mt-0.5 text-[13px] text-dash-muted-strong">{job.companyName}</p>
                       </td>
                       <td className={cn(table.td, "text-dash-muted-strong")}>{formatLocation(job)}</td>
-                      <td className={cn(table.td, "text-right tabular-nums")}>{job.headcount}</td>
-                      <td className={cn(table.td, "text-right font-semibold tabular-nums")}>{job.applicationCount}</td>
-                      <td className={cn(table.td, "text-right")}>
+                      <td className={cn(table.td, "text-right tabular-nums")} data-label="Positions">
+                        {job.headcount}
+                      </td>
+                      <td className={cn(table.td, "text-right font-semibold tabular-nums")} data-label="Applicants">
+                        {job.applicationCount}
+                      </td>
+                      <td className={cn(table.td, "text-right")} data-cell="action">
                         <Button asChild variant="outline" size="1">
                           <Link href={`/dashboard/admin/jobs/${job.slug}/board`}>Open pipeline</Link>
                         </Button>

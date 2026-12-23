@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { body, display } from "@/lib/fonts";
-import { site } from "@/lib/site";
+import { indexing, site } from "@/lib/site";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: `${site.name} portal`,
+  title: { default: `${site.name} portal`, template: `%s | ${site.name}` },
   description: `Candidate and recruitment portal for ${site.fullName}`,
+  // Inherited by every page. See `indexing` in lib/site.ts.
+  robots: indexing
+    ? { index: true, follow: true }
+    : { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false, noimageindex: true } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

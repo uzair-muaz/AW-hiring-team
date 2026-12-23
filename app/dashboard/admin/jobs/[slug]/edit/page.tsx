@@ -2,18 +2,29 @@
 
 import { AdminGate } from "@/components/admin-gate";
 import { JobForm } from "@/components/job-form";
-import { Notice, Page, PageHeader, Panel, SkeletonRows } from "@/components/portal";
+import { Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SkeletonRows } from "@/components/portal";
 import { useJobDetail } from "@/lib/hooks/queries";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense } from "react";
 
 export default function EditJobPage() {
   return (
-    <AdminGate>
-      <Suspense fallback={null}>
+    <AdminGate fallback={<Loading />}>
+      <Suspense fallback={<Loading />}>
         <EditJobContent />
       </Suspense>
     </AdminGate>
+  );
+}
+
+function Loading() {
+  return (
+    <Page narrow>
+      <PageHeaderSkeleton label="Edit job" title="Edit job" back={{ href: "/dashboard/admin/jobs", label: "Jobs & pipelines" }} />
+      <Panel flush>
+        <SkeletonRows rows={5} label="Loading job" />
+      </Panel>
+    </Page>
   );
 }
 
@@ -24,15 +35,7 @@ function EditJobContent() {
   const done = () => router.push("/dashboard/admin/jobs");
   const back = { href: "/dashboard/admin/jobs", label: "Jobs & pipelines" };
 
-  if (isLoading) {
-    return (
-      <Page narrow>
-        <Panel flush>
-          <SkeletonRows rows={5} label="Loading job" />
-        </Panel>
-      </Page>
-    );
-  }
+  if (isLoading) return <Loading />;
   if (!data?.job) {
     return (
       <Page narrow>

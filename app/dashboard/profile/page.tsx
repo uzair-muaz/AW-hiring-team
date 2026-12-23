@@ -1,17 +1,19 @@
 "use client";
 
 import { FieldGroup, FormField, FormSection } from "@/components/form-field";
-import { CheckChip, Notice, Page, PageHeader, Panel, SkeletonRows } from "@/components/portal";
+import { PasswordPanel } from "@/components/password-panel";
+import { PhotoField } from "@/components/photo-field";
+import { CheckChip, InlineLink, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SkeletonRows } from "@/components/portal";
 import { apiFetch } from "@/lib/api/fetcher";
 import { HOME_COUNTRIES, JOB_SECTORS, SHIFT_LABEL, SHIFT_OPTIONS, profileSchema, splitList, toNumber } from "@/lib/forms/schemas";
 import { useMe } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { UserMe } from "@/lib/types/api";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Checkbox, Select, TextField } from "@radix-ui/themes";
+import { Button, Checkbox, Select, TextArea, TextField } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
 type ProfileValues = z.infer<typeof profileSchema>;
@@ -21,6 +23,7 @@ export default function ProfilePage() {
   if (isLoading || !me) {
     return (
       <Page narrow>
+        <PageHeaderSkeleton label="Profile" title="Profile" lines={2} />
         <Panel flush>
           <SkeletonRows rows={5} label="Loading profile" />
         </Panel>
@@ -40,6 +43,7 @@ function ProfileForm({ me }: { me: UserMe }) {
     defaultValues: {
       displayName: me.profile?.displayName ?? "",
       headline: me.profile?.headline ?? "",
+      about: me.profile?.about ?? "",
       phone: me.profile?.phone ?? "",
       neighborhood: me.profile?.neighborhood ?? "",
       languages: me.profile?.languages?.join(", ") ?? "",
@@ -67,6 +71,9 @@ function ProfileForm({ me }: { me: UserMe }) {
   const errors = form.formState.errors;
   const sectorChoices = [...JOB_SECTORS, ...sectors.filter((sector) => !JOB_SECTORS.includes(sector))];
   const isAdmin = me.role === "admin";
+  const about = useWatch({ control: form.control, name: "about" }) ?? "";
+  // Straight after registering: say what the profile is for.
+  const [welcome] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("welcome") === "1");
 
   return (
     <Page narrow>
@@ -78,7 +85,13 @@ function ProfileForm({ me }: { me: UserMe }) {
             : "This is what the recruitment team sees when you apply. Your sectors and shifts also decide which roles you are shown first."
         }
       />
+      {welcome && !isAdmin ? (
+        <Notice tone="success" className="mb-5">
+          Your account is ready. Fill in your profile so recruiters know who you are, then go to <InlineLink href="/dashboard/jobs">Find jobs</InlineLink> to see the roles that are open.
+        </Notice>
+      ) : null}
       <form
+        noValidate
         onChange={() => setSaved(false)}
         onSubmit={form.handleSubmit(async (values) => {
           const shifts = SHIFT_OPTIONS.filter((shift) => values[shift]);
@@ -88,6 +101,7 @@ function ProfileForm({ me }: { me: UserMe }) {
               body: JSON.stringify({
                 displayName: values.displayName || null,
                 headline: values.headline || null,
+                about: values.about || null,
                 phone: values.phone || null,
                 neighborhood: values.neighborhood || null,
                 languages: splitList(values.languages),
@@ -108,23 +122,45 @@ function ProfileForm({ me }: { me: UserMe }) {
             await qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
             setSaved(true);
           } catch (cause) {
-            form.setError("root", { message: cause instanceof Error ? cause.message : "Could not save your profile." });
+            form.setError("root", { message: cause instanceof Error && cause.message ? cause.message : "Your profile could not be saved. Try again." });
           }
         })}
       >
         <Panel>
+          {/* Offered only where photo storage is configured on the server. See lib/features.ts. */}
+          {me.features?.photoUpload ? (
+            <FormSection title="Photo" description={isAdmin ? "Shown next to your name in the portal." : "Shown to the recruitment team with your applications."}>
+              <PhotoField name={me.profile?.displayName || me.email} photoUrl={me.profile?.photoUrl ?? null} />
+            </FormSection>
+          ) : null}
+
           <FormSection title="About you" description="Your name and how to reach you.">
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Full name" error={errors.displayName?.message}>
-                <TextField.Root autoComplete="name" {...form.register("displayName")} />
+                <TextField.Root autoComplete="name" placeholder="As it appears on your passport" {...form.register("displayName")} />
               </FormField>
               <FormField label="Phone number" hint="With the country code." error={errors.phone?.message}>
                 <TextField.Root type="tel" autoComplete="tel" placeholder="+254 700 000 000" {...form.register("phone")} />
               </FormField>
             </div>
-            <FormField label="In one line" hint="The work you do and how long you have done it." error={errors.headline?.message}>
-              <TextField.Root placeholder="Room attendant with 3 years in a business hotel" {...form.register("headline")} />
-            </FormField>
+            {isAdmin ? null : (
+              <>
+                <FormField label="In one line" hint="The work you do and how long you have done it." error={errors.headline?.message}>
+                  <TextField.Root placeholder="Room attendant with 3 years in a business hotel" maxLength={200} {...form.register("headline")} />
+                </FormField>
+                <FormField
+                  label="Your experience"
+                  hint={`Where you have worked, what you did there and for how long. ${about.length.toLocaleString("en")} of 1,500 characters.`}
+                  error={errors.about?.message}
+                >
+                  <TextArea
+                    rows={5}
+                    placeholder="2021 to 2024: room attendant at a 120-room business hotel in Nairobi. I cleaned 14 rooms a shift and trained two new starters."
+                    {...form.register("about")}
+                  />
+                </FormField>
+              </>
+            )}
           </FormSection>
 
           <FormSection title="Where you live" description="Roles are in the UAE. This tells us where you would travel from.">
@@ -149,7 +185,7 @@ function ProfileForm({ me }: { me: UserMe }) {
                   )}
                 />
               </FormField>
-              <FormField label="City or town">
+              <FormField label="City or town" error={errors.city?.message}>
                 <TextField.Root placeholder="Nairobi" {...form.register("city")} />
               </FormField>
               <FormField label="Area" error={errors.neighborhood?.message}>
@@ -165,11 +201,11 @@ function ProfileForm({ me }: { me: UserMe }) {
             <>
               <FormSection title="Experience" description="What you can do today.">
                 <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
-                  <FormField label="Skills" hint="Separate with commas.">
+                  <FormField label="Skills" hint="Separate with commas." error={errors.skills?.message}>
                     <TextField.Root placeholder="Room cleaning, Linen and laundry, Guest service" {...form.register("skills")} />
                   </FormField>
                   <FormField label="Years of experience" error={errors.yearsExperience?.message}>
-                    <TextField.Root inputMode="numeric" {...form.register("yearsExperience")} />
+                    <TextField.Root inputMode="numeric" placeholder="3" {...form.register("yearsExperience")} />
                   </FormField>
                 </div>
               </FormSection>
@@ -246,6 +282,7 @@ function ProfileForm({ me }: { me: UserMe }) {
           </div>
         </div>
       </form>
+      <PasswordPanel signIn={me.signIn} />
     </Page>
   );
 }

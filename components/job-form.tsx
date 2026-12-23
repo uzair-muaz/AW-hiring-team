@@ -12,15 +12,20 @@ import {
   PAY_UNITS,
   PAY_UNIT_LABEL,
   SHIFT_LABEL,
+  deadlineToDate,
+  deadlineToIso,
   newJobSchema,
+  questionLines,
   toNumber,
 } from "@/lib/forms/schemas";
+import { QUESTIONS_MAX } from "@/lib/forms/rules";
+import { useJobQuestions } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { JobDetail } from "@/lib/types/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Select, TextArea, TextField } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 
@@ -44,6 +49,8 @@ const empty: JobValues = {
   salaryMin: "",
   salaryMax: "",
   licenseNote: "",
+  deadline: "",
+  questions: "",
   workMode: "onsite",
   employmentType: "full_time",
   hiringThisWeek: false,
@@ -58,13 +65,15 @@ export function JobForm({
   onDone,
   onCancel,
 }: {
-  job?: JobDetail;
+  /** The job to edit; leave out to create one. `applicationCount` locks the screening questions. */
+  job?: JobDetail & { applicationCount?: number };
   onDone: () => void;
   onCancel?: () => void;
 }) {
   const qc = useQueryClient();
   const formId = useId();
-  const [questionsText, setQuestionsText] = useState("");
+  const hasApplicants = (job?.applicationCount ?? 0) > 0;
+  const { data: existingQuestions } = useJobQuestions(job?.slug);
   const form = useForm<JobValues>({
     resolver: zodResolver(newJobSchema),
     defaultValues: job
@@ -91,6 +100,7 @@ export function JobForm({
           salaryMin: job.salaryMin?.toString() ?? "",
           salaryMax: job.salaryMax?.toString() ?? "",
           licenseNote: job.licenseNote ?? "",
+          deadline: deadlineToDate(job.applicationDeadline),
           workMode: job.workMode,
           employmentType: job.employmentType,
           hiringThisWeek: job.hiringThisWeek,
@@ -101,6 +111,14 @@ export function JobForm({
   });
   const errors = form.formState.errors;
   const submitting = form.formState.isSubmitting;
+
+  // An existing job's questions arrive separately; put them in the box unless the recruiter has started typing.
+  const { getFieldState, setValue } = form;
+  useEffect(() => {
+    if (existingQuestions && !getFieldState("questions").isDirty) {
+      setValue("questions", existingQuestions.map((question) => question.prompt).join("\n"));
+    }
+  }, [existingQuestions, getFieldState, setValue]);
 
   return (
     <form
@@ -128,14 +146,12 @@ export function JobForm({
           employmentType: values.employmentType,
           hiringThisWeek: values.hiringThisWeek,
           experienceNone: values.experienceNone,
-          status: values.publish ? "published" : job?.status === "published" ? "published" : "draft",
-          questions: job
-            ? undefined
-            : questionsText
-                .split("\n")
-                .map((line) => line.trim())
-                .filter(Boolean)
-                .map((prompt) => ({ prompt, required: true })),
+          applicationDeadline: values.deadline ? deadlineToIso(values.deadline) : null,
+          // A new job is a draft unless "Publish now" is ticked. An existing job keeps the status it has:
+          // publishing, closing and reopening are done from the job list.
+          status: job ? undefined : values.publish ? "published" : "draft",
+          // Once candidates have applied the questions are fixed, so they are not sent at all.
+          questions: hasApplicants ? undefined : questionLines(values.questions).map((prompt) => ({ prompt, required: true })),
         };
         try {
           if (job) {
@@ -147,16 +163,17 @@ export function JobForm({
           await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
           onDone();
         } catch (error) {
-          form.setError("root", { message: error instanceof Error ? error.message : "Could not save the job" });
+          form.setError("root", { message: error instanceof Error && error.message ? error.message : "The job could not be saved. Try again." });
+          document.getElementById(`${formId}-top`)?.scrollIntoView({ block: "nearest" });
         }
       })}
     >
-      <div className="flex flex-col gap-4">
+      <div id={`${formId}-top`} className="flex flex-col gap-4">
         {errors.root ? <Notice tone="danger">{errors.root.message}</Notice> : null}
 
         <Legend>The role</Legend>
         <FormField label="Job title" error={errors.title?.message}>
-          <TextField.Root {...form.register("title")} placeholder="Room Attendant" />
+          <TextField.Root {...form.register("title")} placeholder="Room Attendant" maxLength={120} />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Employer" error={errors.companyName?.message}>
@@ -182,21 +199,21 @@ export function JobForm({
           </FormField>
         </div>
         <FormField label="What the person does" error={errors.description?.message}>
-          <TextArea rows={5} {...form.register("description")} />
+          <TextArea rows={5} {...form.register("description")} placeholder="The daily work, the team, and what the employer provides: accommodation, transport, meals." />
         </FormField>
-        <FormField label="Requirements" hint="One per line: experience, language, fitness, contract length.">
-          <TextArea rows={4} {...form.register("requirements")} />
+        <FormField label="Requirements" hint="One per line: experience, language, fitness, contract length." error={errors.requirements?.message}>
+          <TextArea rows={4} {...form.register("requirements")} placeholder={"One per line, for example:\n1 year in a hotel or serviced residence\nBasic English"} />
         </FormField>
 
         <Legend>Where and when</Legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="City">
+          <FormField label="City" error={errors.city?.message}>
             <TextField.Root {...form.register("city")} placeholder="Dubai" />
           </FormField>
-          <FormField label="Area">
+          <FormField label="Area" error={errors.neighborhood?.message}>
             <TextField.Root {...form.register("neighborhood")} placeholder="Deira" />
           </FormField>
-          <FormField label="Workplace" className="sm:col-span-2">
+          <FormField label="Workplace" className="sm:col-span-2" error={errors.siteName?.message}>
             <TextField.Root {...form.register("siteName")} placeholder="Hotel, site or depot name" />
           </FormField>
           <FormField label="Shift">
@@ -218,7 +235,7 @@ export function JobForm({
             />
           </FormField>
           <FormField label="Hours a week" error={errors.hoursPerWeek?.message}>
-            <TextField.Root inputMode="numeric" {...form.register("hoursPerWeek")} />
+            <TextField.Root inputMode="numeric" {...form.register("hoursPerWeek")} placeholder="48" />
           </FormField>
           <FormField label="Contract">
             <Controller
@@ -242,7 +259,15 @@ export function JobForm({
             />
           </FormField>
           <FormField label="Positions to fill" error={errors.headcount?.message}>
-            <TextField.Root inputMode="numeric" {...form.register("headcount")} />
+            <TextField.Root inputMode="numeric" {...form.register("headcount")} placeholder="1" />
+          </FormField>
+          <FormField
+            label="Closing date"
+            hint="The last day candidates can apply, Gulf time. Leave empty to keep the role open."
+            error={errors.deadline?.message}
+            className="sm:col-span-2"
+          >
+            <TextField.Root type="date" {...form.register("deadline")} />
           </FormField>
         </div>
 
@@ -290,7 +315,7 @@ export function JobForm({
               )}
             />
           </FormField>
-          <FormField label="Licence or certificate" hint="Leave empty if none is needed." className="sm:col-span-2">
+          <FormField label="Licence or certificate" hint="Leave empty if none is needed." className="sm:col-span-2" error={errors.licenseNote?.message}>
             <TextField.Root {...form.register("licenseNote")} placeholder="Forklift licence, food hygiene certificate" />
           </FormField>
         </div>
@@ -301,19 +326,31 @@ export function JobForm({
           {!job ? <Check name="publish" label="Publish now, so candidates can apply" form={form} /> : null}
         </div>
 
-        {!job ? (
-          <>
-            <Legend>Screening questions</Legend>
-            <FormField label="Questions for applicants" hint="One per line. Every applicant has to answer them.">
-              <TextArea
-                rows={3}
-                value={questionsText}
-                onChange={(event) => setQuestionsText(event.target.value)}
-                placeholder="Do you hold a passport valid for at least 12 more months?"
-              />
-            </FormField>
-          </>
-        ) : null}
+        <Legend>Screening questions</Legend>
+        {hasApplicants ? (
+          <div>
+            <p className="text-[13px] leading-relaxed text-dash-muted-strong">
+              Candidates have already answered these, so they can no longer change. To ask different questions, duplicate the job.
+            </p>
+            {existingQuestions?.length ? (
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-[14px] text-dash-text">
+                {existingQuestions.map((question) => (
+                  <li key={question.id}>{question.prompt}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-2 text-[14px] text-dash-text">This job has no screening questions.</p>
+            )}
+          </div>
+        ) : (
+          <FormField
+            label="Questions for applicants"
+            hint={`One per line, up to ${QUESTIONS_MAX}. Every applicant has to answer them.`}
+            error={errors.questions?.message}
+          >
+            <TextArea rows={4} {...form.register("questions")} placeholder="Do you hold a passport valid for at least 12 more months?" />
+          </FormField>
+        )}
       </div>
 
       <DrawerFooter>

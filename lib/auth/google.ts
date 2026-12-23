@@ -13,16 +13,9 @@ const googleCerts = createRemoteJWKSet(
   new URL("https://www.googleapis.com/oauth2/v3/certs"),
 );
 
-export function googleConfigured() {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-}
+export { googleSignInEnabled as googleConfigured } from "@/lib/features";
 
-export function safeNext(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/dashboard";
-  }
-  return value;
-}
+export { safeNext } from "./next-path";
 
 export function googleRedirectUri(origin: string) {
   return `${origin}/api/auth/google/callback`;
@@ -99,24 +92,26 @@ export async function signInWithGoogle(identity: GoogleIdentity) {
     if (byEmail.googleSub && byEmail.googleSub !== identity.sub) {
       throw new Error("This email is already linked to another Google account");
     }
-    await db.update(users).set({ googleSub: identity.sub }).where(eq(users.id, byEmail.id));
+    // Google has verified this address; a password on the account has not been verified by anyone.
+    // Someone could have registered the address first to wait for its real owner, so the first
+    // Google sign-in takes the account over: the old password stops working.
+    await db.update(users).set({ googleSub: identity.sub, passwordHash: null }).where(eq(users.id, byEmail.id));
     return sessionToken(byEmail);
   }
 
-  const [created] = await db
-    .insert(users)
-    .values({
-      email: identity.email,
-      googleSub: identity.sub,
-      role: "user",
-    })
-    .returning();
-
-  await db.insert(userProfiles).values({
-    userId: created.id,
-    displayName: identity.name,
+  const created = await db.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(users)
+      .values({
+        email: identity.email,
+        googleSub: identity.sub,
+        role: "user",
+      })
+      .returning();
+    await tx.insert(userProfiles).values({ userId: user.id, displayName: identity.name?.slice(0, 120) ?? null, country: null });
+    await tx.insert(userPreferences).values({ userId: user.id });
+    return user;
   });
-  await db.insert(userPreferences).values({ userId: created.id });
   return sessionToken(created);
 }
 

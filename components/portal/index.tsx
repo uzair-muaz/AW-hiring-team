@@ -1,4 +1,5 @@
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, CircleCheck, Info, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { APPLICATION_STATUS_LABEL } from "@/lib/application-status";
 import { cn } from "@/lib/cn";
@@ -33,28 +34,94 @@ export function PageHeader({
   back?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
+  // On a phone the heading scrolls away with the page. From a tablet up it is a white band that stays
+  // at the top of the content column while the page under it scrolls.
   return (
-    <header className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div className="min-w-0">
-        {back ? (
-          <Link
-            href={back.href}
-            className="mb-3 inline-flex min-h-6 items-center gap-1.5 text-[13px] font-medium text-dash-muted-strong transition-colors hover:text-dash-text"
-          >
-            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-            {back.label}
-          </Link>
-        ) : null}
-        <h1 className="font-display text-[34px] font-medium leading-[1.08] tracking-[-0.01em] text-dash-text md:text-[40px]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-2 max-w-[64ch] text-[14px] leading-relaxed text-dash-muted-strong">{description}</p>
-        ) : null}
-        {children}
+    <header className="relative isolate z-20 mb-6 pb-4 pt-5 before:absolute before:inset-y-0 before:-inset-x-[100vw] before:-z-10 before:border-b before:border-dash-border before:bg-dash-surface md:sticky md:top-0 md:mb-7 md:pb-5 md:pt-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
+        <div className="min-w-0">
+          {back ? (
+            <Link
+              href={back.href}
+              className="mb-1.5 inline-flex min-h-6 items-center gap-1.5 text-[13px] font-medium text-dash-muted-strong transition-colors hover:text-dash-text"
+            >
+              <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+              {back.label}
+            </Link>
+          ) : null}
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.01em] text-dash-text md:text-[34px]">
+            {title}
+          </h1>
+          {description ? (
+            <p className="mt-1 max-w-[72ch] text-[13.5px] leading-relaxed text-dash-muted-strong">{description}</p>
+          ) : null}
+          {children}
+        </div>
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
+  );
+}
+
+/**
+ * The heading band while a page waits for the data its heading is made of: the same band, the way
+ * back, and bars where the title and its line of detail will be, so nothing jumps when they arrive.
+ * `label` is the page's name for a screen reader. Whatever is already known (the title, the
+ * description, the buttons) is passed in and shown as it is.
+ */
+export function PageHeaderSkeleton({
+  label,
+  title,
+  back,
+  description,
+  lines = 1,
+  detail,
+  actions,
+  buttons,
+}: {
+  label: string;
+  title?: string;
+  back?: { href: string; label: string };
+  description?: React.ReactNode;
+  /** How many lines the description will take, when it is not known yet. */
+  lines?: 1 | 2;
+  /** The page will show a row of tags under its heading. */
+  detail?: boolean;
+  actions?: React.ReactNode;
+  /** How many buttons the heading will carry, when they are not known yet. */
+  buttons?: number;
+}) {
+  // Fixed widths, not percentages: beside the buttons this column is only as wide as what is in it.
+  const bar = "rounded-sm bg-dash-active motion-safe:animate-[portal-pulse_1.6s_ease-in-out_infinite]";
+  return (
+    <PageHeader
+      back={back}
+      actions={
+        actions ??
+        (buttons
+          ? Array.from({ length: buttons }, (_, index) => <span key={index} aria-hidden="true" className={cn(bar, "block h-8 w-[118px]")} />)
+          : undefined)
+      }
+      title={
+        title ?? (
+          <>
+            <span className="sr-only">{label}</span>
+            <span aria-hidden="true" className={cn(bar, "block h-[33px] w-[260px] max-w-full md:h-[37px] md:w-[340px]")} />
+          </>
+        )
+      }
+      description={
+        description ??
+        Array.from({ length: lines }, (_, index) => (
+          // A line of its own, as tall as a line of the text it stands for.
+          <span key={index} aria-hidden="true" className="block">
+            <span className={cn(bar, "inline-block h-3.5 align-middle", index === 0 ? "w-[200px] md:w-[260px]" : "w-[140px] md:w-[180px]")} />
+          </span>
+        ))
+      }
+    >
+      {detail ? <div aria-hidden="true" className={cn(bar, "mt-3 h-[22px] w-[230px] max-w-full md:w-[300px]")} /> : null}
+    </PageHeader>
   );
 }
 
@@ -161,23 +228,39 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
   );
 }
 
+const NOTICE: Record<"info" | "success" | "danger" | "accent", { box: string; icon: string; Icon: LucideIcon }> = {
+  info: {
+    box: "border-[color-mix(in_srgb,var(--color-dash-info)_26%,white)] bg-[color-mix(in_srgb,var(--color-dash-info)_6%,white)]",
+    icon: "text-dash-info",
+    Icon: Info,
+  },
+  success: {
+    box: "border-[color-mix(in_srgb,var(--color-dash-success)_28%,white)] bg-[color-mix(in_srgb,var(--color-dash-success)_7%,white)]",
+    icon: "text-dash-success",
+    Icon: CircleCheck,
+  },
+  danger: {
+    box: "border-[color-mix(in_srgb,var(--color-dash-danger)_30%,white)] bg-[color-mix(in_srgb,var(--color-dash-danger)_6%,white)]",
+    icon: "text-dash-danger",
+    Icon: CircleAlert,
+  },
+  accent: {
+    box: "border-[color-mix(in_srgb,var(--color-champagne)_62%,white)] bg-[color-mix(in_srgb,var(--color-champagne)_13%,white)]",
+    icon: "text-champagne-ink",
+    Icon: Info,
+  },
+};
+
+/** A message about the page: something worked, something failed, something the person should know. */
 export function Notice({ tone = "info", children, className }: { tone?: "info" | "success" | "danger" | "accent"; children: React.ReactNode; className?: string }) {
-  const edge = {
-    info: "border-l-dash-info",
-    success: "border-l-dash-success",
-    danger: "border-l-dash-danger",
-    accent: "border-l-champagne",
-  }[tone];
+  const { box, icon, Icon } = NOTICE[tone];
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cn(
-        "rounded-[4px] border border-l-[3px] border-dash-border bg-dash-surface px-4 py-3 text-[14px] leading-relaxed text-dash-text",
-        edge,
-        className,
-      )}
+      className={cn("flex gap-3 rounded-[5px] border px-4 py-3 text-[14px] leading-relaxed text-dash-text", box, className)}
     >
-      {children}
+      <Icon size={17} strokeWidth={1.75} aria-hidden="true" className={cn("mt-[3px] shrink-0", icon)} />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -192,15 +275,26 @@ export function EmptyState({ title, description, action }: { title: string; desc
   );
 }
 
-export function Avatar({ name, size = 36, dark }: { name: string | null | undefined; size?: number; dark?: boolean }) {
+/** A person: their photo when they have added one, their initials otherwise. */
+export function Avatar({ name, size = 36, src }: { name: string | null | undefined; size?: number; src?: string | null }) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        unoptimized
+        style={{ width: size, height: size }}
+        className="shrink-0 rounded-full bg-dash-active object-cover"
+      />
+    );
+  }
   return (
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-[0.02em]",
-        dark ? "bg-graphite text-porcelain" : "bg-dash-active text-dash-text",
-      )}
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-dash-active font-semibold tracking-[0.02em] text-dash-text"
     >
       {initials(name)}
     </span>
@@ -281,11 +375,14 @@ export function InlineLink({ href, children, className }: { href: string; childr
   );
 }
 
-/** Shared table styling: applications, the recruiter's job list. Wrap the table in <Panel flush>. */
+/**
+ * Shared table styling: applications, the recruiter's job list. Wrap the table in <Panel flush>, give
+ * it data-stack="narrow" or "wide", and mark the cells as portal.css describes ("Tables that restack"):
+ * when the panel is too narrow for the columns, each row becomes a block instead of scrolling sideways.
+ */
 export const table = {
-  // `relative` keeps visually hidden header labels inside the scroller; without it they widen the page on phones.
-  wrap: "relative overflow-x-auto",
-  root: "w-full min-w-[640px] border-collapse text-left text-[14px]",
+  wrap: "pt-wrap",
+  root: "pt w-full min-w-[640px] border-collapse text-left text-[14px]",
   th: "whitespace-nowrap border-b border-dash-border bg-dash-wash px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-dash-muted-strong",
   td: "border-b border-dash-border px-5 py-3.5 align-middle text-dash-text",
   row: "transition-colors hover:bg-dash-wash [&:last-child>td]:border-b-0",

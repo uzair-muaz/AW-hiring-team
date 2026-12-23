@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { applications, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
 import type { AdminStats } from "@/lib/types/api";
+import { photoUrl } from "@/lib/storage";
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -40,8 +41,10 @@ export async function GET() {
         id: applications.id,
         status: applications.status,
         createdAt: applications.createdAt,
+        applicantId: users.id,
         applicantName: userProfiles.displayName,
         applicantEmail: users.email,
+        photoKey: userProfiles.photoKey,
         jobTitle: jobs.title,
         jobSlug: jobs.slug,
         companyName: jobs.companyName,
@@ -71,7 +74,11 @@ export async function GET() {
     applicationsWeek: week?.value ?? 0,
     openPositions: Number(positions?.value ?? 0),
     pipeline,
-    recentApplications: recent.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+    recentApplications: recent.map(({ photoKey, applicantId, ...row }) => ({
+      ...row,
+      photoUrl: photoUrl(applicantId, photoKey),
+      createdAt: row.createdAt.toISOString(),
+    })),
   };
 
   return NextResponse.json(payload);

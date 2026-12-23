@@ -5,7 +5,7 @@ import { JobCard, JobList } from "@/components/job-card";
 import { EmptyState, Page, PageHeader, SkeletonRows } from "@/components/portal";
 import { useSavedJobs, useToggleSaveMutation } from "@/lib/hooks/queries";
 import { Button, IconButton } from "@radix-ui/themes";
-import { Trash2 } from "lucide-react";
+import { BookmarkX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -43,11 +43,12 @@ export default function SavedJobsPage() {
                   variant="ghost"
                   color="gray"
                   size="2"
+                  className="row-remove"
                   aria-label={`Remove ${job.title} from saved jobs`}
                   title="Remove from saved jobs"
                   onClick={() => setPending({ id: job.id, title: job.title, companyName: job.companyName })}
                 >
-                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <BookmarkX size={17} strokeWidth={1.75} aria-hidden="true" />
                 </IconButton>
               }
             />

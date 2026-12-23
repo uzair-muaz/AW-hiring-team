@@ -58,7 +58,7 @@ export const userProfiles = pgTable("user_profiles", {
   headline: text("headline"),
   city: text("city"),
   region: text("region"),
-  country: text("country").default("US"),
+  country: text("country"),
   lat: doublePrecision("lat"),
   lng: doublePrecision("lng"),
   skills: text("skills").array().default([]),
@@ -66,6 +66,10 @@ export const userProfiles = pgTable("user_profiles", {
   neighborhood: text("neighborhood"),
   languages: text("languages").array().notNull().default([]),
   yearsExperience: integer("years_experience"),
+  /** A few sentences on the candidate's work history, in their own words. */
+  about: text("about"),
+  /** Storage key of the profile photo (see lib/storage). Null until one is uploaded. */
+  photoKey: text("photo_key"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

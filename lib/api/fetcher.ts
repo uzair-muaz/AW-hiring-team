@@ -1,3 +1,5 @@
+import { sessionEnded } from "@/lib/auth/boundary";
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -23,6 +25,8 @@ export async function apiFetch<T>(
   });
 
   if (!res.ok) {
+    // Inside the portal a 401 only ever means "not signed in any more".
+    if (res.status === 401) sessionEnded();
     let body: unknown;
     try {
       body = await res.json();

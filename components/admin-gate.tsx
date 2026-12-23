@@ -1,6 +1,6 @@
 "use client";
 
-import { InlineLink, Notice, Page, Panel, SkeletonRows } from "@/components/portal";
+import { InlineLink, Notice, Page, PageHeaderSkeleton, Panel, SkeletonRows } from "@/components/portal";
 import { useMe } from "@/lib/hooks/queries";
 
 /**
@@ -8,16 +8,26 @@ import { useMe } from "@/lib/hooks/queries";
  * that holds back its children hides the page from Next.js's navigation checks. The API routes
  * enforce the role on their own; this only decides what is drawn.
  */
-export function AdminGate({ children }: { children: React.ReactNode }) {
+export function AdminGate({
+  children,
+  fallback,
+}: {
+  children: React.ReactNode;
+  /** What to draw while the role is being checked: the page's own loading state, so the frame does not change twice. */
+  fallback?: React.ReactNode;
+}) {
   const { data: me, isLoading } = useMe();
 
   if (isLoading) {
     return (
-      <Page>
-        <Panel flush>
-          <SkeletonRows rows={4} label="Checking access" />
-        </Panel>
-      </Page>
+      fallback ?? (
+        <Page>
+          <PageHeaderSkeleton label="Recruitment" />
+          <Panel flush>
+            <SkeletonRows rows={4} label="Checking access" />
+          </Panel>
+        </Page>
+      )
     );
   }
   if (me?.role !== "admin") {

@@ -3,12 +3,12 @@
 import { ConfirmDrawer } from "@/components/confirm-drawer";
 import { FieldGroup, FormField } from "@/components/form-field";
 import { JobCard, JobList } from "@/components/job-card";
-import { CheckChip, Facts, JobStatusBadge, Notice, Page, PageHeader, Panel, SectionTitle, SkeletonRows, Tag } from "@/components/portal";
+import { CheckChip, Facts, JobStatusBadge, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SectionTitle, SkeletonRows, Tag } from "@/components/portal";
 import { DrawerFooter, SideDrawer } from "@/components/side-drawer";
 import { apiFetch } from "@/lib/api/fetcher";
-import { EMPLOYMENT_LABEL, SHIFT_LABEL, SHIFT_OPTIONS, applySchema } from "@/lib/forms/schemas";
+import { ANSWER_MAX, EMPLOYMENT_LABEL, SHIFT_LABEL, SHIFT_OPTIONS, applySchema } from "@/lib/forms/schemas";
 import { formatDate, formatLocation, formatPay, formatRelative } from "@/lib/format";
-import { useApplyMutation, useJobDetail, useMe, useToggleSaveMutation } from "@/lib/hooks/queries";
+import { useApplyMutation, useJobDetail, useJobQuestions, useMe, useToggleSaveMutation } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { JobListItem } from "@/lib/types/api";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,8 +30,15 @@ export default function JobDetailPage() {
 }
 
 function Loading() {
+  const { data: me } = useMe();
   return (
     <Page>
+      <PageHeaderSkeleton
+        label="Role details"
+        back={me?.role === "admin" ? { href: "/dashboard/admin/jobs", label: "Jobs & pipelines" } : { href: "/dashboard/jobs", label: "All roles" }}
+        detail
+        buttons={2}
+      />
       <div className="rounded-md border border-dash-border bg-dash-surface">
         <SkeletonRows rows={4} label="Loading job" />
       </div>
@@ -44,20 +51,14 @@ function JobDetailContent() {
   const router = useRouter();
   const { data: me } = useMe();
   const { data, isLoading } = useJobDetail(params.slug);
-  const questions = useQuery({
-    queryKey: queryKeys.jobs.questions(params.slug),
-    queryFn: () =>
-      apiFetch<{ questions: Array<{ id: string; prompt: string; required: boolean }> }>(
-        `/api/jobs/${params.slug}/questions`,
-      ),
-    enabled: !!params.slug,
-  });
+  const { data: questions = [] } = useJobQuestions(params.slug);
   const similar = useQuery({
     queryKey: queryKeys.jobs.similar(params.slug),
     queryFn: () => apiFetch<{ jobs: JobListItem[] }>(`/api/jobs/${params.slug}/similar`),
     enabled: !!params.slug,
   });
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answerErrors, setAnswerErrors] = useState<Record<string, string>>({});
   const apply = useApplyMutation();
   const save = useToggleSaveMutation();
   const [confirmUnsave, setConfirmUnsave] = useState(false);
@@ -88,7 +89,9 @@ function JobDetailContent() {
   }
 
   const isAdmin = me?.role === "admin";
-  const open = job.status === undefined || job.status === "published";
+  // The server decides: published, and not past its closing date.
+  const open = job.acceptingApplications ?? (job.status === undefined || job.status === "published");
+  const closedByDate = !open && (job.status === undefined || job.status === "published");
   const requirements = job.requirements.split("\n").map((line) => line.trim()).filter(Boolean);
   const pay = formatPay(job);
 
@@ -103,8 +106,44 @@ function JobDetailContent() {
       coverNote: "",
     });
     apply.reset();
+    setAnswerErrors({});
     setApplyOpen(true);
   }
+
+  /** The two checks the form schema does not cover. Marks what is missing and says whether all is well. */
+  function checkShiftsAndAnswers() {
+    const missing: Record<string, string> = {};
+    for (const question of questions) {
+      if (question.required && !(answers[question.id] ?? "").trim()) missing[question.id] = "Answer this question";
+    }
+    setAnswerErrors(missing);
+    const noShift = SHIFT_OPTIONS.every((shift) => !form.getValues(shift));
+    if (noShift) form.setError("morning", { message: "Choose at least one shift you can work" });
+    return !noShift && Object.keys(missing).length === 0;
+  }
+
+  const actions = (
+    <>
+      {job.saved ? (
+        <Button variant="outline" onClick={() => setConfirmUnsave(true)}>
+          <BookmarkCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+          Saved
+        </Button>
+      ) : open ? (
+        <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate({ jobId: job.id, saved: false })}>
+          <Bookmark size={16} strokeWidth={1.75} aria-hidden="true" />
+          Save for later
+        </Button>
+      ) : null}
+      {job.applied ? (
+        <Button asChild>
+          <Link href={job.applicationId ? `/dashboard/applications/${job.applicationId}` : "/dashboard/applications"}>Track your application</Link>
+        </Button>
+      ) : open ? (
+        <Button onClick={startApplication}>Apply for this role</Button>
+      ) : null}
+    </>
+  );
 
   return (
     <Page>
@@ -112,10 +151,12 @@ function JobDetailContent() {
         title={job.title}
         back={isAdmin ? { href: "/dashboard/admin/jobs", label: "Jobs & pipelines" } : { href: "/dashboard/jobs", label: "All roles" }}
         description={`${job.companyName} · ${job.category}`}
+        actions={actions}
       >
         <div className="mt-3 flex flex-wrap gap-2">
           {job.status && job.status !== "published" ? <JobStatusBadge status={job.status} /> : null}
           {job.applied ? <Tag tone="success">You applied</Tag> : null}
+          {closedByDate ? <Tag tone="warn">Closing date passed</Tag> : null}
           {job.hiringThisWeek ? <Tag tone="accent">Hiring this week</Tag> : null}
           {job.experienceNone ? <Tag>No experience needed</Tag> : null}
           <Tag>{formatLocation(job)}</Tag>
@@ -145,16 +186,16 @@ function JobDetailContent() {
               </ul>
             </Panel>
           ) : null}
-          {(questions.data?.questions ?? []).length > 0 ? (
+          {questions.length > 0 ? (
             <Panel title="Questions you will be asked" description="You answer these when you apply.">
               <ol className="list-decimal space-y-1.5 pl-5 text-[14.5px] leading-relaxed text-dash-text marker:text-dash-muted">
-                {questions.data?.questions.map((question) => <li key={question.id}>{question.prompt}</li>)}
+                {questions.map((question) => <li key={question.id}>{question.prompt}</li>)}
               </ol>
             </Panel>
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+        <aside className="flex flex-col gap-4">
           <Panel>
             {pay ? (
               <>
@@ -182,32 +223,11 @@ function JobDetailContent() {
                 {job.licenseNote}
               </p>
             ) : null}
-            <div className="mt-5 flex flex-col gap-2">
-              {job.applied ? (
-                <Button asChild size="3">
-                  <Link href={job.applicationId ? `/dashboard/applications/${job.applicationId}` : "/dashboard/applications"}>
-                    Track your application
-                  </Link>
-                </Button>
-              ) : open ? (
-                <Button size="3" onClick={startApplication}>
-                  Apply for this role
-                </Button>
-              ) : (
-                <Notice tone="info">This role is not open for applications.</Notice>
-              )}
-              {job.saved ? (
-                <Button variant="outline" size="3" onClick={() => setConfirmUnsave(true)}>
-                  <BookmarkCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-                  Saved
-                </Button>
-              ) : (
-                <Button variant="outline" size="3" disabled={save.isPending} onClick={() => save.mutate({ jobId: job.id, saved: false })}>
-                  <Bookmark size={16} strokeWidth={1.75} aria-hidden="true" />
-                  Save for later
-                </Button>
-              )}
-            </div>
+            {open || job.applied ? null : (
+              <Notice tone="info" className="mt-4">
+                {closedByDate ? "The closing date for this role has passed." : "This role is not open for applications."}
+              </Notice>
+            )}
           </Panel>
           <p className="px-1 text-[12.5px] leading-relaxed text-dash-muted-strong">
             Applying puts you forward for the role. The employer makes the selection, and no stage guarantees an offer or a visa.
@@ -237,10 +257,7 @@ function JobDetailContent() {
           id={formId}
           onSubmit={form.handleSubmit(async (values) => {
             const shifts = SHIFT_OPTIONS.filter((shift) => values[shift]);
-            if (shifts.length === 0) {
-              form.setError("morning", { message: "Choose at least one shift" });
-              return;
-            }
+            if (!checkShiftsAndAnswers()) return;
             try {
               const res = await apply.mutateAsync({
                 jobId: job.id,
@@ -248,15 +265,18 @@ function JobDetailContent() {
                 neighborhood: values.neighborhood,
                 shifts,
                 coverNote: values.coverNote || undefined,
-                answers: (questions.data?.questions ?? []).map((question) => ({
+                answers: questions.map((question) => ({
                   questionId: question.id,
-                  answer: answers[question.id] ?? "",
+                  answer: (answers[question.id] ?? "").trim(),
                 })),
               });
               router.push(`/dashboard/applications/${res.applicationId}?submitted=1`);
             } catch {
               // The mutation keeps the error; it is shown above the buttons.
             }
+          }, () => {
+            // The other fields failed their own checks; show these two at the same time, not on a second try.
+            checkShiftsAndAnswers();
           })}
           className="flex flex-col gap-5"
         >
@@ -287,17 +307,22 @@ function JobDetailContent() {
               />
             ))}
           </FieldGroup>
-          {(questions.data?.questions ?? []).map((question) => (
-            <FormField key={question.id} label={question.prompt} hint={question.required ? undefined : "Optional"}>
-              <TextField.Root
-                required={question.required}
+          {questions.map((question) => (
+            <FormField key={question.id} label={question.prompt} hint={question.required ? undefined : "Optional"} error={answerErrors[question.id]}>
+              <TextArea
+                rows={2}
+                maxLength={ANSWER_MAX}
+                placeholder={question.required ? "Your answer" : "Your answer, if you have one"}
                 value={answers[question.id] ?? ""}
-                onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                onChange={(event) => {
+                  setAnswers((current) => ({ ...current, [question.id]: event.target.value }));
+                  if (answerErrors[question.id]) setAnswerErrors((current) => ({ ...current, [question.id]: "" }));
+                }}
               />
             </FormField>
           ))}
           <FormField label="Note to the recruiter" hint="Optional. A line or two about your experience." error={form.formState.errors.coverNote?.message}>
-            <TextArea rows={4} {...form.register("coverNote")} />
+            <TextArea rows={4} maxLength={4000} placeholder="For example: I can travel within 30 days, and I have worked night shifts for two years." {...form.register("coverNote")} />
           </FormField>
           {apply.error ? <Notice tone="danger">{apply.error.message}</Notice> : null}
           <DrawerFooter>

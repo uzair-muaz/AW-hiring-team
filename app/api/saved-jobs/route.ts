@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { jobs, savedJobs } from "@/lib/db/schema";
 import { requireSession, isNextResponse } from "@/lib/auth/guards";
 import { toJobListItem } from "@/lib/jobs/serialize";
+import { invalid } from "@/lib/api/respond";
 
 const schema = z.object({
   jobId: z.string().uuid(),
@@ -18,7 +19,8 @@ export async function GET() {
     .select({ job: jobs })
     .from(savedJobs)
     .innerJoin(jobs, eq(savedJobs.jobId, jobs.id))
-    .where(eq(savedJobs.userId, session.sub))
+    // A saved role that has since closed would only lead to a "not found" page.
+    .where(and(eq(savedJobs.userId, session.sub), eq(jobs.status, "published")))
     .orderBy(desc(savedJobs.createdAt));
 
   return NextResponse.json({
@@ -32,8 +34,11 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  if (!parsed.success) return invalid(parsed.error);
+
+  const [job] = await db.select({ status: jobs.status }).from(jobs).where(eq(jobs.id, parsed.data.jobId)).limit(1);
+  if (!job || job.status !== "published") {
+    return NextResponse.json({ error: "This role is no longer open." }, { status: 404 });
   }
 
   await db
@@ -52,9 +57,7 @@ export async function DELETE(request: Request) {
 
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-  }
+  if (!parsed.success) return invalid(parsed.error);
 
   await db
     .delete(savedJobs)

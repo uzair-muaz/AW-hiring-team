@@ -1,7 +1,7 @@
 "use client";
 
 import { JobCard, JobList } from "@/components/job-card";
-import { EmptyState, Facts, InlineLink, Notice, Page, PageHeader, Panel, SectionTitle, SkeletonRows, StatusBadge } from "@/components/portal";
+import { EmptyState, Facts, InlineLink, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SectionTitle, SkeletonRows, StatusBadge } from "@/components/portal";
 import { SHIFT_LABEL } from "@/lib/forms/schemas";
 import { useMe, useMyApplications, useRecommendations } from "@/lib/hooks/queries";
 import { matchReasons } from "@/lib/match-reasons";
@@ -21,7 +21,26 @@ export default function DashboardHomePage() {
   useEffect(() => {
     if (isAdmin) router.replace("/dashboard/admin");
   }, [isAdmin, router]);
-  if (!me || isAdmin) return null;
+  // A recruiter is on the way to the overview: draw nothing of the candidate's home.
+  if (isAdmin) return null;
+  if (!me) {
+    return (
+      <Page>
+        <PageHeaderSkeleton
+          label="Home"
+          description="Roles in the United Arab Emirates that fit your profile, and where each of your applications stands."
+          actions={
+            <Button asChild>
+              <Link href="/dashboard/jobs">Find jobs</Link>
+            </Button>
+          }
+        />
+        <div className="rounded-md border border-dash-border bg-dash-surface">
+          <SkeletonRows rows={5} label="Loading your home page" />
+        </div>
+      </Page>
+    );
+  }
 
   const firstName = me.profile?.displayName?.trim().split(/\s+/)[0];
   const sectors = me.preferences?.categories ?? [];

@@ -13,6 +13,10 @@ function secretKey(): Uint8Array {
   if (!secret || secret.length < 32) {
     throw new Error("AUTH_SECRET must be at least 32 characters");
   }
+  // The value in .env.example is public: anyone could sign their own admin session with it.
+  if (process.env.NODE_ENV === "production" && secret.startsWith("change-me")) {
+    throw new Error("AUTH_SECRET is still the example value. Set a long random secret before going live.");
+  }
   return new TextEncoder().encode(secret);
 }
 

@@ -3,13 +3,15 @@ import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { applicationAnswers, applications, jobQuestions, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
+import { isUuid } from "@/lib/api/respond";
+import { photoUrl } from "@/lib/storage";
 
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (isNextResponse(admin)) return admin;
 
   const jobId = new URL(request.url).searchParams.get("jobId");
-  if (!jobId) {
+  if (!isUuid(jobId)) {
     return NextResponse.json({ error: "jobId required" }, { status: 400 });
   }
 
@@ -23,9 +25,12 @@ export async function GET(request: Request) {
       phone: applications.phone,
       neighborhood: applications.neighborhood,
       shifts: applications.shifts,
+      applicantId: users.id,
       applicantEmail: users.email,
       applicantName: userProfiles.displayName,
+      photoKey: userProfiles.photoKey,
       headline: userProfiles.headline,
+      about: userProfiles.about,
       city: userProfiles.city,
       country: userProfiles.country,
       languages: userProfiles.languages,
@@ -53,8 +58,9 @@ export async function GET(request: Request) {
     .orderBy(asc(jobQuestions.position));
 
   return NextResponse.json({
-    applications: rows.map((r) => ({
+    applications: rows.map(({ photoKey, ...r }) => ({
       ...r,
+      photoUrl: photoUrl(r.applicantId, photoKey),
       languages: r.languages ?? [],
       skills: r.skills ?? [],
       shifts: r.shifts ?? [],

@@ -8,7 +8,9 @@ import {
   jobs,
   notifications,
 } from "@/lib/db/schema";
-import { requireAdmin, requireSession, isNextResponse } from "@/lib/auth/guards";
+import { requireSession, isNextResponse } from "@/lib/auth/guards";
+import { invalid, isUuid, notFound } from "@/lib/api/respond";
+import { NOTE_MAX } from "@/lib/forms/rules";
 import type { ApplicationDetail } from "@/lib/types/api";
 
 const patchSchema = z.object({
@@ -22,7 +24,7 @@ const patchSchema = z.object({
       "withdrawn",
     ])
     .optional(),
-  note: z.string().max(2000).optional(),
+  note: z.string().trim().max(NOTE_MAX).optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -50,6 +52,7 @@ export async function GET(_request: Request, context: RouteContext) {
   if (isNextResponse(session)) return session;
 
   const { id } = await context.params;
+  if (!isUuid(id)) return notFound();
 
   const [row] = await db
     .select({
@@ -99,77 +102,81 @@ export async function GET(_request: Request, context: RouteContext) {
   return NextResponse.json(payload);
 }
 
+/** A candidate can step back from an application that is still in play. */
+const CAN_WITHDRAW = new Set(["submitted", "under_review", "interview", "offered"]);
+
 export async function PATCH(request: Request, context: RouteContext) {
   const session = await requireSession();
   if (isNextResponse(session)) return session;
 
   const { id } = await context.params;
+  if (!isUuid(id)) return notFound();
   const body = await request.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-  }
-
-  const [app] = await db
-    .select()
-    .from(applications)
-    .where(eq(applications.id, id))
-    .limit(1);
-  if (!app) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  const isOwner = app.userId === session.sub;
-  const isAdmin = session.role === "admin";
-
-  if (!isOwner && !isAdmin) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  if (!parsed.success) return invalid(parsed.error);
 
   const nextStatus = parsed.data.status;
   if (!nextStatus) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  if (isOwner && !isAdmin && nextStatus !== "withdrawn") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const result = await db.transaction(async (tx) => {
+    const [app] = await tx.select().from(applications).where(eq(applications.id, id)).for("update").limit(1);
+    if (!app) return { error: "Not found", status: 404 } as const;
 
-  if (isAdmin) {
-    const admin = await requireAdmin();
-    if (isNextResponse(admin)) return admin;
-  }
+    const isOwner = app.userId === session.sub;
+    const isAdmin = session.role === "admin";
+    if (!isOwner && !isAdmin) return { error: "Forbidden", status: 403 } as const;
 
-  const [updated] = await db
-    .update(applications)
-    .set({ status: nextStatus, updatedAt: new Date() })
-    .where(eq(applications.id, id))
-    .returning();
+    if (isAdmin && !isOwner) {
+      // Withdrawing is the candidate's decision, and a withdrawn application is out of the pipeline.
+      if (nextStatus === "withdrawn") {
+        return { error: "Only the candidate can withdraw an application.", status: 400 } as const;
+      }
+      if (app.status === "withdrawn") {
+        return { error: "The candidate has withdrawn this application.", status: 409 } as const;
+      }
+    } else {
+      if (nextStatus !== "withdrawn") return { error: "Forbidden", status: 403 } as const;
+      if (app.status === "withdrawn") return { app, changed: false } as const;
+      if (!CAN_WITHDRAW.has(app.status)) {
+        return { error: "This application is closed and can no longer be withdrawn.", status: 409 } as const;
+      }
+    }
 
-  await db.insert(applicationStatusEvents).values({
-    applicationId: id,
-    status: nextStatus,
-    note: parsed.data.note ?? (isOwner ? "Withdrawn by applicant" : "Status updated"),
-    actorId: session.sub,
+    if (app.status === nextStatus) return { app, changed: false } as const;
+
+    const [updated] = await tx
+      .update(applications)
+      .set({ status: nextStatus, updatedAt: new Date() })
+      .where(eq(applications.id, id))
+      .returning();
+
+    await tx.insert(applicationStatusEvents).values({
+      applicationId: id,
+      status: nextStatus,
+      note: parsed.data.note || (isOwner ? "Withdrawn by applicant" : "Status updated"),
+      actorId: session.sub,
+    });
+
+    if (!isOwner) {
+      const [job] = await tx.select({ title: jobs.title }).from(jobs).where(eq(jobs.id, app.jobId)).limit(1);
+      await tx.insert(notifications).values({
+        userId: app.userId,
+        title: "Application update",
+        body: statusMessage(job?.title ?? "Your application", nextStatus),
+        href: `/dashboard/applications/${id}`,
+      });
+    }
+    return { app: updated, changed: true } as const;
   });
 
-  if (isAdmin && app.userId !== session.sub && nextStatus !== app.status) {
-    const [job] = await db
-      .select({ title: jobs.title })
-      .from(jobs)
-      .where(eq(jobs.id, app.jobId))
-      .limit(1);
-    await db.insert(notifications).values({
-      userId: app.userId,
-      title: "Application update",
-      body: statusMessage(job?.title ?? "Your application", nextStatus),
-      href: `/dashboard/applications/${id}`,
-    });
+  if ("error" in result) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
-
   return NextResponse.json({
-    id: updated.id,
-    status: updated.status,
-    updatedAt: updated.updatedAt.toISOString(),
+    id: result.app.id,
+    status: result.app.status,
+    updatedAt: result.app.updatedAt.toISOString(),
   });
 }

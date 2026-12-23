@@ -68,6 +68,8 @@ export type JobDetail = JobListItem & {
   applicationDeadline: string | null;
   status?: JobStatus;
   applicationId?: string | null;
+  /** Published and not past its closing date. Only on a single job's detail. */
+  acceptingApplications?: boolean;
 };
 
 export type ApplicationSummary = {
@@ -99,9 +101,14 @@ export type UserMe = {
   email: string;
   role: UserRole;
   signIn: "password" | "google" | "both";
+  /** Optional features, on only when the server is configured for them. See lib/features.ts. */
+  features: { photoUpload: boolean };
   profile: {
     displayName: string | null;
+    /** Address of the profile photo, or null. Only the owner and recruiters can load it. */
+    photoUrl: string | null;
     headline: string | null;
+    about: string | null;
     phone: string | null;
     neighborhood: string | null;
     languages: string[];
@@ -144,6 +151,7 @@ export type AdminStats = {
     createdAt: string;
     applicantName: string | null;
     applicantEmail: string;
+    photoUrl: string | null;
     jobTitle: string;
     jobSlug: string;
     companyName: string;

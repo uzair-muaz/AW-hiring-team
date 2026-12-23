@@ -20,12 +20,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Avatar } from "@/components/portal";
 import { SideDrawer } from "@/components/side-drawer";
 import { Wordmark } from "@/components/ui";
 import { apiFetch } from "@/lib/api/fetcher";
+import { holdNavigation, leaveTo, releaseNavigation } from "@/lib/auth/boundary";
 import { cn } from "@/lib/cn";
 import { formatRelative } from "@/lib/format";
 import { useMe, useNotifications } from "@/lib/hooks/queries";
@@ -50,23 +52,40 @@ const recruiterLinks: NavItem[] = [
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { data: me } = useMe();
   const { data: inbox } = useNotifications();
   const qc = useQueryClient();
   const [navOpen, setNavOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [signOut, setSignOut] = useState<"idle" | "pending" | "failed" | "done">("idle");
+
+  // The content column is its own scroller, so a new page has to be put back at its top by hand.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   const isAdmin = me?.role === "admin";
   const unread = inbox?.unread ?? 0;
   const name = me?.profile?.displayName || me?.email?.split("@")[0] || "";
 
   async function logout() {
-    await apiFetch("/api/auth/logout", { method: "POST" });
+    if (signOut === "pending" || signOut === "done") return;
+    setSignOut("pending");
+    holdNavigation();
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      releaseNavigation();
+      setSignOut("failed");
+      return;
+    }
+    // Take this account off the page before leaving it, so that a copy the browser keeps for its
+    // Back button holds nothing, then load the sign-in page as a new page.
+    flushSync(() => setSignOut("done"));
     qc.clear();
-    router.push("/login");
-    router.refresh();
+    leaveTo("/login");
   }
 
   async function markRead() {
@@ -92,57 +111,71 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       ]
     : [{ items: candidateLinks }];
 
+  if (signOut === "done") {
+    return (
+      <div className="portal grid min-h-dvh place-items-center bg-dash-bg px-6 text-dash-text">
+        <p role="status" className="text-[14px] font-medium text-dash-muted-strong">
+          Signing you out…
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <Theme appearance="light" accentColor="gold" grayColor="sand" radius="small" panelBackground="solid">
-      <div className="flex min-h-screen flex-col bg-dash-bg text-dash-text md:flex-row">
+    <Theme appearance="light" accentColor="gold" grayColor="gray" radius="small" panelBackground="solid">
+      {/*
+        From a tablet up the portal is an app frame: the sidebar and each page's heading stay where they
+        are and only the content under the heading scrolls. On a phone the page scrolls as a document.
+      */}
+      <div className="portal bg-dash-bg text-dash-text md:grid md:h-dvh md:grid-cols-[248px_minmax(0,1fr)] md:overflow-hidden">
         {/* Phone top bar */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-dash-sidebar px-3 text-porcelain md:hidden">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-dash-border bg-dash-surface px-2 md:hidden">
           <button
             type="button"
             onClick={() => setNavOpen((value) => !value)}
             aria-expanded={navOpen}
             aria-controls="portal-nav"
             aria-label={navOpen ? "Close menu" : "Open menu"}
-            className="inline-flex size-11 items-center justify-center rounded-[4px] text-porcelain hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-champagne"
+            className={iconButton}
           >
             {navOpen ? <X size={20} strokeWidth={1.75} aria-hidden="true" /> : <Menu size={20} strokeWidth={1.75} aria-hidden="true" />}
           </button>
-          <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-porcelain">
+          <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-dash-text">
             <Wordmark />
           </Link>
           <button
             type="button"
             onClick={openInbox}
             aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
-            className="relative inline-flex size-11 items-center justify-center rounded-[4px] text-porcelain hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-champagne"
+            className={cn(iconButton, "relative")}
           >
             <Bell size={19} strokeWidth={1.75} aria-hidden="true" />
-            {unread > 0 ? <span className="absolute right-2 top-2 size-2 rounded-full bg-champagne" /> : null}
+            {unread > 0 ? <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-champagne ring-2 ring-dash-surface" /> : null}
           </button>
         </header>
 
         <aside
           id="portal-nav"
           className={cn(
-            "z-30 w-full flex-col bg-dash-sidebar text-porcelain md:sticky md:top-0 md:flex md:h-screen md:w-[252px] md:shrink-0 md:overflow-y-auto",
+            "z-30 w-full flex-col border-dash-border bg-dash-sidebar md:flex md:h-dvh md:overflow-y-auto md:border-r",
             // On a phone the menu fills the screen under the top bar.
-            navOpen ? "fixed inset-x-0 bottom-0 top-14 flex overflow-y-auto border-t border-line" : "hidden",
+            navOpen ? "fixed inset-x-0 bottom-0 top-14 flex overflow-y-auto" : "hidden",
           )}
         >
-          <div className="hidden px-6 pb-2 pt-7 md:block">
-            <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne">
+          <div className="hidden px-6 pb-3 pt-7 md:block">
+            <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-dash-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-ink">
               <Wordmark />
             </Link>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone">
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-dash-muted">
               {isAdmin ? "Recruitment desk" : "Candidate portal"}
             </p>
           </div>
 
-          <nav aria-label="Portal" className="flex flex-1 flex-col gap-6 px-3 py-5">
+          <nav aria-label="Portal" className="flex flex-1 flex-col gap-6 px-3 py-4">
             {groups.map((group, index) => (
               <div key={group.label ?? index}>
                 {group.label ? (
-                  <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone/80">{group.label}</p>
+                  <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-dash-muted">{group.label}</p>
                 ) : null}
                 <ul className="flex flex-col gap-0.5">
                   {group.items.map((item) => (
@@ -168,27 +201,44 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
 
-          <div className="border-t border-line px-3 py-4">
-            <div className="flex items-center gap-3 px-3">
-              <Avatar name={name} dark />
+          <div className="border-t border-dash-border px-3 py-3">
+            <div className="flex items-center gap-2.5 pl-3">
+              <Avatar name={name} size={32} src={me?.profile?.photoUrl} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-porcelain">{name || "…"}</p>
-                <p className="truncate text-[12px] text-stone">{me?.email}</p>
+                <p className="truncate text-[13px] font-semibold text-dash-text" title={name || undefined}>
+                  {name || "…"}
+                </p>
+                <p className="truncate text-[12px] text-dash-muted-strong" title={me?.email}>
+                  {me?.email}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={logout}
+                disabled={signOut === "pending"}
                 aria-label="Sign out"
                 title="Sign out"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-[4px] text-stone transition-colors hover:bg-white/[0.08] hover:text-porcelain focus-visible:outline-2 focus-visible:outline-champagne"
+                className={cn(iconButton, "disabled:opacity-50")}
               >
                 <LogOut size={17} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
+            {signOut === "failed" ? (
+              <p role="alert" className="mt-2 px-3 text-[12px] leading-snug text-dash-danger">
+                You are still signed in: the sign-out did not go through. Check your connection and try again.
+              </p>
+            ) : null}
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-6 md:px-10 md:pb-24 md:pt-10">{children}</main>
+        <main
+          ref={mainRef}
+          id="portal-main"
+          tabIndex={-1}
+          className="relative min-w-0 px-4 pb-16 outline-none sm:px-6 overflow-x-clip md:h-dvh md:overflow-y-auto md:overscroll-contain md:px-10 md:pb-20"
+        >
+          {children}
+        </main>
       </div>
 
       <SideDrawer
@@ -241,7 +291,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 }
 
 const navRow =
-  "group relative flex min-h-10 items-center gap-3 rounded-[4px] px-3 text-[14px] font-medium text-stone transition-colors hover:bg-white/[0.06] hover:text-porcelain focus-visible:outline-2 focus-visible:outline-champagne max-md:min-h-11 max-md:text-[15px]";
+  "group relative flex min-h-10 items-center gap-3 rounded-[4px] px-3 text-[14px] font-medium text-dash-muted-strong transition-colors hover:bg-dash-active hover:text-dash-text focus-visible:outline-2 focus-visible:outline-champagne-ink max-md:min-h-12 max-md:text-[15px]";
+
+const iconButton =
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-[4px] text-dash-muted-strong transition-colors hover:bg-dash-active hover:text-dash-text focus-visible:outline-2 focus-visible:outline-champagne-ink max-md:size-11";
 
 function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate: () => void }) {
   const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -253,11 +306,10 @@ function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: stri
       aria-current={active ? "page" : undefined}
       className={cn(
         navRow,
-        active &&
-          "bg-white/[0.08] font-semibold text-porcelain before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-champagne",
+        active && "bg-dash-active font-semibold text-dash-text",
       )}
     >
-      <Icon size={17} strokeWidth={1.6} aria-hidden="true" className={cn("shrink-0", active && "text-champagne")} />
+      <Icon size={17} strokeWidth={1.6} aria-hidden="true" className={cn("shrink-0", active && "text-champagne-ink")} />
       {item.label}
     </Link>
   );

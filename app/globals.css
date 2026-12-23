@@ -20,27 +20,34 @@
   --color-porcelain: #eeece6;
   --color-stone: #aaa69e;
 
-  /* Portal */
-  --color-dash-bg: #f3f2ef;
+  /*
+   * Portal: white surfaces on a soft neutral ground. The greys carry the same faint warmth as the
+   * marketing palette (never a blue cast, never beige), so champagne and the photographs sit with them.
+   * Ink is the brand charcoal. Champagne is an accent only: the current step, a count, a link.
+   */
+  --color-dash-bg: #f7f7f6;
   --color-dash-surface: #ffffff;
-  --color-dash-text: #22211f;
-  --color-dash-muted: #77746e;
-  /* Secondary text set straight on the warm-grey background, where dash-muted falls just short of 4.5:1. */
-  --color-dash-muted-strong: #6b6862;
-  --color-dash-border: #e4e1db;
-  --color-dash-sidebar: #171715;
-  --color-dash-active: #eae5da;
+  --color-dash-text: #1b1b19;
+  /* A primary button under the pointer. */
+  --color-dash-text-hover: #33322e;
+  --color-dash-muted: #706f6a;
+  /* Secondary text set straight on the grey ground, where dash-muted has less room above 4.5:1. */
+  --color-dash-muted-strong: #5c5b56;
+  --color-dash-border: #e7e6e3;
+  --color-dash-sidebar: #ffffff;
+  /* The current navigation row, a selected option. */
+  --color-dash-active: #f1f0ee;
   /* Edge of a form field: dark enough (3:1 on white) to show where the field is. */
-  --color-dash-field: #8f8c86;
+  --color-dash-field: #8a8984;
   /* Destructive actions and error text. */
-  --color-dash-danger: #a3392f;
+  --color-dash-danger: #b3342a;
   /* Edge of a button or a chip: quieter than a field, clearer than a divider. */
-  --color-dash-line: #d3cfc6;
+  --color-dash-line: #d6d5d1;
   /* Row hover and the quietest fill. */
-  --color-dash-wash: #f8f7f4;
+  --color-dash-wash: #fafaf9;
   /* Status tones, each dark enough to read as text on white and on its own 10% tint. */
-  --color-dash-success: #2c6a4c;
-  --color-dash-info: #3a5878;
+  --color-dash-success: #23684a;
+  --color-dash-info: #2f5687;
   --color-dash-warn: #8a5a1b;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -56,6 +63,33 @@ body {
   background: var(--color-midnight);
   color: var(--color-porcelain);
   font-family: var(--font-body);
+}
+
+/* The portal and the sign-in screens are light all the way to the window edge, scrollbar included. */
+html:has(.portal) {
+  background: var(--color-dash-bg);
+  color-scheme: light;
+  scrollbar-color: var(--color-dash-line) transparent;
+}
+html:has(.portal) body {
+  background: var(--color-dash-bg);
+  color: var(--color-dash-text);
+}
+
+/* Sign-in and registration: one entrance, a slow drift on the photograph, the plane along its route. */
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes auth-drift {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.1) translate3d(-1%, -1.5%, 0); }
+}
+@keyframes auth-fly {
+  0% { left: 2%; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 98%; opacity: 0; }
 }
 
 /* ───────── Marketing site. Everything below is scoped to the .mkt wrapper. ───────── */
@@ -107,6 +141,19 @@ html:has(.mkt) {
 .mkt .t-display-md { font-size: clamp(2.125rem, 3.5vw, 3.25rem); line-height: 1.04; }
 .mkt .t-display-sm { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
 .mkt .t-lead { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.65; }
+/* Running text of the legal pages, set on porcelain. */
+.mkt .legal-prose p,
+.mkt .legal-prose li { font-size: 1.0625rem; line-height: 1.72; color: color-mix(in srgb, var(--color-midnight) 84%, transparent); }
+.mkt .legal-prose p + p,
+.mkt .legal-prose p + ul,
+.mkt .legal-prose ul + p { margin-top: 1rem; }
+.mkt .legal-prose ul { display: grid; gap: 0.55rem; padding-left: 1.25rem; list-style: none; }
+.mkt .legal-prose li { position: relative; }
+.mkt .legal-prose li::before { content: ""; position: absolute; left: -1.25rem; top: 0.82em; width: 0.5rem; height: 1px; background: var(--color-champagne-ink); }
+.mkt .legal-prose strong { font-weight: 600; color: var(--color-midnight); }
+.mkt .legal-prose a { color: var(--color-midnight); text-decoration: underline; text-decoration-color: var(--color-champagne-ink); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+.mkt .legal-prose a:hover { text-decoration-thickness: 2px; }
+.mkt .legal-prose :focus-visible { outline-color: var(--color-midnight); }
 /* Small tracked capitals: labels, table heads, button text. */
 .mkt .t-label { font-size: 0.75rem; font-weight: 600; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase; }
 /* The one italic: a single word or phrase per page section at most. */

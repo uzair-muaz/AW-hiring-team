@@ -2,18 +2,16 @@
 
 import { AdminGate } from "@/components/admin-gate";
 import { CandidateDrawer } from "@/components/candidate-drawer";
-import { APPLICATION_TONE, Avatar, JobStatusBadge, Notice, Page, PageHeader, SkeletonRows } from "@/components/portal";
+import { PipelineHeader } from "@/components/pipeline-header";
+import { APPLICATION_TONE, Avatar, Notice, Page, PageHeader, PageHeaderSkeleton, SkeletonRows } from "@/components/portal";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_ORDER } from "@/lib/application-status";
 import { apiFetch } from "@/lib/api/fetcher";
 import { cn } from "@/lib/cn";
-import { formatAgo, formatLocation } from "@/lib/format";
+import { formatAgo } from "@/lib/format";
 import { useAdminApplications, useJobDetail, type AdminApplication } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { ApplicationStatus } from "@/lib/types/api";
-import { Button } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
-import { Download } from "lucide-react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
@@ -29,11 +27,22 @@ const EDGE: Record<string, string> = {
 
 export default function BoardPage() {
   return (
-    <AdminGate>
-      <Suspense fallback={null}>
+    <AdminGate fallback={<Loading />}>
+      <Suspense fallback={<Loading />}>
         <Board />
       </Suspense>
     </AdminGate>
+  );
+}
+
+function Loading() {
+  return (
+    <Page>
+      <PageHeaderSkeleton label="Pipeline" back={{ href: "/dashboard/admin/jobs", label: "Jobs & pipelines" }} detail buttons={2} />
+      <div className="rounded-md border border-dash-border bg-dash-surface">
+        <SkeletonRows rows={4} label="Loading pipeline" />
+      </div>
+    </Page>
   );
 }
 
@@ -51,12 +60,13 @@ function Board() {
   const selected = rows.find((row) => row.id === openId) ?? null;
   const withdrawn = rows.filter((row) => row.status === "withdrawn");
 
-  async function move(id: string, status: ApplicationStatus) {
+  /** The message is the line the candidate reads in their history. A drag has none, so it gets a plain one. */
+  async function move(id: string, status: ApplicationStatus, message?: string) {
     const row = rows.find((item) => item.id === id);
     if (!row || row.status === status) return;
     await apiFetch(`/api/applications/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ status, note: `Moved to ${APPLICATION_STATUS_LABEL[status]}` }),
+      body: JSON.stringify({ status, note: message || `Moved to ${APPLICATION_STATUS_LABEL[status]}` }),
     });
     await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
   }
@@ -67,18 +77,12 @@ function Board() {
       await move(id, status);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not move the application.");
+      // The board on screen was out of date (the candidate may have withdrawn); fetch it again.
+      await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
     }
   }
 
-  if (job.isLoading) {
-    return (
-      <Page>
-        <div className="rounded-md border border-dash-border bg-dash-surface">
-          <SkeletonRows rows={4} label="Loading pipeline" />
-        </div>
-      </Page>
-    );
-  }
+  if (job.isLoading) return <Loading />;
   if (!job.data?.job) {
     return (
       <Page narrow>
@@ -92,32 +96,12 @@ function Board() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px]">
-      <PageHeader
-        title={info.title}
-        description={`${info.companyName} · ${formatLocation(info)} · ${info.headcount} ${info.headcount === 1 ? "position" : "positions"}`}
-        back={{ href: "/dashboard/admin/jobs", label: "Jobs & pipelines" }}
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href={`/dashboard/admin/jobs/${info.slug}/applications`}>View as a list</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <a href={`/api/admin/applications/export?jobId=${info.id}`}>
-                <Download size={15} strokeWidth={1.75} aria-hidden="true" />
-                Export CSV
-              </a>
-            </Button>
-          </>
-        }
-      >
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <JobStatusBadge status={info.status ?? "draft"} />
-          <span className="text-[13px] text-dash-muted-strong">
-            {rows.length - withdrawn.length} {rows.length - withdrawn.length === 1 ? "applicant" : "applicants"}
-            {withdrawn.length > 0 ? ` · ${withdrawn.length} withdrawn` : ""}
-          </span>
-        </div>
-      </PageHeader>
+      <PipelineHeader
+        job={info}
+        view="board"
+        applicants={applications.isLoading ? undefined : rows.length - withdrawn.length}
+        withdrawn={withdrawn.length}
+      />
 
       {error ? (
         <Notice tone="danger" className="mb-4">
@@ -126,7 +110,7 @@ function Board() {
       ) : null}
 
       <p className="mb-3 text-[13px] text-dash-muted-strong">
-        Drag a card to another stage, or open it to change the stage, read the answers and add notes.
+        Drag a card to move a person. Open a card to move them with a message, read their answers and add notes.
       </p>
 
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
@@ -148,7 +132,7 @@ function Board() {
                   if (id) drop(id, status);
                 }}
                 className={cn(
-                  "flex min-h-[320px] flex-col rounded-md border bg-[#ebe9e4] transition-colors",
+                  "flex min-h-[320px] flex-col rounded-md border bg-dash-active transition-colors",
                   over === status ? "border-champagne-ink" : "border-transparent",
                 )}
               >
@@ -212,7 +196,7 @@ function CandidateCard({ row, onOpen }: { row: AdminApplication; onOpen: () => v
       className="flex w-full cursor-grab flex-col gap-2 rounded-[5px] border border-dash-border bg-dash-surface p-3 text-left shadow-[0_1px_0_rgb(16_16_15/0.04)] transition-[border-color,box-shadow] hover:border-dash-field focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-champagne-ink active:cursor-grabbing"
     >
       <span className="flex items-center gap-2.5">
-        <Avatar name={name} size={30} />
+        <Avatar name={name} size={30} src={row.photoUrl} />
         <span className="min-w-0">
           <span className="block truncate text-[14px] font-semibold leading-tight text-dash-text">{name}</span>
           <span className="block truncate text-[12.5px] text-dash-muted-strong">{from || row.applicantEmail}</span>

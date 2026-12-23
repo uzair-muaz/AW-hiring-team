@@ -27,12 +27,12 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	params := search.Params{
 		UserID:         sess.UserID,
-		Query:          q.Get("q"),
-		Category:       q.Get("category"),
+		Query:          cleanQuery(q.Get("q")),
+		Category:       clip(q.Get("category"), 120),
 		WorkMode:       q.Get("workMode"),
 		EmploymentType: q.Get("employmentType"),
 		RemoteOnly:     q.Get("remoteOnly") == "true" || q.Get("remoteOnly") == "1",
-		Shift:          q.Get("shift"),
+		Shift:          clip(q.Get("shift"), 40),
 		HiringThisWeek: q.Get("hiringThisWeek") == "true" || q.Get("hiringThisWeek") == "1",
 		RadiusKm:       50,
 		Limit:          20,
@@ -53,6 +53,13 @@ func GET(w http.ResponseWriter, r *http.Request) {
 		if f, err := strconv.ParseFloat(v, 64); err == nil {
 			params.RadiusKm = f
 		}
+	}
+	// Settle the page size here, so "is there another page?" below compares against the size really used.
+	if params.Limit <= 0 || params.Limit > 50 {
+		params.Limit = 20
+	}
+	if params.Offset < 0 || params.Offset > 10000 {
+		params.Offset = 0
 	}
 	lat, errLat := search.ParseFloatQuery(q.Get("lat"))
 	lng, errLng := search.ParseFloatQuery(q.Get("lng"))
@@ -91,6 +98,32 @@ func GET(w http.ResponseWriter, r *http.Request) {
 		"jobs":    jobs,
 		"hasMore": len(jobs) == params.Limit,
 	})
+}
+
+// cleanQuery makes a typed search safe to hand to the database: no control characters (Postgres
+// refuses a NUL byte), no LIKE wildcards (a lone "%" would match every role), at most 120 characters.
+func cleanQuery(raw string) string {
+	var b strings.Builder
+	for _, r := range raw {
+		switch {
+		case r == '%' || r == '_' || r == '\\':
+			b.WriteRune(' ')
+		case r < 0x20 || r == 0x7f:
+			b.WriteRune(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return clip(strings.Join(strings.Fields(b.String()), " "), 120)
+}
+
+func clip(value string, max int) string {
+	value = strings.ToValidUTF8(strings.ReplaceAll(value, "\x00", ""), "")
+	runes := []rune(value)
+	if len(runes) > max {
+		return string(runes[:max])
+	}
+	return value
 }
 
 func logSearchEvent(pool *pgxpool.Pool, userID string, params search.Params, count int) {

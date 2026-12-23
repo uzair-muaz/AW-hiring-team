@@ -11,7 +11,12 @@ const PUBLIC_PATHS = new Set([
   "/api/health",
 ]);
 
-export function middleware(request: NextRequest) {
+/**
+ * Runs before the portal's pages and the API. It only checks that a session cookie is present:
+ * signed-out visitors go to the sign-in page (and come back afterwards), signed-out API calls
+ * get a 401. The session itself, and the recruiter role, are verified in the route handlers.
+ */
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -39,12 +44,8 @@ export function middleware(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const login = new URL("/login", request.url);
-    login.searchParams.set("next", pathname);
+    login.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(login);
-  }
-
-  if (pathname.startsWith("/dashboard/admin")) {
-    // Role enforced in layouts/API; lightweight cookie presence check only here.
   }
 
   return NextResponse.next();

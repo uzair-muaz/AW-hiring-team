@@ -44,11 +44,36 @@ export const socials: Array<{ name: SocialName; label: string; href: string }> =
   { name: "whatsapp", label: "WhatsApp", href: "#contact" },
 ];
 
-/** PLACEHOLDER: the legal pages do not exist yet. */
 export const legalLinks = [
-  { label: "Privacy Policy", href: "#contact" },
-  { label: "Terms & Conditions", href: "#contact" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms & Conditions", href: "/terms" },
 ];
+
+/**
+ * PLACEHOLDER: the facts the legal pages need from the business. While a value is null the pages
+ * print a visible "to be confirmed" note in its place, so nothing is invented. Fill these in and
+ * have both pages reviewed by a lawyer before launch.
+ */
+export const legal: {
+  entity: string | null;
+  address: string | null;
+  governingLaw: string | null;
+  minimumAge: number | null;
+  /** Shown as "Last updated" on both pages. Change it whenever the text changes. */
+  updated: string;
+} = {
+  entity: null,
+  address: null,
+  governingLaw: null,
+  minimumAge: null,
+  updated: "21 December 2026",
+};
+
+/**
+ * Search engines. Off until launch: every page carries a noindex tag and robots.txt turns crawlers
+ * away. To switch it on, set SITE_INDEXING=on in the environment and rebuild.
+ */
+export const indexing = process.env.SITE_INDEXING === "on";
 
 /** PLACEHOLDER: replace with the real licence and registration statement. */
 export const licenceNote = "Licence and registration details to be added.";

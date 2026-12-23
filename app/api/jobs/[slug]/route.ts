@@ -1,38 +1,12 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { and, eq, or } from "drizzle-orm";
+import { and, count, eq, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import {
-  applications,
-  jobViews,
-  jobs,
-  savedJobs,
-} from "@/lib/db/schema";
+import { applications, jobQuestions, jobViews, jobs, savedJobs } from "@/lib/db/schema";
 import { requireAdmin, requireSession, isNextResponse } from "@/lib/auth/guards";
 import { notifySavedSearches } from "@/lib/jobs/alerts";
 import { toJobDetail } from "@/lib/jobs/serialize";
-import { jobShapeSchema } from "@/lib/jobs/write-schema";
-
-const patchSchema = z.object({
-  title: z.string().min(3).optional(),
-  description: z.string().min(10).optional(),
-  requirements: z.string().optional(),
-  companyName: z.string().optional(),
-  category: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  city: z.string().nullable().optional(),
-  region: z.string().nullable().optional(),
-  lat: z.number().nullable().optional(),
-  lng: z.number().nullable().optional(),
-  workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
-  employmentType: z
-    .enum(["full_time", "part_time", "contract", "internship"])
-    .optional(),
-  salaryMin: z.number().int().nullable().optional(),
-  salaryMax: z.number().int().nullable().optional(),
-  ...jobShapeSchema,
-  status: z.enum(["draft", "published", "closed", "archived"]).optional(),
-});
+import { jobProblem, patchJobSchema } from "@/lib/jobs/write-schema";
+import { invalid } from "@/lib/api/respond";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -79,6 +53,8 @@ export async function GET(_request: Request, context: RouteContext) {
     job: {
       ...toJobDetail(job, { saved: !!saved, applied: !!applied }),
       applicationId: applied?.id ?? null,
+      acceptingApplications:
+        job.status === "published" && (!job.applicationDeadline || job.applicationDeadline.getTime() >= Date.now()),
     },
   });
 }
@@ -101,37 +77,75 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const { slug } = await context.params;
   const body = await request.json().catch(() => null);
-  const parsed = patchSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-  }
+  const parsed = patchJobSchema.safeParse(body);
+  if (!parsed.success) return invalid(parsed.error);
 
-  const [existing] = await db
-    .select()
-    .from(jobs)
-    .where(eq(jobs.slug, slug))
-    .limit(1);
+  const [existing] = await db.select().from(jobs).where(eq(jobs.slug, slug)).limit(1);
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const data = parsed.data;
-  const updates: Partial<typeof jobs.$inferInsert> = {
-    ...data,
-    updatedAt: new Date(),
-  };
+  const { questions, applicationDeadline, ...fields } = parsed.data;
+  const updates: Partial<typeof jobs.$inferInsert> = { ...fields, updatedAt: new Date() };
+  if (applicationDeadline !== undefined) {
+    updates.applicationDeadline = applicationDeadline ? new Date(applicationDeadline) : null;
+  }
 
-  if (data.status === "published" && !existing.publishedAt) {
+  // Judge the job as it will be once this change is applied, not the change on its own.
+  const problem = jobProblem({
+    salaryMin: fields.salaryMin !== undefined ? fields.salaryMin : existing.salaryMin,
+    salaryMax: fields.salaryMax !== undefined ? fields.salaryMax : existing.salaryMax,
+    status: fields.status ?? existing.status,
+    applicationDeadline: updates.applicationDeadline !== undefined ? updates.applicationDeadline : existing.applicationDeadline,
+  });
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+
+  if (fields.status === "published" && !existing.publishedAt) {
     updates.publishedAt = new Date();
   }
 
-  const [job] = await db
-    .update(jobs)
-    .set(updates)
-    .where(eq(jobs.id, existing.id))
-    .returning();
+  const result = await db.transaction(async (tx) => {
+    if (questions) {
+      const current = await tx
+        .select({ prompt: jobQuestions.prompt })
+        .from(jobQuestions)
+        .where(eq(jobQuestions.jobId, existing.id))
+        .orderBy(jobQuestions.position);
+      const changed =
+        current.length !== questions.length || current.some((question, index) => question.prompt !== questions[index].prompt);
+      if (changed) {
+        // Answers already given point at the questions as they were asked.
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(applications)
+          .where(and(eq(applications.jobId, existing.id), ne(applications.status, "withdrawn")));
+        if (total > 0) {
+          return { error: "Screening questions cannot change once candidates have applied. Duplicate the job to ask different ones." } as const;
+        }
+        await tx.delete(jobQuestions).where(eq(jobQuestions.jobId, existing.id));
+        if (questions.length > 0) {
+          await tx.insert(jobQuestions).values(
+            questions.map((question, index) => ({
+              jobId: existing.id,
+              prompt: question.prompt,
+              required: question.required ?? true,
+              position: index,
+            })),
+          );
+        }
+      }
+    }
+    const [job] = await tx.update(jobs).set(updates).where(eq(jobs.id, existing.id)).returning();
+    return { job } as const;
+  });
 
-  if (existing.status !== "published" && job.status === "published") {
+  if ("error" in result) {
+    return NextResponse.json({ error: result.error }, { status: 409 });
+  }
+  const { job } = result;
+
+  // Job alerts go out the first time a role is published, not each time it is reopened.
+  if (!existing.publishedAt && job.status === "published") {
     await notifySavedSearches(job);
   }
 

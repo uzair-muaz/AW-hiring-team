@@ -2,7 +2,7 @@
 
 import { ApplicationStages, ApplicationTimeline } from "@/components/application-timeline";
 import { ConfirmDrawer } from "@/components/confirm-drawer";
-import { Facts, Notice, Page, PageHeader, Panel, SkeletonRows, StatusBadge } from "@/components/portal";
+import { Facts, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SkeletonRows, StatusBadge } from "@/components/portal";
 import { apiFetch } from "@/lib/api/fetcher";
 import { formatDate, formatRelative } from "@/lib/format";
 import { useApplicationDetail, useMe } from "@/lib/hooks/queries";
@@ -22,8 +22,15 @@ export default function ApplicationDetailPage() {
 }
 
 function Loading() {
+  const { data: me } = useMe();
   return (
     <Page>
+      <PageHeaderSkeleton
+        label="Your application"
+        back={me?.role === "admin" ? { href: "/dashboard/admin/jobs", label: "Jobs & pipelines" } : { href: "/dashboard/applications", label: "Applications" }}
+        detail
+        buttons={1}
+      />
       <Panel flush>
         <SkeletonRows rows={3} label="Loading application" />
       </Panel>
@@ -63,7 +70,7 @@ function ApplicationTracker() {
   }
 
   const isAdmin = me?.role === "admin";
-  const canWithdraw = !isAdmin && !["withdrawn", "rejected", "offered"].includes(data.status);
+  const canWithdraw = !isAdmin && ["submitted", "under_review", "interview", "offered"].includes(data.status);
   const closed = data.status === "rejected" || data.status === "withdrawn";
 
   return (
@@ -142,7 +149,7 @@ function ApplicationTracker() {
                 Withdraw application
               </Button>
               <p className="mt-2 text-[12.5px] leading-relaxed text-dash-muted-strong">
-                Withdraw if you are no longer available for this role.
+                {data.status === "offered" ? "Withdraw if you have decided not to take this offer." : "Withdraw if you are no longer available for this role."}
               </p>
             </div>
           ) : null}

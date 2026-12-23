@@ -34,7 +34,7 @@ export default function ApplicationsPage() {
       ) : (
         <Panel flush>
           <div className={table.wrap}>
-            <table className={table.root}>
+            <table className={table.root} data-stack="narrow" style={{ "--pt-action": "46px" } as React.CSSProperties}>
               <thead>
                 <tr>
                   <th scope="col" className={table.th}>Role</th>
@@ -49,10 +49,10 @@ export default function ApplicationsPage() {
               <tbody>
                 {applications.map((application) => (
                   <tr key={application.id} className={table.row}>
-                    <td className={table.td}>
+                    <td className={table.td} data-cell="main">
                       <Link
                         href={`/dashboard/applications/${application.id}`}
-                        className="font-semibold text-dash-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-ink"
+                        className="pt-open font-semibold text-dash-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-ink"
                       >
                         {application.job.title}
                       </Link>
@@ -63,9 +63,13 @@ export default function ApplicationsPage() {
                     <td className={table.td}>
                       <StatusBadge status={application.status} />
                     </td>
-                    <td className={`${table.td} whitespace-nowrap text-dash-muted-strong`}>{formatDate(application.createdAt)}</td>
-                    <td className={`${table.td} whitespace-nowrap text-dash-muted-strong`}>{formatRelative(application.updatedAt)}</td>
-                    <td className={`${table.td} w-10 text-right`}>
+                    <td className={`${table.td} whitespace-nowrap text-dash-muted-strong`} data-label="Applied">
+                      {formatDate(application.createdAt)}
+                    </td>
+                    <td className={`${table.td} whitespace-nowrap text-dash-muted-strong`} data-label="Last update">
+                      {formatRelative(application.updatedAt)}
+                    </td>
+                    <td className={`${table.td} w-10 text-right`} data-cell="action">
                       <Link
                         href={`/dashboard/applications/${application.id}`}
                         aria-label={`Open ${application.job.title}`}

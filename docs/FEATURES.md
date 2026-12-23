@@ -1,68 +1,113 @@
 # Feature list
 
-Status is updated as work ships. **Done** means it is in the app now. **Planned** means it is scheduled in [RELEASES.md](RELEASES.md).
+What the AW-TEAM site and portal do today. Every line was checked against the code on 21 December 2026.
 
-## Build next
+- **Live**: in the app now.
+- **Off**: built, and hidden until its settings are added.
+- **Not built**: not in the app. The number is its place in the [build order](RELEASES.md#the-build-order).
 
-New jobs can be shift work with hourly pay. Older seeded roles still show yearly pay until they are edited. Phone and SMS sign-in are deferred.
+What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click-by-click tour for the client is the [demo guide](client-demo-guide/index.html).
 
-1. **Public featured roles (Release 2 remainder).** The marketing page is live. It still needs three doors and live featured jobs an admin can choose.
-2. **Floor recruiting without texts (Release 5).** Two or three interview slots and a paid trial, shown in the app. Morning-of SMS waits until a text provider exists.
-3. **Rank by distance and a real license check (Release 7).** Shift overlap already nudges the list. Distance still needs a site pin, and a ticket is still a note.
+## Public website
 
-## Shipped
-
-| Feature | Who | Status |
+| Feature | Status | Notes |
 | --- | --- | --- |
-| Public AW-TEAM landing and an authenticated dashboard | Everyone | Done |
-| Email and password sign-in, admin and user roles | Everyone | Done |
-| Google sign-in, including linking an existing email | Everyone | Done |
-| Profile phone, neighborhood, languages, and workable shifts | Candidate | Done |
-| Job pay unit, shift, site, neighborhood, headcount, hours, license note, hiring this week | Admin | Done |
-| Create and edit a job in a side drawer | Admin | Done |
-| Short apply in a side drawer: phone, neighborhood, shifts | Candidate | Done |
-| Search by shift and hiring this week; shift overlap lifts a match | Candidate | Done |
-| Profile, location, skills, work-mode preferences | Candidate | Done |
-| Ranked job search (Go) with paging | Candidate | Done |
-| Match reasons on results (category, mode, distance, title, freshness) | Candidate | Done |
-| Recommendations from views and preferences | Candidate | Done |
-| Save a search and get an inbox note when a new job matches | Candidate | Done |
-| Save and delete jobs, with a confirmation dialog | Candidate | Done |
-| Apply with a note and screening answers | Candidate | Done |
-| Application tracker and status timeline | Candidate | Done |
-| Withdraw an application, with a confirmation dialog | Candidate | Done |
-| Similar jobs on the job page | Candidate | Done |
-| Apply-by date on the job page | Candidate | Done |
-| Create, edit, preview, duplicate, publish, close, and delete jobs | Admin | Done |
-| Screening questions on new jobs | Admin | Done |
-| Kanban board with drag between stages | Admin | Done |
-| Private recruiter notes on the board | Admin | Done |
-| CSV export of applicants | Admin | Done |
-| In-app inbox for applications and saved-search matches | Everyone | Done |
-| Phone layout with a menu | Everyone | Done |
-| Delete actions open a custom confirmation dialog | Everyone | Done |
+| Landing page: hero, about, network map, six sectors, how the portal works, the four-step journey, employers, commitments, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
+| Links into the portal ("Create your profile", "Sign in") | Live | |
+| Candidate stories | Off | The section appears when real stories are added to `stories` in `lib/site.ts`. None are invented |
+| Live vacancies on the landing page | Off | Set `LANDING_JOBS=on` once the portal holds real roles. Until then the section invites people to register |
+| Privacy policy and terms | Live, as drafts | Not reviewed by a lawyer. Facts only the business knows print as "To be confirmed" |
+| Hidden from search engines | Live | Every page says `noindex` and `/robots.txt` turns crawlers away, until `SITE_INDEXING=on` |
+| Page-not-found and error pages | Live | |
+| Public page for each job, with a link to share | Not built | Later |
 
-New jobs are written as shift work. Older seeded roles still show yearly pay until they are edited.
+## Accounts and sign-in
 
-## Not in this release
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Register with a name, an email address and a password | Live | Everyone who registers is a candidate |
+| The recruiter account | Live | The one email address named in `INITIAL_ADMIN_EMAIL` becomes the recruiter when it registers |
+| Sign in and sign out | Live | A session lasts 7 days. Each is a full page load, so nothing one person typed is left on the page for the next person on a shared computer |
+| A session that ends while a page is open | Live | The next request sends the person to the sign-in page and brings them back to the same page afterwards |
+| Change the password from the profile page | Live | At least 8 characters |
+| Limit on sign-in attempts and on new accounts | Live | 8 failed sign-ins per email and network address in 10 minutes; 40 new accounts per address an hour |
+| Sign in with Google | Off | Needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| Password reset by email | Not built · 1 | The app has no email provider. The sign-in page tells people to write to the contact address |
+| Check that an email address belongs to the person | Not built · 1 | |
+| A second recruiter account, by invitation | Not built · 8 | |
+| Delete my account, download my data | Not built · 5 | Today a person writes to the contact address |
+| Sign in with a phone number | Not built | Later; to be decided |
 
-| Feature | Release |
-| --- | --- |
-| Featured hospitality, driving, and site-work jobs on the landing page | 2 |
-| Featured jobs with hourly pay, shift, and neighborhood | 2 |
-| Ticket photos and a license check that blocks a slot | 4 |
-| Phone signup, SMS reset, ticket photos | 4 |
-| Same-day slots, text confirm, paid trial, walk-in on the same queue | 5 |
-| Near-me public jobs and shift, pay, and license filters | 6 |
-| Rank by distance, shift, ticket, and start window | 7 |
-| Referrals, recruiter invites | 8 |
-| Pool search by ticket, shift, language, and radius | 9 |
-| Clients with many sites, confidential openings | 10 |
-| SMS updates and a short application thread | 11 |
-| Start-date offer and placement against a site | 12 |
-| Site-manager shortlist | 13 |
-| Fill rate by site and shift, placement fees | 14 |
-| Map, careers list, QR poster | 15 |
-| Next offer goes to people who already showed up | 16 |
-| Second language on a job, one role across many sites | 17 |
-| Consent, session revoke, health checks, core tests | 18 |
+## Candidate portal
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Home | Live | Recommended roles, the latest applications, a summary of the profile |
+| Find jobs | Live | Search by word; filter by sector, by shift, and "only roles hiring this week" |
+| Why a role is shown | Live | Short reasons on a result: "In a sector you chose", "Fits your night availability", "Title matches your search", "No experience required", "New this week" |
+| Recommended roles | Live | Scored from the roles the person viewed, their chosen sectors and shifts, and how new a role is. Roles they applied for are left out. A scoring rule, not an AI model |
+| Job page | Live | Pay, place, shift, hours, contract, number of positions, apply-by date, licence, requirements, similar roles |
+| Save a role for later | Live | |
+| Apply | Live | Opens in a side drawer: phone number, where the person lives, shifts they can work, the employer's questions, an optional note |
+| Applications list | Live | Each application with its stage, the date applied and the last update |
+| Application tracker | Live | The stages, and a history with the newest entry first, including any message the recruiter wrote with a stage change. It checks for updates about once a minute |
+| Withdraw an application | Live | Asks for confirmation |
+| Saved jobs | Live | |
+| Job alerts | Live | Save a search. When a matching role is published, a message arrives in the inbox. Up to 20 alerts |
+| Inbox | Live | Stage changes and alert matches, with an unread count and "Mark all as read" |
+| Profile | Live | About you, where you live, languages, skills, years of experience, sectors, shifts, expected monthly pay |
+| Profile photo | Off | Needs file storage: the four `R2_*` values, or `UPLOADS_DIR` |
+| Upload a CV, a passport copy and certificates | Not built · 6 | |
+| Updates on WhatsApp or by SMS | Not built · 7 | |
+| Updates by email | Not built · 1 | |
+| Swahili and French | Not built · 9 | The portal is in English |
+
+## Recruiter portal
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Overview | Live | Open positions, applications this week, people at interview, offers made; applications by stage; the latest applications; the busiest pipelines |
+| Jobs & pipelines | Live | Every job, filtered by All, Published, Draft or Closed |
+| Post and edit a job | Live | In a side drawer: title, employer, sector, description, requirements, city, area, workplace, shift, hours a week, contract, positions, closing date, pay and currency, licence, "hiring this week", "no experience needed" |
+| Questions for applicants | Live | Up to 8 per job. Locked once the job has applicants |
+| Publish, close, reopen | Live | |
+| Duplicate a job as a draft | Live | |
+| Delete a job | Live | Asks for confirmation. Removes the job and every application to it |
+| View a job as a candidate | Live | |
+| Pipeline board | Live | Columns for Submitted, Under review, Interview, Offered and Not selected. Drag a card to move a person |
+| Applicants as a list | Live | The same pipeline as a table, with a stage menu on each row. One switch moves between board and list |
+| Candidate details | Live | In a side drawer: stage, contact details and background, experience, the candidate's note, answers, private notes |
+| A message to the candidate with a stage change | Live | Changing the stage in a candidate's details asks for confirmation and takes an optional message, such as the time and place of an interview. The candidate reads it in the history of their application. Dragging a card, or the stage menu in the list, moves the person at once without a message |
+| Private recruiter notes | Live | Candidates never see them |
+| Export a job's applicants as CSV | Live | Name, email, phone, where they live, stage, date applied, note, answers |
+| Inbox | Live | A message for each new application |
+| Candidate view | Live | A recruiter can open the candidate pages from the sidebar |
+| Open a candidate's documents | Not built · 6 | |
+| Search across all candidates | Not built · 8 | Today a recruiter sees the applicants of one job at a time |
+| Interview date, time and place as fields of their own | Not built · 8 | Today they go in the free-text message that goes with a stage change |
+| Employer login | Not built · 10 | |
+
+## Rules the portal follows
+
+- A candidate applies once per role. After withdrawing they can apply again while the role is open.
+- A role stops taking applications when it is closed or its closing date has passed.
+- Only the candidate can withdraw. A recruiter cannot move a withdrawn application.
+- Moving a person to another stage writes the change to the history of their application, with the recruiter's message when there is one, and sends a notice to their inbox.
+- No stage is a promise. The job page says that applying puts a person forward and that the employer makes the selection.
+
+## Platform
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Phone, tablet and desktop layouts | Live | On a phone the sidebar becomes a menu and tables restack into rows |
+| Forms and confirmations in side drawers | Live | |
+| Each page names itself in the browser tab | Live | "Find jobs \| AW-TEAM", "Pipeline \| AW-TEAM" and so on, so tabs, history and bookmarks say which page they are |
+| Loading states that keep the page's frame | Live | While a page waits for its data, the heading band, the way back and the place of the buttons are already drawn, so nothing jumps when the data arrives |
+| The same validation in the form and on the server | Live | Limits are written once, in [`lib/forms/rules.ts`](../lib/forms/rules.ts) |
+| Signed-out visitors kept out of the portal and the API | Live | [`proxy.ts`](../proxy.ts), and every route checks the session and the role itself |
+| Photos stored privately | Live when storage is on | Served only to the person and to recruiters |
+| Health check | Live | `/api/health` says whether the app can reach the database |
+| Demo data | Live | `npm run db:seed`. It refuses a production or remote database |
+| Generated database migrations | Not built · 2 | Tables are created with `db:push`, which is safe only on an empty database |
+| Automated tests in the repository | Not built · 3 | The browser suites used so far were run from outside the repository |
+| Backups and error reports | Not built · 4 | |

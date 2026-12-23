@@ -1,7 +1,28 @@
 # Hiring Agency Job Portal — System Specification
 
+> **This is the original plan, kept for reference. It does not describe the system as built.**
+> It was written before any code, for a general job portal. For the system as it is on 21 December 2026, read:
+>
+> - [README.md](../README.md): how the app is built and run, and what the portal does
+> - [FEATURES.md](FEATURES.md): every feature and whether it is live
+> - [RELEASES.md](RELEASES.md): what is built next, in order
+>
+> Where the product went a different way:
+>
+> | The plan says | What was built |
+> | --- | --- |
+> | A minimal black landing page | The full AW-TEAM marketing site |
+> | Sessions with Auth.js or Lucia, kept in the database | A signed JWT in the `ha_session` cookie, lasting 7 days |
+> | Redis, PostGIS and ranking by distance | PostgreSQL alone. Search ranks by text match, chosen sectors and shifts, viewed roles and how new a role is. The query can also weigh distance, but the profile page has no field for a position, so it plays no part |
+> | Resume upload | Not built. Document upload is item 6 of the build order |
+> | Agency settings, user management, an audit log | Not built |
+> | Email notifications, email verification, password reset | Not built. Item 1 of the build order |
+> | Recruiter pages at `/dashboard/admin/applications` | An overview at `/dashboard/admin` and one pipeline per job under `/dashboard/admin/jobs` |
+>
+> Sections 5 and 6 (search algorithms and database tables) are the furthest from the code. The search is in [`internal/search/search.go`](../internal/search/search.go) and the tables are in [`lib/db/schema.ts`](../lib/db/schema.ts).
+
 **Version:** 0.1  
-**Status:** Planning (implementation follows this document)  
+**Status:** Original plan, superseded  
 **Constraint:** Public landing page stays minimal black; authenticated product lives under `/dashboard` (and related routes).
 
 ---

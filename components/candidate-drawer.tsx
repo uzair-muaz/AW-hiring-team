@@ -1,9 +1,11 @@
 "use client";
 
+import { FormField } from "@/components/form-field";
 import { Avatar, Facts, StatusBadge, Tag } from "@/components/portal";
 import { SideDrawer } from "@/components/side-drawer";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_ORDER } from "@/lib/application-status";
 import { apiFetch } from "@/lib/api/fetcher";
+import { NOTE_MAX } from "@/lib/forms/rules";
 import { SHIFT_LABEL } from "@/lib/forms/schemas";
 import { formatAgo, formatDate } from "@/lib/format";
 import { useRecruiterNotes, type AdminApplication } from "@/lib/hooks/queries";
@@ -16,6 +18,14 @@ import { useState } from "react";
 
 const STAGES = APPLICATION_STATUS_ORDER.filter((status) => status !== "withdrawn");
 
+/** What a recruiter might tell the candidate at each stage, shown as the example in the message box. */
+const MESSAGE_EXAMPLE: Partial<Record<ApplicationStatus, string>> = {
+  under_review: "For example: Your application is with the recruitment team.",
+  interview: "For example: Video interview on Thursday at 10:00, East Africa Time.",
+  offered: "For example: The employer has made an offer. We will call you to go through the terms.",
+  rejected: "For example: The employer is looking for candidates with table service experience.",
+};
+
 /**
  * Everything a recruiter needs on one applicant: contact details, answers, the stage and private notes.
  * Used by the pipeline board and the applications list.
@@ -27,13 +37,13 @@ export function CandidateDrawer({
 }: {
   application: AdminApplication | null;
   onClose: () => void;
-  onMove: (id: string, status: ApplicationStatus) => Promise<void>;
+  /** Moves the application. The message, when given, is the line the candidate reads in their history. */
+  onMove: (id: string, status: ApplicationStatus, message?: string) => Promise<void>;
 }) {
   const qc = useQueryClient();
   const notes = useRecruiterNotes(application?.id);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
-  const [moving, setMoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function addNote() {
@@ -66,7 +76,7 @@ export function CandidateDrawer({
       {application ? (
         <div className="flex flex-col gap-7">
           <div className="flex items-start gap-4">
-            <Avatar name={name} size={48} />
+            <Avatar name={name} size={56} src={application.photoUrl} />
             <div className="min-w-0 flex-1">
               {application.headline ? <p className="text-[14px] leading-relaxed text-dash-text">{application.headline}</p> : null}
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -80,35 +90,7 @@ export function CandidateDrawer({
             {application.status === "withdrawn" ? (
               <p className="text-[14px] text-dash-muted-strong">The candidate withdrew this application.</p>
             ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="w-[220px]">
-                  <Select.Root
-                    value={application.status}
-                    disabled={moving}
-                    onValueChange={async (value) => {
-                      setMoving(true);
-                      setError(null);
-                      try {
-                        await onMove(application.id, value as ApplicationStatus);
-                      } catch (cause) {
-                        setError(cause instanceof Error ? cause.message : "Could not move the application.");
-                      } finally {
-                        setMoving(false);
-                      }
-                    }}
-                  >
-                    <Select.Trigger aria-label="Stage" />
-                    <Select.Content>
-                      {STAGES.map((stage) => (
-                        <Select.Item key={stage} value={stage}>
-                          {APPLICATION_STATUS_LABEL[stage]}
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Root>
-                </div>
-                <p className="text-[12.5px] leading-snug text-dash-muted-strong">The candidate is told in their inbox when the stage changes.</p>
-              </div>
+              <StageControl key={`${application.id}:${application.status}`} application={application} onMove={onMove} />
             )}
           </Block>
 
@@ -133,6 +115,12 @@ export function CandidateDrawer({
             ) : null}
           </Block>
 
+          {application.about ? (
+            <Block title="Experience, in their words">
+              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-dash-text">{application.about}</p>
+            </Block>
+          ) : null}
+
           {application.coverNote ? (
             <Block title="Note from the candidate">
               <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-dash-text">{application.coverNote}</p>
@@ -142,8 +130,8 @@ export function CandidateDrawer({
           {application.answers.length > 0 ? (
             <Block title="Screening answers">
               <dl className="flex flex-col gap-3">
-                {application.answers.map((item) => (
-                  <div key={item.prompt}>
+                {application.answers.map((item, index) => (
+                  <div key={`${index}-${item.prompt}`}>
                     <dt className="text-[13px] text-dash-muted-strong">{item.prompt}</dt>
                     <dd className="mt-0.5 text-[14px] font-medium text-dash-text">{item.answer}</dd>
                   </div>
@@ -172,6 +160,7 @@ export function CandidateDrawer({
                 rows={3}
                 aria-label="Add a note"
                 placeholder="Add a note for the team"
+                maxLength={2000}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
               />
@@ -195,6 +184,105 @@ export function CandidateDrawer({
         </div>
       ) : null}
     </SideDrawer>
+  );
+}
+
+/**
+ * The stage menu. Choosing another stage asks for confirmation, because the change is written to the
+ * candidate's history and sent to their inbox, and it can carry a message: an interview's date and place,
+ * for example. The parent keys this by application and stage, so a finished move starts it afresh.
+ */
+function StageControl({
+  application,
+  onMove,
+}: {
+  application: AdminApplication;
+  onMove: (id: string, status: ApplicationStatus, message?: string) => Promise<void>;
+}) {
+  const qc = useQueryClient();
+  const [next, setNext] = useState<ApplicationStatus | null>(null);
+  const [message, setMessage] = useState("");
+  const [moving, setMoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function cancel() {
+    setNext(null);
+    setMessage("");
+    setError(null);
+  }
+
+  async function confirm() {
+    if (!next) return;
+    setMoving(true);
+    setError(null);
+    try {
+      await onMove(application.id, next, message.trim() || undefined);
+      cancel();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not move the application.");
+      // What is on screen was out of date (the candidate may have withdrawn); fetch it again.
+      await qc.invalidateQueries({ queryKey: queryKeys.admin.all });
+    } finally {
+      setMoving(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="w-[220px]">
+          <Select.Root
+            value={next ?? application.status}
+            disabled={moving}
+            onValueChange={(value) => {
+              if (value === application.status) cancel();
+              else {
+                setNext(value as ApplicationStatus);
+                setError(null);
+              }
+            }}
+          >
+            <Select.Trigger aria-label="Stage" />
+            <Select.Content>
+              {STAGES.map((stage) => (
+                <Select.Item key={stage} value={stage}>
+                  {APPLICATION_STATUS_LABEL[stage]}
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select.Root>
+        </div>
+        <p className="min-w-0 flex-1 basis-[200px] text-[12.5px] leading-snug text-dash-muted-strong">
+          The candidate is told in their inbox when the stage changes.
+        </p>
+      </div>
+      {next ? (
+        <div className="rounded-[5px] border border-dash-border bg-dash-wash p-3.5">
+          <FormField label="Message to the candidate" hint="Optional. They read it in the history of their application.">
+            <TextArea
+              rows={3}
+              maxLength={NOTE_MAX}
+              placeholder={MESSAGE_EXAMPLE[next] ?? "A line for the candidate"}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+          </FormField>
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+            {error ? (
+              <span role="alert" className="mr-auto text-[13px] font-medium text-dash-danger">
+                {error}
+              </span>
+            ) : null}
+            <Button variant="outline" onClick={cancel} disabled={moving}>
+              Cancel
+            </Button>
+            <Button onClick={confirm} disabled={moving}>
+              {moving ? "Moving…" : `Move to ${APPLICATION_STATUS_LABEL[next]}`}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

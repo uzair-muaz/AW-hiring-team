@@ -20,7 +20,7 @@ const share = { url: images.hero.src.src, width: images.hero.src.width, height: 
 
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
-  title,
+  title: { absolute: title },
   description: site.description,
   openGraph: { type: "website", siteName: site.name, title, description: site.description, images: [share] },
   twitter: { card: "summary_large_image", title, description: site.description, images: [share.url] },

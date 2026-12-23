@@ -11,8 +11,9 @@ export async function GET(_request: Request, context: RouteContext) {
   if (isNextResponse(session)) return session;
 
   const { slug } = await context.params;
-  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.slug, slug)).limit(1);
-  if (!job) return NextResponse.json({ questions: [] });
+  const [job] = await db.select({ id: jobs.id, status: jobs.status }).from(jobs).where(eq(jobs.slug, slug)).limit(1);
+  // Candidates only ever see published roles, questions included.
+  if (!job || (session.role !== "admin" && job.status !== "published")) return NextResponse.json({ questions: [] });
 
   const questions = await db
     .select({

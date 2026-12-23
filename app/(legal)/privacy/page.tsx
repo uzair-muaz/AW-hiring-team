@@ -1,0 +1,246 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalDocument, Tbc, type LegalSection } from "@/components/legal/LegalDocument";
+import { contact, legal, site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: `What ${site.name} collects when you use the site and the candidate portal, why, and the choices you have.`,
+};
+
+const mail = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
+
+/**
+ * DRAFT. Every statement below describes what this application does today (see lib/db/schema.ts
+ * and lib/auth). When the product changes, change this page with it.
+ */
+const sections: LegalSection[] = [
+  {
+    id: "who-we-are",
+    title: "Who we are",
+    body: (
+      <>
+        <p>
+          {site.fullName} (“{site.name}”, “we”, “us”) runs this website and the candidate portal. We connect people looking for work with
+          employers, and this policy explains what we do with the information you give us along the way.
+        </p>
+        <p>
+          The company responsible for your information is {legal.entity ?? <Tbc>registered company name</Tbc>}, {legal.address ?? <Tbc>registered address</Tbc>}.
+          You can reach us at {mail}.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "what-we-collect",
+    title: "What we collect",
+    body: (
+      <>
+        <p>We collect only what you give us and what the portal records as you use it.</p>
+        <ul>
+          <li>
+            <strong>Your account.</strong> Your name, your email address and your password. The password is stored as a one-way hash, so
+            nobody here can read it. If you sign in with Google, we receive your name, your email address and Google’s identifier for your
+            account. We never see your Google password.
+          </li>
+          <li>
+            <strong>Your profile.</strong> What you choose to add: phone number, where you live, a headline, a description of your experience,
+            skills, languages, years of experience, the kinds of work, shifts and pay you are looking for, and a photo.
+          </li>
+          <li>
+            <strong>Your applications.</strong> The roles you apply for, your answers to the employer’s questions, the phone number and shifts
+            you give, any note you add, and each change of status.
+          </li>
+          <li>
+            <strong>Your activity in the portal.</strong> The roles you open, the searches you run, the roles you save and the job alerts you
+            set up.
+          </li>
+          <li>
+            <strong>Notes from our recruiters.</strong> A recruiter handling your application may add working notes to it.
+          </li>
+          <li>
+            <strong>Technical information.</strong> Your network address is used for a few minutes to limit repeated sign-in attempts. It is
+            not saved to your account. <Tbc>what the hosting provider logs, and for how long</Tbc>.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "how-we-use-it",
+    title: "How we use it",
+    body: (
+      <>
+        <ul>
+          <li>To create your account and keep it secure.</li>
+          <li>To handle your applications and tell you when their status changes.</li>
+          <li>To put you forward to the employer offering a role you applied for.</li>
+          <li>
+            To suggest roles. Suggestions follow simple rules: the kinds of work and shifts you chose, and roles similar to those you opened
+            recently.
+          </li>
+          <li>To send the notifications and job alerts you see inside the portal.</li>
+          <li>To answer you when you write to us.</li>
+        </ul>
+        <p>
+          People, not software, decide who is put forward and who is hired. The portal makes no automated decision about whether you get a
+          role.
+        </p>
+        <p>
+          <Tbc>the legal grounds for this use under the laws that apply to the business</Tbc>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "who-sees-it",
+    title: "Who sees it",
+    body: (
+      <>
+        <ul>
+          <li>
+            <strong>Our recruiters</strong> see your profile and your applications, including your photo if you added one.
+          </li>
+          <li>
+            <strong>Employers</strong> receive the details of candidates we put forward for their roles. That happens only for roles you
+            applied for.
+          </li>
+          <li>
+            <strong>Service providers</strong> that host the portal and store its files for us. <Tbc>the names of the hosting and storage providers</Tbc>.
+          </li>
+          <li>
+            <strong>Google</strong>, only if you choose to sign in with Google, and only to confirm who you are.
+          </li>
+          <li>
+            <strong>Authorities</strong>, where the law requires it.
+          </li>
+        </ul>
+        <p>Other candidates never see your profile, your photo or your applications. We do not sell your information.</p>
+      </>
+    ),
+  },
+  {
+    id: "other-countries",
+    title: "Information sent to other countries",
+    body: (
+      <>
+        <p>
+          Our work is international by nature. When you apply for a role, your application goes to an employer in the country where that role
+          is based, which will usually be a different country from the one you live in. Every role states its location before you apply.
+        </p>
+        <p>
+          <Tbc>where the portal’s data is hosted, and the safeguards used for transfers</Tbc>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "how-long",
+    title: "How long we keep it",
+    body: (
+      <>
+        <p>
+          We keep your account and its contents for as long as the account is open. You can ask us to close it at any time.
+        </p>
+        <p>
+          <Tbc>how long applications and records are kept after an account is closed, and any period the law requires</Tbc>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "your-choices",
+    title: "Your choices",
+    body: (
+      <>
+        <p>Inside the portal you can, at any time:</p>
+        <ul>
+          <li>change or clear anything on your profile, and replace or remove your photo;</li>
+          <li>change your password;</li>
+          <li>withdraw an application that has not yet reached a final decision;</li>
+          <li>remove saved roles and delete job alerts.</li>
+        </ul>
+        <p>
+          You can also write to {mail} to ask for a copy of the information we hold about you, to have it corrected, or to have your account
+          and its contents deleted. Depending on where you live, the law may give you further rights. We will answer every request.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies",
+    body: (
+      <>
+        <p>This site uses only the cookies it needs to sign you in. There are no advertising cookies and no analytics cookies.</p>
+        <ul>
+          <li>
+            <strong>ha_session</strong> keeps you signed in. It lasts seven days, or until you sign out, and cannot be read by scripts in the
+            page.
+          </li>
+          <li>
+            <strong>ha_google_state</strong> and <strong>ha_google_next</strong> are set only while you sign in with Google. They protect that
+            sign-in and expire after ten minutes.
+          </li>
+        </ul>
+        <p>Because these cookies are essential, the site does not show a cookie banner. If that changes, this page will say so first.</p>
+      </>
+    ),
+  },
+  {
+    id: "security",
+    title: "How we protect it",
+    body: (
+      <>
+        <ul>
+          <li>Passwords are stored only as one-way hashes.</li>
+          <li>Only our recruiters can open candidates’ applications, and each candidate can open only their own.</li>
+          <li>Profile photos are not public files. They are shown only to you and to our recruiters, after sign-in.</li>
+          <li>Repeated failed sign-in attempts are slowed down.</li>
+        </ul>
+        <p>
+          No system is perfectly secure. If you think someone else has used your account, change your password and write to {mail}.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "age",
+    title: "Age",
+    body: (
+      <p>
+        The portal is for adults looking for work.{" "}
+        {legal.minimumAge ? `You must be at least ${legal.minimumAge} years old to register.` : <Tbc>the minimum age to register</Tbc>}
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes to this policy",
+    body: (
+      <p>
+        When this policy changes, the date at the top of the page changes with it. Please read it again from time to time.
+      </p>
+    ),
+  },
+  {
+    id: "contact",
+    title: "Contact",
+    body: (
+      <p>
+        Questions about this policy or about your information: {mail}. The rules for using the portal are in the{" "}
+        <Link href="/terms">Terms &amp; Conditions</Link>.
+      </p>
+    ),
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <LegalDocument
+      title="Privacy Policy"
+      lead="What we collect when you use this site and the candidate portal, why we collect it, who sees it, and the choices you have."
+      sections={sections}
+    />
+  );
+}

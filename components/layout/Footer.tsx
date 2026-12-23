@@ -124,9 +124,9 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-8">
             {legalLinks.map((link) => (
               <li key={link.label}>
-                <a href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13px] text-stone transition-colors duration-200 hover:text-porcelain">
+                <Link href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13px] text-stone transition-colors duration-200 hover:text-porcelain">
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

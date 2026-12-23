@@ -7,7 +7,11 @@
  *   npm run db:seed              adds the demo data to an empty database
  *   npm run db:seed -- --reset   removes all jobs, applications, alerts and the sample accounts, then rebuilds
  *
- * Every account signs in with the password below.
+ * Every account signs in with the password below (or with SEED_PASSWORD, if that is set).
+ *
+ * This is for a local or demo database only. It refuses to run when NODE_ENV is "production" or
+ * when DATABASE_URL points at a machine other than this one, unless ALLOW_DEMO_SEED=yes is set:
+ * `--reset` deletes every job and application, and the accounts share one well-known password.
  */
 import { hashPassword } from "../lib/auth/password";
 import { db } from "../lib/db";
@@ -29,7 +33,7 @@ import {
 } from "../lib/db/schema";
 import { eq, inArray, like } from "drizzle-orm";
 
-const PASSWORD = "password123";
+const PASSWORD = process.env.SEED_PASSWORD?.trim() || "password123";
 const ADMIN_EMAIL = process.env.INITIAL_ADMIN_EMAIL ?? "admin@agency.local";
 const RESET = process.argv.includes("--reset");
 
@@ -628,7 +632,12 @@ type DemoUser = {
   shifts: Shift[];
   pay: [number, number];
   joinedDaysAgo: number;
+  /** "Your experience" on the profile, in the candidate's own words. */
+  about: string;
 };
+
+/** An account that has only just registered: nothing on the profile and no applications. For trying the first-run experience. */
+const NEWCOMER = { email: "newcomer@example.com", name: "Daniel Otieno" };
 
 const candidates: DemoUser[] = [
   {
@@ -646,6 +655,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "afternoon"],
     pay: [1500, 2200],
     joinedDaysAgo: 21,
+    about:
+      "Three years as a room attendant at a 120-room business hotel in Nairobi, cleaning 14 to 16 rooms a shift to the hotel's checklist. I also cover the linen room and help train new attendants in their first week. I am looking for a housekeeping role in a hotel or serviced residence, and I am ready to relocate.",
   },
   {
     email: "joseph.okello@example.com",
@@ -662,6 +673,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "night"],
     pay: [2200, 3000],
     joinedDaysAgo: 18,
+    about:
+      "Five years in a beverage distribution warehouse in Kampala, the last three as a forklift operator on counterbalance and reach trucks. I load and unload trailers, put pallets away to 9 metres and do the daily truck checks. No lost-time incidents. I would like a warehouse role with night shifts available.",
   },
   {
     email: "neema.mushi@example.com",
@@ -678,6 +691,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "afternoon", "weekend"],
     pay: [1800, 2600],
     joinedDaysAgo: 16,
+    about:
+      "Two years at a safari lodge outside Arusha, serving breakfast and dinner for up to 40 guests and running the coffee bar. I take orders in English and Swahili and know basic wine service. I want to grow in a busy restaurant or hotel outlet.",
   },
   {
     email: "jc.habimana@example.com",
@@ -694,6 +709,8 @@ const candidates: DemoUser[] = [
     shifts: ["afternoon", "night", "weekend"],
     pay: [1800, 2600],
     joinedDaysAgo: 15,
+    about:
+      "Four years in the kitchen of a Kigali hotel, now commis chef on the hot section. I prepare sauces, grill and sauté for a 90-cover restaurant and banqueting, and I hold a food safety certificate. I speak French, Kinyarwanda and working English.",
   },
   {
     email: "grace.achieng@example.com",
@@ -710,6 +727,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "afternoon", "night"],
     pay: [2800, 3800],
     joinedDaysAgo: 14,
+    about:
+      "Diploma in hospitality management and three years on the front desk of a lakeside hotel in Kisumu. I handle check-in and check-out, reservations by phone and email, and the end-of-shift cash report. I am comfortable with guests from many countries and with working shifts.",
   },
   {
     email: "emmanuel.ndayisenga@example.com",
@@ -726,6 +745,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning"],
     pay: [1400, 2000],
     joinedDaysAgo: 12,
+    about:
+      "Six years as a mason on houses and two school buildings in Bujumbura: block and brick laying, plastering and floor screeds, working from drawings. I have led a gang of four for the past two years. I am used to working outdoors in heat and to early starts.",
   },
   {
     email: "patrick.mukendi@example.com",
@@ -742,6 +763,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "afternoon", "night"],
     pay: [2500, 3400],
     joinedDaysAgo: 11,
+    about:
+      "Seven years as a building electrician with a mining contractor in Lubumbashi. Planned and reactive maintenance on site power and lighting, distribution boards up to 400 A, and fault finding on motors and controls. Trade certificate, and I work to lock-out procedures.",
   },
   {
     email: "fatuma.hassan@example.com",
@@ -758,6 +781,8 @@ const candidates: DemoUser[] = [
     shifts: ["afternoon", "night"],
     pay: [1100, 1500],
     joinedDaysAgo: 9,
+    about:
+      "One year as a cleaner at a shopping centre in Mombasa, on the early shift. I clean public areas, washrooms and offices, use a floor scrubbing machine and follow the colour-coded cloth system. I am reliable, on time, and ready to learn hotel housekeeping.",
   },
   {
     email: "samuel.mwangi@example.com",
@@ -774,6 +799,8 @@ const candidates: DemoUser[] = [
     shifts: ["morning", "afternoon"],
     pay: [2600, 3400],
     joinedDaysAgo: 8,
+    about:
+      "Eight years driving light vans for a wholesale distributor in Nakuru, delivering to shops across the Rift Valley. Clean licence. I plan my own routes, load the van, collect payment and keep the delivery notes in order. I am also willing to work as a warehouse picker or driver's assistant.",
   },
   {
     email: "aisha.nakato@example.com",
@@ -790,6 +817,8 @@ const candidates: DemoUser[] = [
     shifts: ["night", "weekend"],
     pay: [1100, 1500],
     joinedDaysAgo: 4,
+    about:
+      "I finished secondary school last year and have helped in my aunt's canteen in Entebbe at weekends, preparing vegetables, washing up and serving. I have no formal work experience yet. I learn quickly and I am looking for a first job in a kitchen or hotel.",
   },
 ];
 
@@ -1042,6 +1071,7 @@ async function reset() {
   const sampleEmails = [
     "priya@example.com",
     "jordan@example.com",
+    NEWCOMER.email,
     ...candidates.map((candidate) => candidate.email),
   ];
   await db.delete(users).where(inArray(users.email, sampleEmails));
@@ -1070,7 +1100,26 @@ async function setProfile(
     .onConflictDoUpdate({ target: userPreferences.userId, set: preferences });
 }
 
+/** True when the database is on this machine: the only place demo data belongs by default. */
+function databaseIsLocal(): boolean {
+  try {
+    const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+    return ["localhost", "127.0.0.1", "::1", "[::1]", "postgres", "db", "host.docker.internal"].includes(host);
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  if (process.env.ALLOW_DEMO_SEED !== "yes" && (process.env.NODE_ENV === "production" || !databaseIsLocal())) {
+    console.error(
+      "Refusing to load demo data: this looks like a production or remote database.\n" +
+        "The demo accounts share one well-known password, and --reset deletes every job and application.\n" +
+        "If this really is a demo database, run it again with ALLOW_DEMO_SEED=yes (and set SEED_PASSWORD to a private password).",
+    );
+    process.exit(1);
+  }
+
   const [existing] = await db.select({ id: jobs.id }).from(jobs).where(like(jobs.slug, "aw-%")).limit(1);
   if (existing && !RESET) {
     console.log("Demo data is already there. Run `npm run db:seed -- --reset` to rebuild it.");
@@ -1123,6 +1172,7 @@ async function main() {
         neighborhood: candidate.area,
         languages: candidate.languages,
         yearsExperience: candidate.years,
+        about: candidate.about,
       },
       {
         workModes: ["onsite"],
@@ -1291,7 +1341,7 @@ async function main() {
     },
     {
       userId: amina,
-      title: "New job matches a saved search",
+      title: "A new role matches your job alert",
       body: "Laundry Attendant matches “Hotel roles, morning shift”.",
       href: "/dashboard/jobs/aw-laundry-attendant-marsa-creek",
       createdAt: ago(2, 1),
@@ -1336,9 +1386,20 @@ async function main() {
     },
   ]);
 
+  // A brand-new account, exactly as registration leaves it: a name and nothing else.
+  const newcomer = await upsertUser(NEWCOMER.email, "user", passwordHash, ago(0, 2));
+  await db
+    .insert(userProfiles)
+    .values({ userId: newcomer.id, displayName: NEWCOMER.name })
+    .onConflictDoNothing();
+  await db.insert(userPreferences).values({ userId: newcomer.id }).onConflictDoNothing();
+
   console.log(
     `Seeded ${demoJobs.length} jobs, ${candidates.length} candidates and ${demoApplications.length} applications.\n` +
-      `Recruiter: ${ADMIN_EMAIL}   Candidate: seeker@example.com   Password for every account: ${PASSWORD}`,
+      `Recruiter: ${ADMIN_EMAIL}\n` +
+      `Candidate with a full history: seeker@example.com\n` +
+      `Candidate who has just registered: ${NEWCOMER.email}\n` +
+      `Password for every account: ${process.env.SEED_PASSWORD ? "the value of SEED_PASSWORD" : PASSWORD}`,
   );
 }
 
