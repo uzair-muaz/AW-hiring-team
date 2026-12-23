@@ -116,7 +116,7 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 - Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` if Google sign-in is wanted, and test it once: it has not been run against real Google credentials. Without them the button stays hidden.
 - There is no "forgot password" email yet, because the app has no email provider. The sign-in page tells people to write to the contact address. Add a provider and a reset flow, or handle resets by hand.
 - Replace the placeholder contact details and everything marked `PLACEHOLDER` or `DRAFT` in `lib/site.ts`, fill in `legal`, and have the legal pages reviewed.
-- Set `NEXT_PUBLIC_SITE_URL` to the site's address and rebuild. Without it the picture and title shown when the link is shared point at `localhost`.
+- Set `NEXT_PUBLIC_SITE_URL` to the site's address and rebuild. Without it the picture and title shown when the link is shared point at `localhost`. On Vercel it can stay unset: the project's production domain is used.
 - Set `SITE_INDEXING=on` when the site may be found.
 - Do not seed the live database.
 

@@ -16,10 +16,18 @@ import { images } from "@/lib/images";
 import { corridor, site } from "@/lib/site";
 
 const title = `${site.fullName} | ${site.tagline}`;
+/**
+ * The address link previews are built on. Set NEXT_PUBLIC_SITE_URL to choose it. On Vercel it is
+ * left to the project's production domain, which Vercel supplies without the "https://".
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
+
 const share = { url: images.hero.src.src, width: images.hero.src.width, height: images.hero.src.height, alt: images.hero.alt };
 
 export const metadata: Metadata = {
-  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: { absolute: title },
   description: site.description,
   openGraph: { type: "website", siteName: site.name, title, description: site.description, images: [share] },
