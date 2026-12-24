@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { Container, SiteLink, SocialIcon, Wordmark } from "@/components/ui";
 import { business } from "@/lib/business";
-import { contact, legalLinks, portal, site, socials } from "@/lib/site";
+import { contact, legalLinks, navigation, portal, site, socials, type NavLink } from "@/lib/site";
 
 const linkClass = "link-draw inline-flex min-h-11 items-center text-[15px] text-stone transition-colors duration-200 hover:text-porcelain";
 
-type FooterLink = { label: string; href: string };
+const group = (label: string) => navigation.find((entry) => entry.label === label)?.items ?? [];
 
-const columns: Array<{ title: string; links: FooterLink[] }> = [
+const columns: Array<{ title: string; links: NavLink[] }> = [
   {
     title: "About",
     links: [
@@ -17,24 +16,9 @@ const columns: Array<{ title: string; links: FooterLink[] }> = [
       { label: "Our commitments", href: "/#responsible" },
     ],
   },
-  {
-    title: "Candidates",
-    links: [
-      { label: "Find jobs", href: portal.jobs },
-      { label: "How it works", href: "/#journey" },
-      { label: "Check an offer", href: portal.checkOffer },
-      { label: "Create your profile", href: portal.register },
-      { label: "Sign in", href: portal.signIn },
-    ],
-  },
-  {
-    title: "Employers",
-    links: [
-      { label: "Hire talent", href: "/employers" },
-      { label: "How we screen", href: "/employers#how-we-screen" },
-      { label: "Send an enquiry", href: "/employers#enquiry" },
-    ],
-  },
+  { title: "Candidates", links: [...group("Candidates"), { label: "Sign in", href: portal.signIn }] },
+  { title: "Employers", links: group("Employers") },
+  { title: "Policies", links: legalLinks },
 ];
 
 /** Site footer and contact block. The details in it are in lib/business.ts. */
@@ -50,7 +34,7 @@ export function Footer() {
           </div>
           <dl className="border-t border-line lg:col-span-5 lg:col-start-8 lg:self-end">
             <div className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone">Email</dt>
+              <dt className="text-[15px] text-stone">Email</dt>
               <dd>
                 <a href={`mailto:${contact.email}`} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium lining-nums leading-none sm:text-[26px]">
                   {contact.email}
@@ -58,7 +42,7 @@ export function Footer() {
               </dd>
             </div>
             <div className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone">Phone</dt>
+              <dt className="text-[15px] text-stone">Phone</dt>
               <dd>
                 <a href={contact.phoneHref} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium lining-nums leading-none sm:text-[26px]">
                   {contact.phoneDisplay}
@@ -69,21 +53,21 @@ export function Footer() {
         </div>
 
         <div className="mt-20 grid gap-x-10 gap-y-14 border-t border-line pt-14 lg:mt-28 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Wordmark size="xl" className="text-[clamp(3.25rem,5vw,4.5rem)]" />
+          <div className="lg:col-span-4">
+            <Wordmark size="xl" className="text-[clamp(3.25rem,4.4vw,4rem)]" />
             <p className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.24em] text-stone">{site.descriptor}</span>
+              <span className="text-[15px] leading-none text-stone">{site.descriptor}</span>
               <span aria-hidden="true" className="hidden h-px w-6 bg-line sm:block" />
               <span className="font-display text-[22px] leading-none text-champagne">{site.slogan}</span>
             </p>
             <p className="mt-7 max-w-[40ch] text-[15px] leading-relaxed text-stone">{site.description}</p>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-4 lg:col-span-7 lg:col-start-6">
             {columns.map((column) => (
               <div key={column.title}>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-porcelain">{column.title}</h3>
-                <ul className="mt-4 flex flex-col">
+                <h3 className="text-[15px] font-semibold text-porcelain">{column.title}</h3>
+                <ul className="mt-3 flex flex-col">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <SiteLink href={link.href} className={linkClass}>
@@ -97,8 +81,16 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col gap-8 border-t border-line pt-8 lg:flex-row lg:items-center lg:justify-between">
-          <ul className="flex items-center gap-2" aria-label="Social media">
+        <div className="mt-16 flex flex-col gap-8 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1 text-[14px] text-stone">
+            <p>
+              © {site.year} {site.name}. All rights reserved.
+            </p>
+            <p>
+              {business.legalName}. Recruitment licence {business.licenceNumber}.
+            </p>
+          </div>
+          <ul className="flex items-center gap-2 max-sm:order-first" aria-label="Social media">
             {socials.map((social) => (
               <li key={social.name}>
                 <a
@@ -106,31 +98,13 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={social.label}
-                  className="grid size-11 place-items-center border border-line text-stone transition-[color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-champagne hover:text-champagne active:scale-95"
+                  className="grid size-11 place-items-center border border-line text-stone transition-[color,border-color] duration-200 hover:border-champagne hover:text-champagne active:scale-95"
                 >
                   <SocialIcon name={social.name} className="size-4" />
                 </a>
               </li>
             ))}
           </ul>
-          <ul className="flex flex-wrap gap-x-8">
-            {legalLinks.map((link) => (
-              <li key={link.label}>
-                <Link href={link.href} className="link-draw inline-flex min-h-11 items-center text-[13px] text-stone transition-colors duration-200 hover:text-porcelain">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-6 flex flex-col gap-2 text-[13px] text-stone/80 sm:flex-row sm:justify-between">
-          <p>
-            © {site.year} {site.name}. All rights reserved.
-          </p>
-          <p>
-            {business.legalName}. Recruitment licence {business.licenceNumber}.
-          </p>
         </div>
       </Container>
     </footer>

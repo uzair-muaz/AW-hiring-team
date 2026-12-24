@@ -50,12 +50,42 @@ export const legalLinks = [
 /** Search engines are turned away unless SITE_INDEXING=on at build time. */
 export const indexing = process.env.SITE_INDEXING === "on";
 
-/** Hash links carry the "/" so they also work from the jobs and employers pages. */
-export const navLinks = [
-  { label: "About", href: "/#about" },
-  { label: "Industries", href: "/#industries" },
-  { label: "For Employers", href: "/employers" },
-  { label: "Contact", href: "#contact" },
+export type NavLink = { label: string; href: string; detail?: string };
+export type NavEntry = {
+  label: string;
+  /** A plain link has an address. A group has items instead, and opens a panel. */
+  href?: string;
+  items?: NavLink[];
+  /** Where the entry is marked as current: first path segments, and section ids of the landing page. */
+  pages?: string[];
+  sections?: string[];
+};
+
+/** The main menu, also used by the footer. Hash links carry the "/" so they work from every page. */
+export const navigation: NavEntry[] = [
+  { label: "About", href: "/#about", sections: ["about", "network"] },
+  { label: "Industries", href: "/#industries", sections: ["industries"] },
+  {
+    label: "Candidates",
+    pages: ["jobs", "check-an-offer"],
+    sections: ["opportunities", "journey"],
+    items: [
+      { label: "Find jobs", href: portal.jobs, detail: "Every open role, no account needed" },
+      { label: "How it works", href: "/#journey", detail: "The four steps, and who acts in each" },
+      { label: "Check an offer", href: portal.checkOffer, detail: "Find out if it really came from us" },
+      { label: "Create your profile", href: portal.register, detail: "Register once, apply to any role" },
+    ],
+  },
+  {
+    label: "Employers",
+    pages: ["employers"],
+    items: [
+      { label: "Hire talent", href: "/employers", detail: "The roles we recruit for" },
+      { label: "How we screen", href: "/employers#how-we-screen", detail: "The steps every applicant goes through" },
+      { label: "Send an enquiry", href: "/employers#enquiry", detail: "Tell us the roles and the numbers" },
+    ],
+  },
+  { label: "Contact", href: "#contact", sections: ["contact"] },
 ];
 
 /** The corridor AW-TEAM works in today. */
@@ -198,10 +228,10 @@ export const principles = [
 
 /** General advice on checking an offer, not claims about AW-TEAM. */
 export const offerChecks = [
-  { title: "Look up the reference", short: "Every role we publish has a reference. Look it up on this site before you go further.", description: "Every role we publish has a reference that starts with AWT. Ask for it and look it up here. If they cannot give you one, check with us first." },
-  { title: "Check who is writing", short: "Make sure a message came from us before you send personal details.", description: "Our contact details are at the foot of every page. Make sure a message came from us before you send a passport copy or any personal details." },
-  { title: "Do not pay on a message", short: "We never ask candidates for money. If anyone does in our name, do not pay, and tell us.", description: "We never ask candidates for money, at any stage. If anyone does in our name, do not pay, and tell us." },
-  { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing.", description: "An offer comes from the employer, with its own terms. Read them before you accept, and ask about anything that is missing." },
+  { title: "Look up the reference", short: "Every role we publish has a reference. Look it up on this site before you go further." },
+  { title: "Check who is writing", short: "Make sure a message came from us before you send personal details." },
+  { title: "Do not pay on a message", short: "We never ask candidates for money. If anyone does in our name, do not pay, and tell us." },
+  { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing." },
 ];
 
 /** Signs of a false offer, for the check-an-offer page. General advice, not claims about any company. */
