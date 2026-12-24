@@ -2,7 +2,7 @@
 
 AW-TEAM places people from African countries in workforce roles in the United Arab Emirates: hotels, restaurants, housekeeping, logistics, construction and facilities. Candidates apply from another country, mostly on a phone, for a contract abroad. The steps are a profile, an application, screening, an interview, an offer, and then the formalities of moving.
 
-Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURES.md). This file says what comes next and in what order. Last revised on 23 December 2026.
+Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURES.md). This file says what comes next and in what order. Last revised on 24 December 2026.
 
 ## The build order
 
@@ -15,7 +15,7 @@ Release 1 is built. What it does is listed line by line in [FEATURES.md](FEATURE
 | 5 | [Delete my account, download my data](#5-delete-my-account-download-my-data) | Must exist before passports are stored (item 6) | Small | Nothing |
 | 6 | [Document upload](#6-document-upload) | Top priority 1 | Medium | The Cloudflare R2 storage that photos use |
 | 7 | [WhatsApp or SMS updates](#7-whatsapp-or-sms-updates) | Top priority 2 | Medium | A paid messaging provider, and its approval |
-| 8 | [Recruiter tools](#8-recruiter-tools) | Top priority 3 | Large | Item 1 |
+| 8 | [Recruiter tools](#8-recruiter-tools) | Top priority 3 | Medium | Item 1 |
 | 9 | [Languages](#9-languages) | Top priority 4 | Medium | A native speaker to review each translation |
 | 10 | [Employer view](#10-employer-view) | Top priority 5 | Large | Updated privacy policy and terms |
 
@@ -39,6 +39,8 @@ Two parts are built and switched off until their settings are added: Google sign
 **Added on 23 December 2026**, after a review of the live site: public job pages with search, an employers page with an enquiry form and an inbox for it in the recruiter portal, password reset by email (off until an email account is connected), how to check that an offer is real, who acts in each step of the journey, and two new facts on a job: what the employer provides and how long the contract is.
 
 **Redesigned the same day**: the landing page around one hero photograph and the East Africa to UAE route, the employers page, a recruitment policy page, more filters on the jobs page, and a clear message when jobs cannot be loaded. The findings, measurements and open decisions are in [`QUALITY-REPORT.md`](QUALITY-REPORT.md).
+
+**Added on 24 December 2026**: a page where anyone can check an offer made in AW-TEAM's name and report a false one, with an inbox for the reports; what comes with each job, item by item; a reference on every job; sharing on WhatsApp; an accommodation filter; and interviews with their own date, time and place, which the candidate confirms.
 
 ## Release 1.1 — Launch readiness
 
@@ -94,13 +96,13 @@ Most candidates are on phones; a status message there will be read sooner than t
 
 ### 8. Recruiter tools
 
-Search across all candidates, more than one recruiter account with invitations, and interview date and place on the pipeline.
+Search across all candidates, and more than one recruiter account with invitations. The third part of this item, interview date and place on the pipeline, is built.
 
-**Recruiter.** Search every candidate by sector, shift, language, country and skills, not only the applicants of one job. Set an interview's date, time and place in fields of their own when moving someone to interview; the candidate sees them on their tracker. Today a recruiter writes these in the free-text message that goes with a stage change, so nothing can be sorted or reminded by date.
+**Recruiter.** Search every candidate by sector, shift, language, country and skills, not only the applicants of one job.
 
 **Admin.** Invite another recruiter by email. Remove a recruiter's access.
 
-**Platform.** Roles become candidate, recruiter and admin. Invitations go out through the email service of item 1. The three parts are independent and can ship one at a time; interview date and place is the smallest.
+**Platform.** Roles become candidate, recruiter and admin. Invitations go out through the email service of item 1. The two parts are independent and can ship one at a time. A reminder the day before an interview can follow once email or WhatsApp is connected.
 
 ### 9. Languages
 

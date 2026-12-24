@@ -1,6 +1,6 @@
 # Quality upgrade, 23 December 2026
 
-What was found, changed and measured while carrying out the "Premium Product Transformation" brief. The work was done on the existing site: no rebuild, no new dependency, and no change to accounts, the database or the API, apart from the health check.
+What was found, changed and measured while carrying out the "Premium Product Transformation" brief. It describes the site on that date; what was added since is in [`FEATURES.md`](FEATURES.md). The work was done on the existing site: no rebuild, no new dependency, and no change to accounts, the database or the API, apart from the health check.
 
 ## 1. Audit findings
 

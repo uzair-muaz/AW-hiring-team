@@ -1,6 +1,6 @@
 # Feature list
 
-What the AW-TEAM site and portal do today. Every line was checked against the code on 23 December 2026.
+What the AW-TEAM site and portal do today. Every line was checked against the code on 24 December 2026.
 
 - **Live**: in the app now.
 - **Off**: built, and hidden until its settings are added.
@@ -13,8 +13,13 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Landing page: hero, what AW-TEAM does, about, network map, six sectors, job search and newest roles, the candidate and employer paths, the four-step process with who acts in each step, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
-| Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city, with a filter for roles that need no experience and an order by date, pay or closing date. No account needed. A fault says "could not be loaded", never "no open roles" |
-| A page for each job, with a link to share | Live with `LANDING_JOBS=on` | Pay, place, workplace, contract and its length, hours, shift, positions, dates, what the employer provides and asks for. A detail that is missing is left out. A closed job keeps its page and says so |
+| Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city, with filters for roles that need no experience and roles with accommodation, and an order by date, pay or closing date. Each filter in use is shown and can be removed on its own. No account needed. A fault says "could not be loaded", never "no open roles" |
+| A page for each job | Live with `LANDING_JOBS=on` | Pay, place, workplace, contract and its length, hours, shift, positions, dates, what the employer asks for. A detail that is missing is left out. A closed job keeps its page and says so |
+| What comes with the job | Live | Accommodation, transport, meals, medical insurance, the flight to the UAE and the flight home on leave, each marked Provided, Not provided or Not confirmed |
+| A reference on every job | Live | Such as `AWT-1A2B3C4D`, on the job page and in the candidate's application |
+| Share a job | Live | Send on WhatsApp, copy the link, or the phone's own share menu |
+| Check an offer | Live | `/check-an-offer`: look up a reference to see if the role is real and open, the signs of a false offer, and what to do after paying |
+| Report an offer | Live | A form on the same page. No account and no name needed. Stored in the portal for the recruiter. Limited per network address, with a trap for automated senders |
 | Apply from a public job page | Live | Leads to registration or sign-in and then back to that role |
 | "New" and "Closing soon" labels | Live | From real dates: published in the last 7 days, closing in the next 7. "New" is left out of a list while most of its roles are new |
 | Employers page | Live | Roles, where candidates come from, how screening works, who does what, employers' questions |
@@ -55,11 +60,12 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Save a role for later | Live | |
 | Apply | Live | Opens in a side drawer: phone number, where the person lives, shifts they can work, the employer's questions, an optional note |
 | Applications list | Live | Each application with its stage, the date applied and the last update |
+| Interview | Live | The date, time, place or link, and instructions, with the time in Nairobi first and in Dubai beside it. The candidate confirms or asks for another time |
 | Application tracker | Live | The stages, and a history with the newest entry first, including any message the recruiter wrote with a stage change. It checks for updates about once a minute |
 | Withdraw an application | Live | Asks for confirmation |
 | Saved jobs | Live | |
 | Job alerts | Live | Save a search. When a matching role is published, a message arrives in the inbox. Up to 20 alerts |
-| Inbox | Live | Stage changes and alert matches, with an unread count and "Mark all as read" |
+| Inbox | Live | Stage changes, interviews and alert matches, with an unread count and "Mark all as read" |
 | Profile | Live | About you, where you live, languages, skills, years of experience, sectors, shifts, expected monthly pay |
 | Profile photo | Off | Needs file storage: the four `R2_*` values, or `UPLOADS_DIR` |
 | Upload a CV, a passport copy and certificates | Not built · 6 | |
@@ -71,10 +77,11 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Overview | Live | Open positions, applications this week, people at interview, offers made; applications by stage; the latest applications; the busiest pipelines |
+| Overview | Live | Open positions, applications this week, people at interview, offers made; the next interviews; applications by stage; the latest applications; the busiest pipelines |
 | Jobs & pipelines | Live | Every job, filtered by All, Published, Draft or Closed |
 | Employer enquiries | Live | Every request sent from the website, with a status (new, in conversation, closed) and a button to answer by email |
-| Post and edit a job | Live | In a side drawer: title, employer, sector, description, requirements, what the employer provides, contract length, city, area, workplace, shift, hours a week, contract, positions, closing date, pay and currency, licence, "hiring this week", "no experience needed" |
+| Reported offers | Live | Every report sent from the website, with those that mention money marked, and a status (new, checking, closed) |
+| Post and edit a job | Live | In a side drawer: title, employer, sector, description, requirements, what comes with the job (six items, each provided, not provided or not confirmed), contract length, city, area, workplace, shift, hours a week, contract, positions, closing date, pay and currency, licence, "hiring this week", "no experience needed" |
 | Questions for applicants | Live | Up to 8 per job. Locked once the job has applicants |
 | Publish, close, reopen | Live | |
 | Duplicate a job as a draft | Live | |
@@ -83,14 +90,14 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Pipeline board | Live | Columns for Submitted, Under review, Interview, Offered and Not selected. Drag a card to move a person |
 | Applicants as a list | Live | The same pipeline as a table, with a stage menu on each row. One switch moves between board and list |
 | Candidate details | Live | In a side drawer: stage, contact details and background, experience, the candidate's note, answers, private notes |
-| A message to the candidate with a stage change | Live | Changing the stage in a candidate's details asks for confirmation and takes an optional message, such as the time and place of an interview. The candidate reads it in the history of their application. Dragging a card, or the stage menu in the list, moves the person at once without a message |
+| A message to the candidate with a stage change | Live | Changing the stage in a candidate's details asks for confirmation and takes an optional message. The candidate reads it in the history of their application. Dragging a card, or the stage menu in the list, moves the person at once without a message |
+| Arrange an interview | Live | In a candidate's details: date and time in Dubai, video, phone or in person, the place or link, and instructions. It moves the person to the interview stage and tells them. The board shows the date and whether they confirmed. A new time asks for a new answer |
 | Private recruiter notes | Live | Candidates never see them |
 | Export a job's applicants as CSV | Live | Name, email, phone, where they live, stage, date applied, note, answers |
-| Inbox | Live | A message for each new application and each employer enquiry |
+| Inbox | Live | A message for each new application, answer to an interview, employer enquiry and reported offer |
 | Candidate view | Live | A recruiter can open the candidate pages from the sidebar |
 | Open a candidate's documents | Not built · 6 | |
 | Search across all candidates | Not built · 8 | Today a recruiter sees the applicants of one job at a time |
-| Interview date, time and place as fields of their own | Not built · 8 | Today they go in the free-text message that goes with a stage change |
 | Employer login | Not built · 10 | |
 
 ## Rules the portal follows
@@ -99,6 +106,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 - A role stops taking applications when it is closed or its closing date has passed.
 - Only the candidate can withdraw. A recruiter cannot move a withdrawn application.
 - Moving a person to another stage writes the change to the history of their application, with the recruiter's message when there is one, and sends a notice to their inbox.
+- An interview belongs to the interview stage. Moving the person to another stage removes it.
 - No stage is a promise. The job page says that applying puts a person forward and that the employer makes the selection.
 
 ## Platform

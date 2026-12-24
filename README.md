@@ -35,6 +35,8 @@ Everything in the demo set is **fictional**: the employers, the roles, the peopl
 | Jobs | 23 (21 published, 1 draft, 1 closed) across six sectors, in Dubai and Abu Dhabi, paid in AED per month |
 | Candidates | 10 with full profiles, from Kenya, Uganda, Tanzania, Rwanda, Burundi and DR Congo, plus 1 newcomer |
 | Applications | 22, at every stage, with timelines, screening answers and recruiter notes |
+| Interviews | 6, waiting for an answer, confirmed, or with another time asked for |
+| Reported offers | 2 |
 
 The seed is for local and demo databases. It refuses to run against a production or remote database unless `ALLOW_DEMO_SEED=yes` is set, because the accounts share a public password and `--reset` deletes data. Do not load it into the live site.
 
@@ -65,9 +67,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## What is in the portal
 
-**Candidates** register (email and password, or Google), complete a profile with a photo and a description of their experience, search and filter roles, see recommended roles, save roles, set job alerts, apply (with the employer's screening questions), follow each application on a timeline that carries any message the recruiter wrote, withdraw, and read status messages in the inbox. They can change their password from the profile page.
+**Candidates** register (email and password, or Google), complete a profile with a photo and a description of their experience, search and filter roles, see recommended roles, save roles, set job alerts, apply (with the employer's screening questions), follow each application on a timeline that carries any message the recruiter wrote, confirm an interview or ask for another time, withdraw, and read status messages in the inbox. They can change their password from the profile page.
 
-**Recruiters** see an overview, post and edit jobs (with pay, shift, headcount, closing date and up to 8 screening questions), publish or close them, move applicants through the pipeline on a board or in a table, read each candidate's profile and answers, keep internal notes, and export a job's applicants as CSV. They also see the enquiries employers send from the website, and mark each one as new, in conversation or closed. Changing the stage from a candidate's details asks for confirmation and takes an optional message to the candidate, such as the time and place of an interview; dragging a card or using the stage menu in the table moves the person at once.
+**Recruiters** see an overview, post and edit jobs (with pay, shift, headcount, closing date and up to 8 screening questions), publish or close them, move applicants through the pipeline on a board or in a table, read each candidate's profile and answers, keep internal notes, and export a job's applicants as CSV. They arrange interviews from a candidate's details, and the overview lists the next ones. They also see the enquiries employers send and the false offers people report from the website, and mark each one as it is dealt with. Changing the stage from a candidate's details asks for confirmation and takes an optional message to the candidate; dragging a card or using the stage menu in the table moves the person at once.
 
 Rules worth knowing:
 
@@ -75,6 +77,8 @@ Rules worth knowing:
 - A role stops taking applications when it is closed or its closing date has passed.
 - Only the candidate can withdraw. A recruiter cannot move a withdrawn application.
 - Screening questions are locked once a role has applicants.
+- Recruiters set interview times in Dubai time. Candidates see the time in Nairobi first, with Dubai beside it.
+- Moving a person out of the interview stage removes their interview.
 - A candidate can hold up to 20 job alerts, and each needs at least one filter.
 - Sign-in is limited to 8 failed attempts per email and network address in 10 minutes, and registration to 40 new accounts per address an hour. The per-address limits need the host to forward the visitor's address (`x-forwarded-for` or `x-real-ip`); where it does not, only the per-email limit applies. The limiter lives in the memory of one server process; with several instances, move it to a shared store.
 - If someone registered with a password and later signs in with Google using the same email, the Google sign-in takes over the account and the old password stops working. They can set a new one from the profile page.
@@ -157,12 +161,13 @@ The public pages live in the `(marketing)` route group and share their design to
 | Page | What it does |
 |------|--------------|
 | `/` | The landing page, with a job search and the newest roles |
-| `/jobs` | Every open role, searched by word, industry and city, limited to roles that need no experience, and ordered by date, pay or closing date. The choices are in the address, so a search can be shared |
+| `/jobs` | Every open role, searched by word, industry and city, limited to roles that need no experience or come with accommodation, and ordered by date, pay or closing date. The choices are in the address, so a search can be shared |
 | `/jobs/<slug>` | One role in full. "Apply now" goes to registration (or straight to the portal when signed in) and comes back to the role |
+| `/check-an-offer` | Look up a job reference, the signs of a false offer, and a form to report one |
 | `/employers` | What AW-TEAM offers an employer, how candidates are screened, who does what, and the enquiry form |
 | `/recruitment-policy` | How AW-TEAM recruits, what it costs, who decides, and what is not promised. A draft, like the privacy policy and the terms |
 
-The public pages read the jobs through a cache of about a minute, so a new or closed job can take that long to change there. If the jobs cannot be read, the pages say so and offer another try; they never show the fault as "no open roles". An enquiry is stored in `employer_enquiries`, appears under **Employer enquiries** in the recruiter portal, and sends the recruiter an inbox message.
+The public pages read the jobs through a cache of about a minute, so a new or closed job can take that long to change there. If the jobs cannot be read, the pages say so and offer another try; they never show the fault as "no open roles". An enquiry is stored in `employer_enquiries`, appears under **Employer enquiries** in the recruiter portal, and sends the recruiter an inbox message. A reported offer does the same, in `offer_reports` and under **Reported offers**.
 
 | What | Where |
 |------|-------|
@@ -173,6 +178,8 @@ The public pages read the jobs through a cache of about a minute, so a new or cl
 | Network map (looping routes) | [`components/sections/NetworkMap.tsx`](components/sections/NetworkMap.tsx); country shapes are generated by [`scripts/gen-network-map.py`](scripts/gen-network-map.py) |
 | Jobs on the public pages | [`lib/jobs/public.ts`](lib/jobs/public.ts), [`components/jobs`](components/jobs). Off until `LANDING_JOBS=on` |
 | Employers page and enquiry form | [`app/(marketing)/employers/page.tsx`](app/(marketing)/employers/page.tsx), [`components/employers/EnquiryForm.tsx`](components/employers/EnquiryForm.tsx), rules in [`lib/forms/enquiry.ts`](lib/forms/enquiry.ts) |
+| Offer check and report form | [`app/(marketing)/check-an-offer/page.tsx`](app/(marketing)/check-an-offer/page.tsx), [`components/offers`](components/offers), rules in [`lib/forms/offer-report.ts`](lib/forms/offer-report.ts); references in [`lib/jobs/reference.ts`](lib/jobs/reference.ts) |
+| What comes with a job | [`lib/jobs/provisions.ts`](lib/jobs/provisions.ts) |
 | Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/` |
 | Fonts | [`lib/fonts.ts`](lib/fonts.ts): Cormorant Garamond for display, Manrope for text and the portal |
 | Design tokens (colours, type scale, motion) | the top of [`app/globals.css`](app/globals.css). Marketing tokens first, then the `dash-*` portal tokens |
