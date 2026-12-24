@@ -8,7 +8,7 @@ The live site was checked first (https://aw-hiring-team.vercel.app).
 
 | Priority | Finding | State |
 | --- | --- | --- |
-| P0 | `/jobs` says "could not be loaded" and every job page says "not found". The deployed code reads `jobs.benefits`, `jobs.contract_length` and the `employer_enquiries` table. The live database has none of them. The employer form cannot save either | Cause found and reproduced. The code now reports it properly. **The live database still needs its update** (part 9) |
+| P0 | `/jobs` says "could not be loaded" and every job page says "not found". The deployed code reads `jobs.benefits`, `jobs.contract_length` and the `employer_enquiries` table. The live database has none of them. The employer form cannot save either | Cause found and reproduced. The code now reports it properly, and the live database was updated on 24 December |
 | P0 | `/api/health` answered "ok" during that fault | Fixed: it answers 503 when the tables are behind the code |
 | P0 | A job page showed a fault as "not found" | Fixed |
 | P1 | The hero used two pictures and named the whole Gulf as the market | Fixed |
@@ -121,8 +121,7 @@ Measured with Lighthouse 13. "Before" is the live site. "After" is a production 
 
 **Blocking**
 
-1. The live database needs `npm run db:setup`, which adds two columns and one table and removes nothing. Until then the live jobs pages and the employer form do not work.
-2. The demo recruiter's password is written in this repository's README. Change it before real people register.
+1. The demo recruiter's password is written in this repository's README. Change it before real people register.
 
 **Decisions only the business can make.** Each is marked on the legal pages, not guessed.
 
