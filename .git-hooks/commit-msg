@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a commit message that does not follow git-conventional-commits.yaml.
+
+# Git writes these two itself.
+case "$(head -n 1 "$1")" in
+  "Merge "* | "Revert "*) exit 0 ;;
+esac
+
+npx --no-install git-conventional-commits commit-msg-hook "$1"

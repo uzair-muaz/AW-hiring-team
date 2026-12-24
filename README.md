@@ -144,6 +144,10 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 - `npm run db:setup` — search indexes and added columns; safe to run again
 - `npm run db:seed` — demo data; add `-- --reset` to rebuild it
 
+### Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type: description`, or `type(scope): description`, in the present tense, starting in lower case and with no full stop. For example `fix(jobs): show pay on the job page`. The types are listed in [`git-conventional-commits.yaml`](git-conventional-commits.yaml), and a hook that `npm install` switches on refuses anything else. `npx git-conventional-commits changelog` writes a changelog from them.
+
 There are no automated tests in the repository yet; that is item 3 of the build order in [`docs/RELEASES.md`](docs/RELEASES.md).
 
 ## Public site

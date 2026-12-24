@@ -11,7 +11,8 @@
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "build": "GOTOOLCHAIN=auto GOFLAGS=-mod=vendor next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prepare": "git config core.hooksPath .git-hooks || true"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -44,6 +45,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "git-conventional-commits": "^2.9.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
