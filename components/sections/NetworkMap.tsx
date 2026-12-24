@@ -92,23 +92,27 @@ const PLANE =
 const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
 
 /** Text on the map carries a halo in the ground colour, so it stays legible over lines and land. */
-const halo = { stroke: "var(--color-midnight)", strokeWidth: 6, strokeLinejoin: "round", paintOrder: "stroke" } as const;
-/** Map text is sized in map units. The map is drawn much smaller on phones, so it gets larger type there. */
-const labelSize = "text-[30px] lg:text-[19px]";
+const halo = { stroke: "var(--color-midnight)", strokeLinejoin: "round", paintOrder: "stroke" } as const;
+/**
+ * Map text is sized in map units. The map is drawn much smaller on phones, so it gets larger type there, and
+ * plain sentence case in a lighter weight: bold capitals crowd the Gulf at that size.
+ */
+const labelText =
+  "font-body text-[30px] tracking-[0.02em] [stroke-width:4px] sm:text-[21px] lg:text-[19px] lg:uppercase lg:tracking-[0.16em] lg:[stroke-width:6px]";
 
 type LabelSpot = { x: number; y: number; anchor?: "start" | "end" };
 
 /** A two-line annotation set in the sea or over faded land. Phones and desktop get their own position and size. */
 function RegionLabel({ kicker, name, delay, phone, desktop }: { kicker: string; name: string; delay: number; phone: LabelSpot; desktop: LabelSpot }) {
   const sets = [
-    { spot: phone, show: "lg:hidden", kickerSize: "text-[24px]", nameSize: "text-[56px]" },
-    { spot: desktop, show: "hidden lg:block", kickerSize: "text-[16px]", nameSize: "text-[46px]" },
+    { spot: phone, show: "lg:hidden", kickerSize: "text-[24px] font-medium sm:text-[18px]", nameSize: "text-[56px] sm:text-[48px]" },
+    { spot: desktop, show: "hidden lg:block", kickerSize: "text-[16px] font-semibold", nameSize: "text-[46px]" },
   ];
   return (
     <g className="map-in" style={i(delay)}>
       {sets.map(({ spot: at, show, kickerSize, nameSize }) => (
         <g key={show} className={show} textAnchor={at.anchor ?? "start"}>
-          <text x={at.x} y={at.y} fill="var(--color-champagne)" fontWeight={600} letterSpacing="0.2em" className={`font-body ${kickerSize}`}>
+          <text x={at.x} y={at.y} fill="var(--color-champagne)" letterSpacing="0.2em" className={`font-body ${kickerSize}`}>
             {kicker}
           </text>
           <text x={at.x} y={at.y} dy="1.1em" fill="var(--color-porcelain)" className={`font-display ${nameSize}`}>
@@ -223,9 +227,7 @@ export function NetworkMap() {
                 y={stop.y + stop.dy}
                 textAnchor={stop.anchor}
                 fill="var(--color-porcelain)"
-                fontWeight={700}
-                letterSpacing="0.16em"
-                className={`font-body uppercase ${labelSize}`}
+                className={`${labelText} font-medium lg:font-bold`}
                 {...halo}
               >
                 {stop.label}
@@ -253,16 +255,14 @@ export function NetworkMap() {
                   y={stop.y + stop.dy}
                   textAnchor={stop.anchor}
                   fill={now ? "var(--color-porcelain)" : "var(--color-stone)"}
-                  fontWeight={now ? 700 : 600}
-                  letterSpacing="0.16em"
-                  className={`font-body uppercase ${labelSize}`}
+                  className={`${labelText} ${now ? "font-medium lg:font-bold" : "font-normal lg:font-semibold"}`}
                   {...halo}
                 >
                   {stop.label}
                 </text>
                 {/* On a phone there is no room for these, and the list above the map names both. */}
                 {now ? (
-                  <text x={stop.x + stop.dx} y={stop.y + stop.dy + 8} textAnchor={stop.anchor} fill="var(--color-champagne)" fontWeight={600} className="hidden font-body text-[17px] lg:block" {...halo}>
+                  <text x={stop.x + stop.dx} y={stop.y + stop.dy + 8} textAnchor={stop.anchor} fill="var(--color-champagne)" fontWeight={600} className="hidden font-body text-[17px] [stroke-width:6px] lg:block" {...halo}>
                     {["Dubai", "Abu Dhabi"].map((city, n) => (
                       <tspan key={city} x={stop.x + stop.dx} dy={n === 0 ? "1.1em" : "1.25em"}>
                         {city}
