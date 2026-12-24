@@ -12,6 +12,7 @@ import { GoogleMark, auth } from "@/components/auth-frame";
 import { ApiError, apiFetch } from "@/lib/api/fetcher";
 import { leaveTo } from "@/lib/auth/boundary";
 import { safeNext } from "@/lib/auth/next-path";
+import { business } from "@/lib/business";
 import { registerSchema } from "@/lib/forms/schemas";
 
 type RegisterValues = z.infer<typeof registerSchema>;
@@ -86,7 +87,7 @@ export function RegisterForm({ google }: { google: boolean }) {
         autoComplete="name"
         placeholder="Amina Wanjiru"
         error={errors.displayName?.message}
-        hint="As on your passport, so it matches if an employer makes you an offer. We do not ask for the passport itself."
+        hint="Your real name. You can change it later in your profile."
         {...form.register("displayName")}
       />
       <AuthField
@@ -118,7 +119,7 @@ export function RegisterForm({ google }: { google: boolean }) {
         )}
       </button>
       <p className={auth.note}>
-        By creating an account you agree to the{" "}
+        By creating an account you confirm that you are at least {business.policy.minimumAge} and agree to the{" "}
         <Link href="/terms" className="font-semibold text-dash-text underline underline-offset-[3px]">
           Terms
         </Link>{" "}

@@ -244,7 +244,7 @@ function JobDetailContent() {
             )}
           </Panel>
           <p className="px-1 text-[12.5px] leading-relaxed text-dash-muted-strong">
-            Applying puts you forward for the role. The employer makes the selection, and no stage guarantees an offer or a visa.
+            Our recruiters read every application and put forward the people who fit. The employer makes the selection, and no stage guarantees an offer or a visa.
           </p>
         </aside>
       </div>

@@ -1,22 +1,19 @@
 import type { SocialName } from "@/components/ui/social-paths";
+import { business } from "@/lib/business";
 import type { images } from "@/lib/images";
 
 /**
- * All copy, links and contact details of the public site.
- * PLACEHOLDER: dummy data the business must replace. DRAFT: copy to confirm before launch.
- * Never add a statistic, client, licence or vacancy that is not real.
+ * All copy and links of the public site. The business's own details (name, licence, contacts, social links) are in lib/business.ts.
+ * DRAFT: copy to confirm before launch. Never add a statistic, client or vacancy that is not real.
  */
 
 export const site = {
-  /** Short name, used in running text. */
-  name: "AW-TEAM",
-  /** Full name, used in the page title, the footer and structured data. */
-  fullName: "AW-TEAM International Job Agency",
+  name: business.name,
+  fullName: business.tradingName,
   descriptor: "International Job Agency",
   tagline: "African talent, UAE opportunity",
-  slogan: "Job is Us",
-  description:
-    "AW-TEAM connects African talent with employment opportunities in the United Arab Emirates.",
+  slogan: business.slogan,
+  description: `${business.name} connects African talent with employment opportunities in the United Arab Emirates.`,
   year: 2026,
 } as const;
 
@@ -30,20 +27,17 @@ export const portal = {
   job: (slug: string) => `/dashboard/jobs/${slug}`,
 } as const;
 
-/** PLACEHOLDER: dummy contact details. Replace before launch. */
 export const contact = {
-  email: "hello@aw-team.example",
-  phoneDisplay: "+000 000 000 000",
-  phoneHref: "tel:+000000000000",
-} as const;
+  email: business.email,
+  phoneDisplay: business.phone,
+  phoneHref: `tel:${business.phone.replace(/[^+\d]/g, "")}`,
+};
 
-/** PLACEHOLDER: social links point at the contact block until real profiles exist. */
-export const socials: Array<{ name: SocialName; label: string; href: string }> = [
-  { name: "linkedin", label: "LinkedIn", href: "#contact" },
-  { name: "instagram", label: "Instagram", href: "#contact" },
-  { name: "facebook", label: "Facebook", href: "#contact" },
-  { name: "whatsapp", label: "WhatsApp", href: "#contact" },
-];
+const socialLabels: Record<SocialName, string> = { linkedin: "LinkedIn", instagram: "Instagram", facebook: "Facebook", x: "X", whatsapp: "WhatsApp" };
+/** The networks that have an address in lib/business.ts. */
+export const socials = (Object.keys(socialLabels) as SocialName[])
+  .map((name) => ({ name, label: socialLabels[name], href: business.social[name] }))
+  .filter((social) => social.href);
 
 export const legalLinks = [
   { label: "Privacy Policy", href: "/privacy" },
@@ -51,27 +45,8 @@ export const legalLinks = [
   { label: "Recruitment Policy", href: "/recruitment-policy" },
 ];
 
-/** PLACEHOLDER: facts for the legal pages. A null prints "to be confirmed". Have both pages reviewed by a lawyer. */
-export const legal: {
-  entity: string | null;
-  address: string | null;
-  governingLaw: string | null;
-  minimumAge: number | null;
-  /** Shown as "Last updated" on both pages. Change it whenever the text changes. */
-  updated: string;
-} = {
-  entity: null,
-  address: null,
-  governingLaw: null,
-  minimumAge: null,
-  updated: "23 December 2026",
-};
-
 /** Search engines are turned away unless SITE_INDEXING=on at build time. */
 export const indexing = process.env.SITE_INDEXING === "on";
-
-/** PLACEHOLDER: replace with the real licence and registration statement. */
-export const licenceNote = "Licence and registration details to be added.";
 
 /** Hash links carry the "/" so they also work from the jobs and employers pages. */
 export const navLinks = [
@@ -186,7 +161,7 @@ export const screening = [
   { title: "Your decision", description: "You meet the people we put forward and choose who to hire." },
 ];
 
-/** DRAFT: who does what. Confirm with the business, and add visas, travel and fees once they are settled. */
+/** DRAFT: who does what. */
 export const responsibilities = [
   {
     title: "What AW-TEAM does",
@@ -204,6 +179,7 @@ export const responsibilities = [
       "Choose the screening questions for each role.",
       "Interview the candidates and make the selection.",
       "Make the offer and provide the employment contract.",
+      "Pay for the recruitment, the work permit, the visa and the medical test. Candidates pay none of it.",
     ],
   },
 ];
@@ -211,9 +187,9 @@ export const responsibilities = [
 /** The commitments in the brief, limited to what the site and the portal can show today. DRAFT: the descriptions. */
 export const principles = [
   { title: "Honest job information.", description: "A role shows the pay, the place and the terms the employer has confirmed. If something is not confirmed, we leave it out and do not guess." },
-  { title: "Costs in the open.", description: "Creating an account, reading roles and applying are free. Our recruitment policy says what is settled about later costs, and what is not yet." },
+  { title: "Costs in the open.", description: "You never pay us: not to register, not to apply, and not after you are selected. The employer pays for our work." },
   { title: "No guarantee we cannot keep.", description: "Applying does not guarantee an interview, an offer or a visa. Employers decide who is hired. Authorities decide on visas." },
-  { title: "Privacy by default.", description: "Only our recruiters see your profile. An employer receives your details only for a role you applied for." },
+  { title: "Privacy by default.", description: "Your profile is not public. Our recruiters see it. An employer receives your details only if you applied for its role and we put you forward." },
   { title: "Opportunities you can check.", description: "The roles we publish are all on this site, so anyone can check an offer made in our name." },
   { title: "An answer at every stage.", description: "Your account shows where each application stands, from sent to decided. It also says so when the answer is no." },
 ];
@@ -222,26 +198,26 @@ export const principles = [
 export const offerChecks = [
   { title: "Find the role here", short: "Look for the role on this site. If it is not here, check with us first.", description: "Look for the role on this site. If someone offers you a job in our name and you cannot find it here, check with us first." },
   { title: "Check who is writing", short: "Make sure a message came from us before you send personal details.", description: "Our contact details are at the foot of every page. Make sure a message came from us before you send a passport copy or any personal details." },
-  { title: "Do not pay on a message", short: "Creating an account and applying are free. If anyone asks for money in our name, stop and ask us.", description: "Creating an account and applying are free. If anyone asks you for money in our name, stop and ask us before you pay." },
+  { title: "Do not pay on a message", short: "We never ask candidates for money. If anyone does in our name, do not pay, and tell us.", description: "We never ask candidates for money, at any stage. If anyone does in our name, do not pay, and tell us." },
   { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing.", description: "An offer comes from the employer, with its own terms. Read them before you accept, and ask about anything that is missing." },
 ];
 
 /**
- * DRAFT. Where the business has not decided (later costs, visas, employer terms) the answer says so.
- * Replace those answers when the recruitment policy is final.
+ * DRAFT. The answers on costs, visas and shared details repeat the recruitment policy: change them together.
  */
 export const faqs: Array<{ audience: "Candidates" | "Employers"; items: Array<{ q: string; a: string }> }> = [
   {
     audience: "Candidates",
     items: [
       { q: "Do I need an account to see jobs?", a: "No. Every open role can be read in full on the jobs page. You create an account when you decide to apply." },
-      { q: "Do I need to pay to register or apply?", a: "No. Creating an account, looking at roles and applying are free. If anyone asks you for money in our name, stop and contact us." },
-      { q: "Will there be costs later, if I am selected?", a: "Our policy on costs after selection is not final yet. The recruitment policy on this site shows what is settled. Until it is complete, ask us in writing before you pay anyone." },
-      { q: "Who arranges the visa?", a: "It depends on the role. If the employer has confirmed that it provides the visa, travel or accommodation, the job page says so. If it is not listed there, ask before you accept an offer." },
+      { q: "Do I need to pay to register or apply?", a: "No. Creating an account, looking at roles and applying are free. If anyone asks you for money in our name, do not pay, and tell us." },
+      { q: "Will there be costs later, if I am selected?", a: "You never pay us, before or after you are selected. The employer pays for our work, the work permit, the visa and the medical test. A personal document, such as a passport, is paid for at the office that issues it, never to us." },
+      { q: "Who arranges the visa?", a: "The employer arranges and pays for the work permit, the visa and the medical test. The authorities decide whether to grant them. Travel and accommodation depend on the role: the job page lists them when the employer provides them. If they are not listed, ask before you accept an offer." },
       { q: "What do I need to qualify?", a: "Each role lists what the employer asks for. Some are marked as needing no experience." },
       { q: "What documents do I need?", a: "You do not upload any documents to register or apply. If a role needs a licence or a certificate, its page says so." },
       { q: "How do I follow my application?", a: "Sign in and open your applications. Each one shows its stage, and you get a message in your account when it changes." },
       { q: "How do I know a job is genuine?", a: "Look for it on our jobs page. If someone offers you a job in our name that is not listed there, write to us before you send money, documents or personal details." },
+      { q: "Who sees my details?", a: "Our recruiters see your profile and your applications. An employer receives your details only if you applied for its role and we put you forward: your name, experience, skills, languages and answers. Your phone number and email address follow only when it wants to interview you or make you an offer. Other candidates never see them." },
       { q: "Does registering guarantee me a job?", a: "No. Registering lets you apply for roles. Employers make the final selection, and no stage of the process guarantees an offer or a visa." },
     ],
   },
@@ -252,7 +228,7 @@ export const faqs: Array<{ audience: "Candidates" | "Employers"; items: Array<{ 
       { q: "Where do your candidates come from?", a: `We recruit from ${originCountries.slice(0, -1).join(", ")} and ${originCountries.at(-1)}.` },
       { q: "How are candidates screened?", a: "Each candidate completes a profile and answers the questions you choose for the role. Our recruiters read both before anyone is put forward. If you need references or other checks, say so in your enquiry." },
       { q: "Who decides who is hired?", a: "You do. We put forward candidates who fit. You interview, select and make the offer." },
-      { q: "What does recruitment cost?", a: "Our terms are not published yet. Ask for them in your enquiry, so you have them in writing before you commit to anything." },
+      { q: "What does recruitment cost?", a: "It depends on the roles and the number of people. You get our terms in writing before you commit to anything. The employer pays: candidates are never charged." },
       { q: "How do we send you a request?", a: "Use the form on the employers page. Tell us the roles, the number of people and when you need them. Our recruitment team answers by email." },
     ],
   },

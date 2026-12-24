@@ -1,16 +1,7 @@
 import { Container } from "@/components/ui";
-import { legal } from "@/lib/site";
+import { business } from "@/lib/business";
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
-
-/** A fact the business still has to supply, printed as a marked note. */
-export function Tbc({ children }: { children: React.ReactNode }) {
-  return (
-    <mark className="bg-champagne/25 px-1.5 py-0.5 text-[0.94em] font-medium text-midnight [box-decoration-break:clone]">
-      To be confirmed: {children}
-    </mark>
-  );
-}
 
 /** One legal page: a midnight title band, then the text on porcelain beside a contents list. */
 export function LegalDocument({
@@ -29,11 +20,13 @@ export function LegalDocument({
           <p className="t-label text-champagne">Legal</p>
           <h1 className="t-display-lg mt-7 max-w-[16ch]">{title}</h1>
           <p className="t-lead mt-7 max-w-[58ch] text-stone">{lead}</p>
-          <p className="mt-8 text-[13px] text-stone">Last updated {legal.updated}</p>
-          <p className="mt-8 max-w-[70ch] border-l-2 border-champagne bg-charcoal px-5 py-4 text-[14.5px] leading-relaxed text-porcelain/90">
-            <strong className="font-semibold text-porcelain">Draft, not yet reviewed by a lawyer.</strong> This page describes how the portal
-            works today. The highlighted details are still to be supplied by the business, and the whole text should be reviewed before launch.
-          </p>
+          <p className="mt-8 text-[13px] text-stone">Last updated {business.policy.updated}</p>
+          {business.policy.reviewedByLawyer ? null : (
+            <p className="mt-8 max-w-[70ch] border-l-2 border-champagne bg-charcoal px-5 py-4 text-[14.5px] leading-relaxed text-porcelain/90">
+              <strong className="font-semibold text-porcelain">Draft, not yet reviewed by a lawyer.</strong> Company details marked “sample” are
+              stand-ins until the real ones are added.
+            </p>
+          )}
         </Container>
       </section>
 

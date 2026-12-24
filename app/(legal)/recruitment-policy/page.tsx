@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, Tbc, type LegalSection } from "@/components/legal/LegalDocument";
-import { contact, legal, markets, originCountries, portal, site } from "@/lib/site";
+import { LegalDocument, type LegalSection } from "@/components/legal/LegalDocument";
+import { business } from "@/lib/business";
+import { contact, markets, originCountries, portal, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Recruitment Policy",
-  description: `How ${site.name} recruits: costs, employers, selection, offers and visas, and what the business still has to confirm.`,
+  description: `How ${site.name} recruits: costs, employers, selection, offers and visas.`,
 };
 
 const mail = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
 const current = markets.filter((market) => market.status === "current").map((market) => market.country);
 
-/** DRAFT. States only what the site and the portal do today; every decision the business still owes is marked. */
+/** DRAFT, for the business and a lawyer to confirm. Recruiters have to work the way this page says. */
 const sections: LegalSection[] = [
   {
     id: "scope",
@@ -23,7 +24,7 @@ const sections: LegalSection[] = [
           recruitment agency. The employer, not {site.name}, employs you.
         </p>
         <p>
-          The company behind {site.name} is {legal.entity ?? <Tbc>registered company name</Tbc>}. <Tbc>recruitment licence or registration, its number and who issued it</Tbc>.
+          The company behind {site.name} is {business.legalName}. It recruits under licence {business.licenceNumber}, issued by {business.licenceIssuer}.
         </p>
       </>
     ),
@@ -34,12 +35,15 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Creating an account, reading roles and applying are free.</strong>
+          <strong>Candidates never pay us.</strong> Not to register, not to apply, not for an interview, and not after being selected. The employer
+          pays for our work.
         </p>
         <p>
-          <Tbc>whether a candidate ever pays anything after being selected, for what, how much, and when</Tbc>.
+          The law in the United Arab Emirates says the same to employers: they may not charge a worker for the costs of recruitment, directly or
+          indirectly (Federal Decree-Law No. 33 of 2021, Article 6).
         </p>
-        <p>Until this is settled, do not pay anyone on our behalf without a written answer from {mail}.</p>
+        <p>A personal document, such as a passport, is paid for at the office that issues it, never to us.</p>
+        <p>If anyone asks you for money in our name, do not pay. Write to {mail}.</p>
       </>
     ),
   },
@@ -49,15 +53,13 @@ const sections: LegalSection[] = [
     body: (
       <>
         <ul>
+          <li>Before we publish a role, the employer shows us its trade licence and confirms the work, the pay and the place in writing.</li>
           <li>A role shows the details the employer has confirmed to us. What is not confirmed is left out.</li>
           <li>A role stops taking applications on its closing date, or when it is filled or withdrawn.</li>
           <li>
             Every role we publish is on the <Link href={portal.jobs}>jobs page</Link>. If someone offers you a job in our name and it is not there, ask us first.
           </li>
         </ul>
-        <p>
-          <Tbc>how an employer and a vacancy are checked before a role is published</Tbc>.
-        </p>
       </>
     ),
   },
@@ -85,7 +87,12 @@ const sections: LegalSection[] = [
           are decided by the authorities.
         </p>
         <p>
-          <Tbc>who arranges and pays for the visa, medical checks, travel and accommodation, and what {site.name} does if the job differs from the offer</Tbc>.
+          The employer arranges and pays for the work permit, the residence visa and the medical test. Travel and accommodation depend on the
+          role: the job page lists them when the employer provides them. If they are not listed, ask before you accept.
+        </p>
+        <p>
+          If the job turns out to be different from the written offer, write to us. We take it up with the employer. You can also complain to the
+          Ministry of Human Resources and Emiratisation in the United Arab Emirates.
         </p>
       </>
     ),
@@ -95,7 +102,7 @@ const sections: LegalSection[] = [
     title: "Your information",
     body: (
       <p>
-        An employer receives your details only for a role you applied for. You do not upload identity documents to this site. The{" "}
+        An employer receives your details only if you applied for its role and we put you forward. You do not upload identity documents to this site. The{" "}
         <Link href="/privacy">Privacy Policy</Link> explains what we keep and who sees it.
       </p>
     ),
@@ -109,7 +116,8 @@ const sections: LegalSection[] = [
           Write to {mail} if an offer looks false, if someone asks you for money in our name, or if you were treated unfairly.
         </p>
         <p>
-          <Tbc>who handles complaints, how quickly they answer, and the authority a candidate can turn to</Tbc>.
+          Our recruitment team answers within {business.policy.complaintReply}. If the answer does not settle it, you can turn to the Ministry of
+          Human Resources and Emiratisation in the United Arab Emirates, or to the labour authority in your own country.
         </p>
       </>
     ),
@@ -120,7 +128,7 @@ export default function RecruitmentPolicyPage() {
   return (
     <LegalDocument
       title="Recruitment Policy"
-      lead="How we recruit, what it costs, who decides, and what we do not promise. Points the business has not settled yet are marked."
+      lead="How we recruit, what it costs, who decides, and what we do not promise."
       sections={sections}
     />
   );

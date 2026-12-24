@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, Tbc, type LegalSection } from "@/components/legal/LegalDocument";
-import { contact, legal, site } from "@/lib/site";
+import { LegalDocument, type LegalSection } from "@/components/legal/LegalDocument";
+import { business } from "@/lib/business";
+import { contact, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 const mail = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
 
-/** DRAFT. Written from what the portal does today; the highlighted facts are the business's to supply. */
+/** DRAFT, for a lawyer to review. The facts come from lib/business.ts. */
 const sections: LegalSection[] = [
   {
     id: "about",
@@ -18,7 +19,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          These terms are the agreement between you and {legal.entity ?? <Tbc>registered company name</Tbc>}, trading as {site.fullName} (“
+          These terms are the agreement between you and {business.legalName}, trading as {site.fullName} (“
           {site.name}”, “we”, “us”), for your use of this website and the candidate portal. By creating an account you accept them.
         </p>
         <p>
@@ -37,7 +38,7 @@ const sections: LegalSection[] = [
           recruitment agency: we introduce candidates to employers. We are not the employer for the roles listed.
         </p>
         <p>
-          <Tbc>the licence or registration under which the agency recruits, if one applies</Tbc>.
+          We recruit under licence {business.licenceNumber}, issued by {business.licenceIssuer}.
         </p>
       </>
     ),
@@ -65,9 +66,13 @@ const sections: LegalSection[] = [
     title: "Fees",
     body: (
       <>
-        <p>Creating an account, browsing roles and applying through the portal are free.</p>
         <p>
-          <Tbc>the agency’s policy on fees and costs for candidates at later stages, stated in full</Tbc>.
+          <strong>Candidates never pay us.</strong> Creating an account, browsing roles, applying, being interviewed and being hired are all free
+          of charge. The employer pays for our work.
+        </p>
+        <p>
+          The <Link href="/recruitment-policy#costs">Recruitment Policy</Link> explains this in full, and says who pays for visas, medical tests and
+          travel.
         </p>
       </>
     ),
@@ -81,9 +86,7 @@ const sections: LegalSection[] = [
           <li>Register with your own name and an email address you can read.</li>
           <li>Keep one account, and keep it for yourself. Do not share your password.</li>
           <li>Tell us straight away at {mail} if you think someone else has used your account.</li>
-          <li>
-            {legal.minimumAge ? `You must be at least ${legal.minimumAge} years old to register.` : <Tbc>the minimum age to register</Tbc>}
-          </li>
+          <li>You must be at least {business.policy.minimumAge} years old to register.</li>
         </ul>
         <p>You are responsible for what is done through your account.</p>
       </>
@@ -189,7 +192,8 @@ const sections: LegalSection[] = [
           be changed or taken offline for maintenance.
         </p>
         <p>
-          <Tbc>the limits on liability, as permitted by the governing law</Tbc>.
+          We are not responsible for the decisions of employers or of the authorities, or for a loss caused by the portal being unavailable.
+          Nothing in these terms limits a responsibility that the law does not let us limit.
         </p>
       </>
     ),
@@ -199,7 +203,8 @@ const sections: LegalSection[] = [
     title: "Governing law",
     body: (
       <p>
-        {legal.governingLaw ? `These terms are governed by the laws of ${legal.governingLaw}.` : <Tbc>the governing law and the courts that hear disputes</Tbc>}
+        These terms are governed by the laws of {business.policy.governingLaw}, and its courts hear any dispute about them. This does not take away
+        rights that the law of your own country gives you.
       </p>
     ),
   },

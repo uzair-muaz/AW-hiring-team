@@ -3,34 +3,46 @@ import { Button, Container } from "@/components/ui";
 import { images } from "@/lib/images";
 import { portal } from "@/lib/site";
 
-/** Closing statement over a full-width photograph. The text sits clear of the traveller, so the picture does not drift here. */
+const paths = [
+  { title: "Looking for work?", description: "Read every open role in full. Applying is free.", action: "Find Opportunities", href: portal.jobs },
+  { title: "Need to hire?", description: "Tell us the roles, how many people and when.", action: "Hire Talent", href: "/employers#enquiry" },
+];
+
+/** Closing statement over a full-width photograph, then one next step for each audience on a plain band, clear of the picture. */
 export function FinalCTA() {
   return (
-    <section className="relative isolate overflow-hidden bg-midnight">
-      <ParallaxImage
-        src={images.closing.src}
-        alt={images.closing.alt}
-        sizes="100vw"
-        reveal={false}
-        parallax={false}
-        develop
-        grade={false}
-        className="!absolute inset-x-0 bottom-0 top-[24%] -z-20 lg:top-0"
-        imageClassName="object-[86%_50%] lg:object-[60%_60%]"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-midnight from-[30%] via-midnight/20 via-[54%] to-midnight/85 lg:from-midnight/85 lg:from-[30%] lg:via-midnight/20 lg:via-[62%]" />
+    <section className="bg-midnight">
+      <div className="relative isolate overflow-hidden">
+        <ParallaxImage
+          src={images.closing.src}
+          alt={images.closing.alt}
+          sizes="100vw"
+          reveal={false}
+          parallax={false}
+          develop
+          grade={false}
+          className="!absolute inset-x-0 bottom-0 top-[24%] -z-20 lg:top-0"
+          imageClassName="object-[86%_50%] lg:object-[60%_60%]"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-midnight from-[38%] via-midnight/10 via-[60%] to-midnight lg:from-midnight/90 lg:from-[38%] lg:via-midnight/10 lg:via-[64%]" />
+        <Container className="min-h-[66svh] pt-24 md:pt-28 lg:min-h-[72svh]">
+          <h2 className="t-display-lg text-balance">
+            <span className="block">The world is full of opportunity.</span>
+            <span className="accent block">Let’s help you reach it.</span>
+          </h2>
+        </Container>
+      </div>
 
-      <Container className="flex min-h-[84svh] flex-col justify-between pb-14 pt-24 md:pb-24 md:pt-28 lg:min-h-[88svh]">
-        <h2 className="t-display-lg text-balance">
-          <span className="block">The world is full of opportunity.</span>
-          <span className="accent block">Let’s help you reach it.</span>
-        </h2>
-        <div className="mt-20 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
-          <Button href={portal.jobs}>Find Opportunities</Button>
-          <Button href="/employers" variant="outline">
-            Hire Talent
-          </Button>
-        </div>
+      <Container className="grid gap-12 pb-20 pt-10 sm:grid-cols-2 sm:gap-10 lg:pb-28">
+        {paths.map((path, n) => (
+          <div key={path.title} className="flex flex-col items-start border-t border-porcelain/35 pt-7">
+            <h3 className="t-display-md">{path.title}</h3>
+            <p className="mb-8 mt-3 max-w-[40ch] text-stone">{path.description}</p>
+            <Button href={path.href} variant={n === 0 ? "primary" : "outline"} className="mt-auto w-full sm:w-auto">
+              {path.action}
+            </Button>
+          </div>
+        ))}
       </Container>
     </section>
   );

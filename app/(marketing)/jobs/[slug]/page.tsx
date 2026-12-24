@@ -229,7 +229,7 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
           {job.accepting ? (
             <div className="mt-16 flex flex-col gap-8 border-t border-midnight/20 pt-10 lg:flex-row lg:items-center lg:justify-between">
               <p className="max-w-[52ch] text-[15px] leading-relaxed text-midnight/75">
-                Applying is free. It puts you forward for the role and does not guarantee an offer or a visa. The employer makes the selection.
+                Applying is free. Our recruiters read every application and put forward the people who fit. The employer makes the selection, and applying does not guarantee an offer or a visa.
               </p>
               {apply("light")}
             </div>

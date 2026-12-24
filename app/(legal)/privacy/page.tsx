@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, Tbc, type LegalSection } from "@/components/legal/LegalDocument";
-import { contact, legal, site } from "@/lib/site";
+import { LegalDocument, type LegalSection } from "@/components/legal/LegalDocument";
+import { business } from "@/lib/business";
+import { contact, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -25,7 +26,7 @@ const sections: LegalSection[] = [
           employers, and this policy explains what we do with the information you give us along the way.
         </p>
         <p>
-          The company responsible for your information is {legal.entity ?? <Tbc>registered company name</Tbc>}, {legal.address ?? <Tbc>registered address</Tbc>}.
+          The company responsible for your information is {business.legalName}, {business.address}.
           You can reach us at {mail}.
         </p>
       </>
@@ -65,7 +66,8 @@ const sections: LegalSection[] = [
           <li>
             <strong>Technical information.</strong> Your network address is used for up to an hour to limit repeated attempts to sign in,
             register, reset a password or send a form. It is
-            not saved to your account. <Tbc>what the hosting provider logs, and for how long</Tbc>.
+            not saved to your account. The company that hosts the site also logs each visit, including the network address, for a short time, to
+            keep the service running and secure.
           </li>
         </ul>
       </>
@@ -92,7 +94,8 @@ const sections: LegalSection[] = [
           role.
         </p>
         <p>
-          <Tbc>the legal grounds for this use under the laws that apply to the business</Tbc>.
+          We use your information because you ask us to help you find work, and with the consent you give when you create an account and when
+          you apply. You can take that consent back at any time by writing to {mail}. We then stop, except where the law requires us to keep a record.
         </p>
       </>
     ),
@@ -107,11 +110,14 @@ const sections: LegalSection[] = [
             <strong>Our recruiters</strong> see your profile and your applications, including your photo if you added one.
           </li>
           <li>
-            <strong>Employers</strong> receive the details of candidates we put forward for their roles. That happens only for roles you
-            applied for.
+            <strong>Employers</strong> do not have access to the portal. One receives your details only if you applied for its role and our
+            recruiters put you forward. It then gets your name, experience, skills and languages, and your answers for that role. It gets your
+            phone number and email address only when it wants to interview you or make you an offer. We do not pass on your photo or our
+            recruiters’ notes.
           </li>
           <li>
-            <strong>Service providers</strong> that host the portal and store its files for us. <Tbc>the names of the hosting and storage providers</Tbc>.
+            <strong>Service providers</strong> that run the portal for us:{" "}
+            {business.policy.providers.map((provider) => `${provider.name}, which ${provider.does}`).join("; ")}.
           </li>
           <li>
             <strong>Google</strong>, only if you choose to sign in with Google, and only to confirm who you are.
@@ -134,7 +140,8 @@ const sections: LegalSection[] = [
           is based, which will usually be a different country from the one you live in. Every role states its location before you apply.
         </p>
         <p>
-          <Tbc>where the portal’s data is hosted, and the safeguards used for transfers</Tbc>.
+          The portal and its database are hosted in {business.policy.dataCountry}. Information is encrypted on its way between you, the portal and
+          the database.
         </p>
       </>
     ),
@@ -148,7 +155,8 @@ const sections: LegalSection[] = [
           We keep your account and its contents for as long as the account is open. You can ask us to close it at any time.
         </p>
         <p>
-          <Tbc>how long applications and records are kept after an account is closed, and any period the law requires</Tbc>.
+          After that we delete your profile. We keep a record of your applications for {business.policy.keepRecordsFor}, in case there is a question
+          or a dispute about one, and then delete it too, unless the law requires us to keep it longer.
         </p>
       </>
     ),
@@ -215,7 +223,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         The portal is for adults looking for work.{" "}
-        {legal.minimumAge ? `You must be at least ${legal.minimumAge} years old to register.` : <Tbc>the minimum age to register</Tbc>}
+        You must be at least {business.policy.minimumAge} years old to register.
       </p>
     ),
   },

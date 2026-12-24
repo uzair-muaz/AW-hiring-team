@@ -17,7 +17,7 @@ const questions = faqs.find((group) => group.audience === "Employers")?.items ??
 const include = [
   "The job titles, and how many people for each",
   "Where the work is, and when it should start",
-  "The pay, and what you provide: accommodation, transport, visa",
+  "The pay, and what you provide: accommodation, transport, meals",
   "Anything a candidate must have, such as a licence or a language",
 ];
 

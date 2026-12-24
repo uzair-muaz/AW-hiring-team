@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container, SiteLink, SocialIcon, Wordmark } from "@/components/ui";
-import { contact, legalLinks, licenceNote, portal, site, socials } from "@/lib/site";
+import { business } from "@/lib/business";
+import { contact, legalLinks, portal, site, socials } from "@/lib/site";
 
 const linkClass = "link-draw inline-flex min-h-11 items-center text-[15px] text-stone transition-colors duration-200 hover:text-porcelain";
 
@@ -36,7 +37,7 @@ const columns: Array<{ title: string; links: FooterLink[] }> = [
   },
 ];
 
-/** Site footer and contact block. Its placeholders are in lib/site.ts. */
+/** Site footer and contact block. The details in it are in lib/business.ts. */
 export function Footer() {
   return (
     <footer id="contact" className="border-t border-line bg-midnight text-porcelain">
@@ -102,6 +103,8 @@ export function Footer() {
               <li key={social.name}>
                 <a
                   href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={social.label}
                   className="grid size-11 place-items-center border border-line text-stone transition-[color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-champagne hover:text-champagne active:scale-95"
                 >
@@ -125,7 +128,9 @@ export function Footer() {
           <p>
             © {site.year} {site.name}. All rights reserved.
           </p>
-          <p>{licenceNote}</p>
+          <p>
+            {business.legalName}. Recruitment licence {business.licenceNumber}.
+          </p>
         </div>
       </Container>
     </footer>

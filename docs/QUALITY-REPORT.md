@@ -123,15 +123,10 @@ Measured with Lighthouse 13. "Before" is the live site. "After" is a production 
 
 1. The demo recruiter's password is written in this repository's README. Change it before real people register.
 
-**Decisions only the business can make.** Each is marked on the legal pages, not guessed.
+**From the business**
 
-- The registered company name, address and governing law
-- The recruitment licence or registration, its number and who issued it
-- Whether a candidate ever pays anything after being selected, for what and when
-- Who arranges and pays for visas and travel
-- How employers and vacancies are checked before a role is published
-- How long data is kept, and where it is hosted
-- Real email, phone and social profiles. The social icons lead to the contact block for now
+- The real legal name, licence, address, email, phone and social profiles. Samples stand in for them in `lib/business.ts`
+- Agreement with the policies as drafted on 24 December: candidates never pay, the employer pays for the permit, the visa and the medical test, employers show a trade licence before a role is published, and records are kept for 12 months
 - A lawyer's review of all three legal pages
 
 **Not built:** email verification for new accounts, document upload, and automatic database updates on deployment. All three are planned in [`RELEASES.md`](RELEASES.md).

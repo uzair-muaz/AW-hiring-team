@@ -27,7 +27,7 @@ Items 6 to 10 are the top-priority list set on 21 December 2026, in the order it
 
 Nothing here needs building. The technical steps are in the [README](../README.md#before-launch).
 
-- **From the business:** the real email address, phone number and social links; the registered name, address and the other facts the legal pages mark "To be confirmed"; a lawyer's review of the privacy policy, the terms and the recruitment policy; who pays for what after a candidate is selected, and who arranges visas and travel; the licence statement; a decision on the name shown (AW-TEAM or Afrikan Warriors); real photographs; the first real roles.
+- **From the business:** the real legal name, licence, address, email, phone number and social links, which replace the samples in `lib/business.ts`; agreement with the recruitment policy as written (candidates never pay; the employer pays for the permit, the visa and the medical test); a lawyer's review of the privacy policy, the terms and the recruitment policy; a decision on the name shown (AW-TEAM or Afrikan Warriors); real photographs; the first real roles.
 - **From the developer:** a real `AUTH_SECRET`; the recruiter's email address in `INITIAL_ADMIN_EMAIL`, registered before anyone else can reach the site; the storage values if photos are wanted; the site's address in `NEXT_PUBLIC_SITE_URL`, so that shared links show the right picture and title; `SITE_INDEXING=on` and `LANDING_JOBS=on` when the site may be found and holds real roles. The demo data is never loaded into the live database.
 
 ## Release 1 — The portal (built, December 2026)
