@@ -30,7 +30,7 @@ Everything still to build is in [PLANNED.md](PLANNED.md). A click-by-click tour 
 | Page-not-found and error pages | Live | |
 | Sitemap, and job details in the form Google reads | Off | Both wait for `SITE_INDEXING=on` |
 | Title and picture when a link is shared | Live | For the landing page and every job |
-| Site icon | Live | An "A" over the gold dash from the logo in the browser tab, on the site and in the portal; "AW" over the same dash when the site is saved to a phone's home screen |
+| Site icon | Live | "AW" drawn as one line on a dark tile, in the browser tab and on a phone's home screen, for the site and the portal |
 
 ## Accounts and sign-in
 
