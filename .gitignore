@@ -58,10 +58,6 @@ next-env.d.ts
 # downloaded Go toolchain (set TURBOPACK_GO locally; do not commit)
 /.tools/
 
-# research working files, not the product
-/research_notes/
-/reports/
-
 # local database dumps
 /backups/
 

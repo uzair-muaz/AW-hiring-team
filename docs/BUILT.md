@@ -1,18 +1,17 @@
-# Feature list
+# What is built
 
 What the AW-TEAM site and portal do today. Every line was checked against the code on 24 December 2026.
 
 - **Live**: in the app now.
 - **Off**: built, and hidden until its settings are added.
-- **Not built**: not in the app. The number is its place in the [build order](RELEASES.md#the-build-order).
 
-What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click-by-click tour for the client is the [demo guide](client-demo-guide/AW-TEAM-demo-guide.pdf).
+Everything still to build is in [PLANNED.md](PLANNED.md). A click-by-click tour for the client is the [demo guide](client-demo-guide/AW-TEAM-demo-guide.pdf). How the site was tested and measured is in [QUALITY-REPORT.md](QUALITY-REPORT.md).
 
 ## Public website
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Landing page: hero, what AW-TEAM does, about, network map, six sectors, job search and newest roles, the candidate and employer paths, the four-step process with who acts in each step, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
+| Landing page: hero, what AW-TEAM does, about, network map, six sectors, job search and newest roles, the candidate and employer paths, the four-step process with who acts in each step, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The company and contact details are samples, in [`lib/business.ts`](../lib/business.ts) |
 | Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city, with filters for roles that need no experience and roles with accommodation, and an order by date, pay or closing date. Each filter in use is shown and can be removed on its own. No account needed. A fault says "could not be loaded", never "no open roles" |
 | A page for each job | Live with `LANDING_JOBS=on` | Pay, place, workplace, contract and its length, hours, shift, positions, dates, what the employer asks for. A detail that is missing is left out. A closed job keeps its page and says so |
 | What comes with the job | Live | Accommodation, transport, meals, medical insurance, the flight to the UAE and the flight home on leave, each marked Provided, Not provided or Not confirmed |
@@ -26,16 +25,20 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Employer enquiry form | Live | Stored in the portal for the recruiter. Limited per network address, with a trap for automated senders |
 | Links into the portal ("Create your profile", "Sign in") | Live | |
 | Candidate stories | Off | The section appears when real stories are added to `stories` in `lib/site.ts`. None are invented |
-| Privacy policy, terms and recruitment policy | Live, as drafts | Not reviewed by a lawyer. Facts only the business knows print as "To be confirmed" |
+| Privacy policy, terms and recruitment policy | Live, as drafts | Not reviewed by a lawyer. The company's details in them are samples |
 | Hidden from search engines | Live | Every page says `noindex` and `/robots.txt` turns crawlers away, until `SITE_INDEXING=on` |
 | Page-not-found and error pages | Live | |
-| Sitemap for search engines | Off | Empty until `SITE_INDEXING=on` |
+| Sitemap, and job details in the form Google reads | Off | Both wait for `SITE_INDEXING=on` |
+| Title and picture when a link is shared | Live | For the landing page and every job |
+| Site icon | Live | An "A" over the gold dash from the logo in the browser tab, on the site and in the portal; "AW" over the same dash when the site is saved to a phone's home screen |
 
 ## Accounts and sign-in
 
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Register with a name, an email address and a password | Live | Everyone who registers is a candidate |
+| Show and hide the password, and how strong it is | Live | On sign-in, registration and password reset. The strength is shown where a new password is chosen |
+| After registering | Live | The person goes to their profile, or back to the job they were applying for |
 | The recruiter account | Live | The one email address named in `INITIAL_ADMIN_EMAIL` becomes the recruiter when it registers |
 | Sign in and sign out | Live | A session lasts 7 days. Each is a full page load, so nothing one person typed is left on the page for the next person on a shared computer |
 | A session that ends while a page is open | Live | The next request sends the person to the sign-in page and brings them back to the same page afterwards |
@@ -43,10 +46,6 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Limit on sign-in attempts and on new accounts | Live | 8 failed sign-ins per email and network address in 10 minutes; 40 new accounts per address an hour |
 | Sign in with Google | Off | Needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | Password reset by email | Off | Needs `RESEND_API_KEY` and `EMAIL_FROM`. The link works once, for 30 minutes. Until then the sign-in page tells people to write to the contact address |
-| Check that an email address belongs to the person | Not built · 1 | |
-| A second recruiter account, by invitation | Not built · 8 | |
-| Delete my account, download my data | Not built · 5 | Today a person writes to the contact address |
-| Sign in with a phone number | Not built | Later; to be decided |
 
 ## Candidate portal
 
@@ -68,10 +67,6 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Inbox | Live | Stage changes, interviews and alert matches, with an unread count and "Mark all as read" |
 | Profile | Live | About you, where you live, languages, skills, years of experience, sectors, shifts, expected monthly pay |
 | Profile photo | Off | Needs file storage: the four `R2_*` values, or `UPLOADS_DIR` |
-| Upload a CV, a passport copy and certificates | Not built · 6 | |
-| Updates on WhatsApp or by SMS | Not built · 7 | |
-| Updates by email | Not built · 1 | |
-| Swahili and French | Not built · 9 | The portal is in English |
 
 ## Recruiter portal
 
@@ -96,9 +91,6 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Export a job's applicants as CSV | Live | Name, email, phone, where they live, stage, date applied, note, answers |
 | Inbox | Live | A message for each new application, answer to an interview, employer enquiry and reported offer |
 | Candidate view | Live | A recruiter can open the candidate pages from the sidebar |
-| Open a candidate's documents | Not built · 6 | |
-| Search across all candidates | Not built · 8 | Today a recruiter sees the applicants of one job at a time |
-| Employer login | Not built · 10 | |
 
 ## Rules the portal follows
 
@@ -115,6 +107,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | --- | --- | --- |
 | Phone, tablet and desktop layouts | Live | On a phone the sidebar becomes a menu and tables restack into rows |
 | Forms and confirmations in side drawers | Live | |
+| Buttons that say what they are doing | Live | "Signing in…", "Saving…", "Sending…", and they cannot be pressed twice |
 | Each page names itself in the browser tab | Live | "Find jobs \| AW-TEAM", "Pipeline \| AW-TEAM" and so on, so tabs, history and bookmarks say which page they are |
 | Loading states that keep the page's frame | Live | While a page waits for its data, the heading band, the way back and the place of the buttons are already drawn, so nothing jumps when the data arrives |
 | The same validation in the form and on the server | Live | Limits are written once, in [`lib/forms/rules.ts`](../lib/forms/rules.ts) |
@@ -122,6 +115,9 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | Photos stored privately | Live when storage is on | Served only to the person and to recruiters |
 | Health check | Live | `/api/health` says whether the app can reach the database and whether its tables match this version |
 | Demo data | Live | `npm run db:seed`. It refuses a production or remote database |
-| Generated database migrations | Not built · 2 | Tables are created with `db:push`, which is safe only on an empty database |
-| Automated tests in the repository | Not built · 3 | The browser suites used so far were run from outside the repository |
-| Backups and error reports | Not built · 4 | |
+
+## History
+
+- **December 2026, the portal.** Candidate accounts, search with reasons, recommendations, saved roles, job alerts, applications with a tracker and an inbox; for the recruiter an overview, job posting, a pipeline board and list, candidate details with private notes, and CSV export.
+- **23 December 2026.** Public job pages with search, the employers page with its enquiry form, password reset by email (off), what each side does at every step, and a new landing page around one hero photograph and the East Africa to UAE route. The recruitment policy page.
+- **24 December 2026.** The company's details in one file. A page to check an offer and report a false one. What comes with each job, item by item. A reference on every job, sharing on WhatsApp, an accommodation filter. Interviews with a date, a time and a place that the candidate confirms.

@@ -1,6 +1,6 @@
 # Quality upgrade, 23 December 2026
 
-What was found, changed and measured while carrying out the "Premium Product Transformation" brief. It describes the site on that date; what was added since is in [`FEATURES.md`](FEATURES.md). The work was done on the existing site: no rebuild, no new dependency, and no change to accounts, the database or the API, apart from the health check.
+What was found, changed and measured while carrying out the "Premium Product Transformation" brief. It describes the site on that date; what was added since is in [`BUILT.md`](BUILT.md). The work was done on the existing site: no rebuild, no new dependency, and no change to accounts, the database or the API, apart from the health check.
 
 ## 1. Audit findings
 
@@ -129,6 +129,6 @@ Measured with Lighthouse 13. "Before" is the live site. "After" is a production 
 - Agreement with the policies as drafted on 24 December: candidates never pay, the employer pays for the permit, the visa and the medical test, employers show a trade licence before a role is published, and records are kept for 12 months
 - A lawyer's review of all three legal pages
 
-**Not built:** email verification for new accounts, document upload, and automatic database updates on deployment. All three are planned in [`RELEASES.md`](RELEASES.md).
+**Not built:** email verification for new accounts, document upload, and automatic database updates on deployment. All three are planned in [`PLANNED.md`](PLANNED.md).
 
 **Pictures:** the hero and the closing picture would be sharper from larger files. All people shown are AI-generated and must not be presented as real candidates.

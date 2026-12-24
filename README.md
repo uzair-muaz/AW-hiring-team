@@ -5,8 +5,9 @@ The public AW-TEAM site (see [Public site](#public-site)) and, behind sign-in, t
 | Document | What it is for |
 |----------|----------------|
 | [`docs/client-demo-guide/AW-TEAM-demo-guide.pdf`](docs/client-demo-guide/AW-TEAM-demo-guide.pdf) | The guide for the client: what the portal is, the test accounts, a ten-minute tour, every screen with a picture, what is not built yet. |
-| [`docs/FEATURES.md`](docs/FEATURES.md) | Every feature and whether it is live, switched off or not built |
-| [`docs/RELEASES.md`](docs/RELEASES.md) | What to build next, in order, and what the launch still needs |
+| [`docs/BUILT.md`](docs/BUILT.md) | What is built: every feature, live or switched off |
+| [`docs/PLANNED.md`](docs/PLANNED.md) | What is planned: the one list of everything still to build, in order, and what the launch needs |
+| [`docs/QUALITY-REPORT.md`](docs/QUALITY-REPORT.md) | How the site was tested and measured on 23 December 2026 |
 
 ## Test accounts
 
@@ -152,7 +153,7 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type: description`, or `type(scope): description`, in the present tense, starting in lower case and with no full stop. For example `fix(jobs): show pay on the job page`. The types are listed in [`git-conventional-commits.yaml`](git-conventional-commits.yaml), and a hook that `npm install` switches on refuses anything else. `npx git-conventional-commits changelog` writes a changelog from them.
 
-There are no automated tests in the repository yet; that is item 3 of the build order in [`docs/RELEASES.md`](docs/RELEASES.md).
+There are no automated tests in the repository yet; that is item 3 of the build order in [`docs/PLANNED.md`](docs/PLANNED.md).
 
 ## Public site
 
@@ -181,6 +182,7 @@ The public pages read the jobs through a cache of about a minute, so a new or cl
 | Offer check and report form | [`app/(marketing)/check-an-offer/page.tsx`](app/(marketing)/check-an-offer/page.tsx), [`components/offers`](components/offers), rules in [`lib/forms/offer-report.ts`](lib/forms/offer-report.ts); references in [`lib/jobs/reference.ts`](lib/jobs/reference.ts) |
 | What comes with a job | [`lib/jobs/provisions.ts`](lib/jobs/provisions.ts) |
 | Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/` |
+| Site icons | [`app/icon.svg`](app/icon.svg) and `app/favicon.ico` for the browser tab, `app/apple-icon.png` for a phone's home screen |
 | Fonts | [`lib/fonts.ts`](lib/fonts.ts): Cormorant Garamond for display, Manrope for text and the portal |
 | Design tokens (colours, type scale, motion) | the top of [`app/globals.css`](app/globals.css). Marketing tokens first, then the `dash-*` portal tokens |
 | Portal chrome that reads those tokens | [`components/dashboard-shell.tsx`](components/dashboard-shell.tsx), [`components/auth-frame.tsx`](components/auth-frame.tsx), [`components/portal/portal.css`](components/portal/portal.css) |
