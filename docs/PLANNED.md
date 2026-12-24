@@ -70,7 +70,7 @@ Each is a day or less, needs nothing from outside, and can be done at any time.
 **Site**
 
 - Security headers, including a content security policy.
-- Sharper files for the hero and the closing picture.
+- A sharper file for the hero.
 
 ## The items in detail
 
