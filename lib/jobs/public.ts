@@ -5,6 +5,8 @@ import { jobs, type Job } from "@/lib/db/schema";
 import { publicJobsEnabled } from "@/lib/features";
 import { formatDate, formatPay } from "@/lib/format";
 import { EMPLOYMENT_LABEL, SHIFT_LABEL } from "@/lib/forms/schemas";
+import { provisionRows } from "@/lib/jobs/provisions";
+import { jobReference } from "@/lib/jobs/reference";
 
 const DAY = 86_400_000;
 
@@ -21,6 +23,8 @@ export type PublicJob = {
   pay: string | null;
   summary: string;
   experienceNone: boolean;
+  /** The employer has confirmed that it provides accommodation. */
+  housing: boolean;
   /** From real dates only: published in the last 7 days, or closing in the next 7. */
   badge: "New" | "Closing soon" | null;
   /** What the job list sorts by. Pay is monthly in the portal's data; null sorts last. */
@@ -30,9 +34,11 @@ export type PublicJob = {
 };
 
 export type PublicJobDetail = PublicJob & {
+  reference: string;
   accepting: boolean;
   description: string[];
   requirements: string[];
+  provisions: ReturnType<typeof provisionRows>;
   benefits: string[];
   area: string | null;
   workplace: string | null;
@@ -89,6 +95,7 @@ function toPublicJob(job: Job, now: number): PublicJob {
     pay: formatPay(job),
     summary: summarise(job.description),
     experienceNone: job.experienceNone,
+    housing: job.provisions.accommodation === "yes",
     badge: closesIn !== null && closesIn <= 7 * DAY ? "Closing soon" : job.publishedAt && now - job.publishedAt.getTime() <= 7 * DAY ? "New" : null,
     posted: job.publishedAt ? formatDate(job.publishedAt.toISOString()) : null,
     closes: job.applicationDeadline ? formatDate(job.applicationDeadline.toISOString()) : null,
@@ -120,9 +127,11 @@ async function loadJob(slug: string): Promise<PublicJobDetail | null> {
   if (!job) return null;
   return {
     ...toPublicJob(job, now),
+    reference: jobReference(job.id),
     accepting: isOpen(job, now),
     description: job.description.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean),
     requirements: lines(job.requirements),
+    provisions: provisionRows(job.provisions, job.benefits),
     benefits: lines(job.benefits),
     area: job.neighborhood,
     workplace: job.siteName,

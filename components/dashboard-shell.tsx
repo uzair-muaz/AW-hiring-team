@@ -16,6 +16,7 @@ import {
   LogOut,
   Menu,
   Search,
+  ShieldAlert,
   UserRound,
   X,
   type LucideIcon,
@@ -49,6 +50,7 @@ const recruiterLinks: NavItem[] = [
   { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/admin/jobs", label: "Jobs & pipelines", icon: ClipboardList },
   { href: "/dashboard/admin/enquiries", label: "Employer enquiries", icon: Building2 },
+  { href: "/dashboard/admin/reports", label: "Reported offers", icon: ShieldAlert },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {

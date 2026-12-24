@@ -22,7 +22,7 @@ const columns: Array<{ title: string; links: FooterLink[] }> = [
     links: [
       { label: "Find jobs", href: portal.jobs },
       { label: "How it works", href: "/#journey" },
-      { label: "Check an offer", href: "/#check-an-offer" },
+      { label: "Check an offer", href: portal.checkOffer },
       { label: "Create your profile", href: portal.register },
       { label: "Sign in", href: portal.signIn },
     ],

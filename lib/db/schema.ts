@@ -11,6 +11,7 @@ import {
   boolean,
   jsonb,
 } from "drizzle-orm/pg-core";
+import type { Provisions } from "@/lib/jobs/provisions";
 
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 export const jobStatusEnum = pgEnum("job_status", [
@@ -118,7 +119,9 @@ export const jobs = pgTable(
     neighborhood: text("neighborhood"),
     siteName: text("site_name"),
     licenseNote: text("license_note"),
-    /** What the employer provides besides pay, one per line: accommodation, transport, visa. Empty when not confirmed. */
+    /** What comes with the job, item by item. An item that is missing here has not been confirmed. */
+    provisions: jsonb("provisions").$type<Provisions>().notNull().default({}),
+    /** Anything else the employer provides, one per line. */
     benefits: text("benefits").notNull().default(""),
     /** How long the contract runs, in the employer's words, such as "2 years, renewable". */
     contractLength: text("contract_length"),
@@ -188,6 +191,24 @@ export const applicationStatusEvents = pgTable(
   },
   (t) => [index("application_status_events_app_idx").on(t.applicationId)],
 );
+
+/** The interview of an application at the interview stage. Removed when the application leaves that stage. */
+export const interviews = pgTable("interviews", {
+  applicationId: uuid("application_id")
+    .primaryKey()
+    .references(() => applications.id, { onDelete: "cascade" }),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  /** One of INTERVIEW_FORMATS in lib/forms/interview.ts. */
+  format: text("format").notNull(),
+  /** The link, the number or the address. */
+  place: text("place"),
+  details: text("details"),
+  /** The candidate's answer: one of INTERVIEW_RESPONSES. */
+  response: text("response").notNull().default("pending"),
+  responseNote: text("response_note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const jobQuestions = pgTable(
   "job_questions",
@@ -349,6 +370,25 @@ export const employerEnquiries = pgTable(
       .defaultNow(),
   },
   (t) => [index("employer_enquiries_created_idx").on(t.createdAt)],
+);
+
+/** A false offer made in AW-TEAM's name, reported from the public check-an-offer page. */
+export const offerReports = pgTable(
+  "offer_reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    /** The name, number, address or page the offer came from. */
+    source: text("source").notNull(),
+    reference: text("reference"),
+    askedForMoney: boolean("asked_for_money").notNull().default(false),
+    details: text("details").notNull(),
+    reporterName: text("reporter_name"),
+    reporterContact: text("reporter_contact"),
+    /** One of REPORT_STATUSES in lib/forms/offer-report.ts. */
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("offer_reports_created_idx").on(t.createdAt)],
 );
 
 export type Job = typeof jobs.$inferSelect;

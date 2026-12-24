@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { provisionsSchema } from "@/lib/jobs/provisions";
 import { homeCountries, industries } from "@/lib/site";
 import {
   ANSWER_MAX,
@@ -178,7 +179,8 @@ export const newJobSchema = z
     salaryMin: wholeNumber("Pay", 0, PAY_MAX),
     salaryMax: wholeNumber("Pay", 0, PAY_MAX),
     licenseNote: z.string().trim().max(200, "Keep this under 200 characters"),
-    benefits: z.string().trim().max(2000, "Keep the benefits under 2,000 characters"),
+    provisions: provisionsSchema,
+    benefits: z.string().trim().max(2000, "Keep this under 2,000 characters"),
     contractLength: z.string().trim().max(80, "Keep the contract length under 80 characters"),
     /** yyyy-mm-dd from the date box, or empty for no closing date. */
     deadline: z.string().trim().refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "Choose a date"),

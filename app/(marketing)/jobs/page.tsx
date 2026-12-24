@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JobRows } from "@/components/jobs/JobRows";
 import { JobSearch } from "@/components/jobs/JobSearch";
 import { JobsUnavailable } from "@/components/jobs/JobsUnavailable";
-import { Button, Container, TextLink } from "@/components/ui";
-import { cn } from "@/lib/cn";
+import { Button, Container } from "@/components/ui";
 import { getOpenJobs, type PublicJob } from "@/lib/jobs/public";
 import { industries, portal, site } from "@/lib/site";
 
@@ -62,20 +62,57 @@ async function Results({ searchParams }: Pick<PageProps<"/jobs">, "searchParams"
   const entry = one(params.experience) === "none";
   const order = ORDERS.find((item) => item.key === one(params.order))?.key ?? "";
   const searched = all.filter((job) => (!sector || job.category === sector.title) && (!city || job.city === city) && (!q || matches(job, q)));
-  const entryRoles = searched.filter((job) => job.experienceNone);
-  const found = inOrder(entry ? entryRoles : searched, order);
-  const filtered = Boolean(q || sector || city || entry);
+  const housing = one(params.housing) === "yes";
+  // Each count says how many roles are left once that choice is made on top of the others.
+  const entryRoles = searched.filter((job) => job.experienceNone && (!housing || job.housing));
+  const housingRoles = searched.filter((job) => job.housing && (!entry || job.experienceNone));
+  const found = inOrder(
+    searched.filter((job) => (!entry || job.experienceNone) && (!housing || job.housing)),
+    order,
+  );
+  const filtered = Boolean(q || sector || city || entry || housing);
 
   /** This page's address with some of its choices changed. */
-  const address = (change: { order?: string; experience?: string }) => {
-    const next = { q, sector: sector?.key ?? "", city, experience: entry ? "none" : "", order, ...change };
+  const address = (change: Partial<Record<"q" | "sector" | "city" | "experience" | "housing" | "order", string>>) => {
+    const next = { q, sector: sector?.key ?? "", city, experience: entry ? "none" : "", housing: housing ? "yes" : "", order, ...change };
     const query = new URLSearchParams(Object.entries(next).filter(([, value]) => value)).toString();
     return query ? `${portal.jobs}?${query}` : portal.jobs;
   };
 
+  const active = [
+    q && { label: `“${q}”`, without: address({ q: "" }) },
+    sector && { label: sector.title, without: address({ sector: "" }) },
+    city && { label: city, without: address({ city: "" }) },
+    entry && { label: "No experience needed", without: address({ experience: "" }) },
+    housing && { label: "Accommodation provided", without: address({ housing: "" }) },
+  ].filter((filter) => Boolean(filter)) as Array<{ label: string; without: string }>;
+
   return (
     <>
-      <JobSearch q={q} sector={sector?.key} city={city} cities={cities} keep={{ experience: entry ? "none" : "", order }} />
+      <JobSearch q={q} sector={sector?.key} city={city} cities={cities} keep={{ experience: entry ? "none" : "", housing: housing ? "yes" : "", order }} />
+
+      {active.length > 0 ? (
+        <ul aria-label="Your filters" className="mt-5 flex flex-wrap items-center gap-2.5">
+          {active.map((filter) => (
+            <li key={filter.label}>
+              <Link
+                href={filter.without}
+                scroll={false}
+                className="inline-flex min-h-11 items-center gap-2 border border-midnight/30 bg-white px-3.5 text-[14px] transition-colors duration-200 hover:border-midnight"
+              >
+                <span className="sr-only">Remove the filter </span>
+                {filter.label}
+                <X aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href={portal.jobs} scroll={false} className="link-draw ml-1 inline-flex min-h-11 items-center text-[14px] font-semibold">
+              Clear all
+            </Link>
+          </li>
+        </ul>
+      ) : null}
 
       <div className="mt-10 flex flex-col gap-x-10 gap-y-3 border-b border-midnight/20 pb-3 lg:mt-14 lg:flex-row lg:items-center">
         <p role="status" className="text-[17px] font-semibold lg:mr-auto">
@@ -85,12 +122,20 @@ async function Results({ searchParams }: Pick<PageProps<"/jobs">, "searchParams"
               : `${found.length} roles match your search`
             : `${found.length} ${found.length === 1 ? "role" : "roles"} open now`}
         </p>
-        {entryRoles.length > 0 || entry ? (
-          <Link href={address({ experience: entry ? "" : "none" })} scroll={false} aria-current={entry || undefined} className={cn(choice, "self-start")}>
-            No experience needed
-            <span className="tabular-nums">({entryRoles.length})</span>
-          </Link>
-        ) : null}
+        <div role="group" aria-label="Show only" className="flex flex-wrap gap-x-6">
+          {entryRoles.length > 0 && !entry ? (
+            <Link href={address({ experience: "none" })} scroll={false} className={choice}>
+              No experience needed
+              <span className="tabular-nums">({entryRoles.length})</span>
+            </Link>
+          ) : null}
+          {housingRoles.length > 0 && !housing ? (
+            <Link href={address({ housing: "yes" })} scroll={false} className={choice}>
+              Accommodation provided
+              <span className="tabular-nums">({housingRoles.length})</span>
+            </Link>
+          ) : null}
+        </div>
         <div role="group" aria-label="Order" className="flex flex-wrap gap-x-6">
           {ORDERS.map((item) => (
             <Link key={item.key} href={address({ order: item.key })} scroll={false} aria-current={order === item.key || undefined} className={choice}>
@@ -108,11 +153,6 @@ async function Results({ searchParams }: Pick<PageProps<"/jobs">, "searchParams"
           <p className="mt-4 max-w-[52ch] text-midnight/75">Try fewer words, or look at every industry and location.</p>
         </div>
       )}
-      {filtered ? (
-        <TextLink href={portal.jobs} on="light" className="mt-6">
-          Clear search
-        </TextLink>
-      ) : null}
     </>
   );
 }
@@ -149,7 +189,11 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
             <Results searchParams={searchParams} />
           </Suspense>
           <p className="mt-12 max-w-[62ch] text-[14px] leading-relaxed text-midnight/70">
-            Applying does not guarantee an offer or a visa. Employers make the final selection.
+            Applying does not guarantee an offer or a visa. Employers make the final selection. Someone offered you one of these roles?{" "}
+            <Link href={portal.checkOffer} className="font-semibold text-midnight underline decoration-champagne-ink underline-offset-4">
+              Check the offer
+            </Link>{" "}
+            first.
           </p>
         </Container>
       </section>

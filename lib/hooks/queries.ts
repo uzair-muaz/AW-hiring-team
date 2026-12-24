@@ -14,9 +14,11 @@ import type {
   ApplicationDetail,
   ApplicationSummary,
   EmployerEnquiry,
+  Interview,
   JobDetail,
   JobListItem,
   JobSearchParams,
+  OfferReport,
   UserMe,
 } from "@/lib/types/api";
 
@@ -141,6 +143,23 @@ export function useEnquiryStatusMutation() {
   });
 }
 
+export function useOfferReports() {
+  return useQuery({
+    queryKey: queryKeys.admin.reports(),
+    queryFn: () => apiFetch<{ reports: OfferReport[] }>("/api/admin/offer-reports"),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useReportStatusMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: Pick<OfferReport, "id" | "status">) =>
+      apiFetch<{ report: OfferReport }>(`/api/admin/offer-reports/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.reports() }),
+  });
+}
+
 export function useApplyMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -231,6 +250,7 @@ export type AdminApplication = {
   yearsExperience: number | null;
   jobTitle: string;
   answers: Array<{ prompt: string; answer: string }>;
+  interview: Interview | null;
 };
 
 export function useAdminApplications(jobId: string | undefined) {

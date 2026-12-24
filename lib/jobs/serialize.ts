@@ -1,5 +1,6 @@
-import type { Job } from "@/lib/db/schema";
-import type { JobDetail, JobListItem } from "@/lib/types/api";
+import type { interviews, Job } from "@/lib/db/schema";
+import type { InterviewFormat, InterviewResponse } from "@/lib/forms/interview";
+import type { Interview, JobDetail, JobListItem } from "@/lib/types/api";
 
 export function toJobListItem(
   job: Job,
@@ -37,11 +38,24 @@ export function toJobDetail(job: Job, extras?: Partial<JobListItem>): JobDetail 
     ...toJobListItem(job, extras),
     description: job.description,
     requirements: job.requirements,
+    provisions: job.provisions,
     benefits: job.benefits,
     contractLength: job.contractLength,
     tags: job.tags ?? [],
     country: job.country,
     applicationDeadline: job.applicationDeadline?.toISOString() ?? null,
     status: job.status,
+  };
+}
+
+export function toInterview(row: typeof interviews.$inferSelect | null | undefined): Interview | null {
+  if (!row) return null;
+  return {
+    startsAt: row.startsAt.toISOString(),
+    format: row.format as InterviewFormat,
+    place: row.place,
+    details: row.details,
+    response: row.response as InterviewResponse,
+    responseNote: row.responseNote,
   };
 }

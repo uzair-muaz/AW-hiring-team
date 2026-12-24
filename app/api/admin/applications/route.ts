@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { applicationAnswers, applications, jobQuestions, jobs, userProfiles, users } from "@/lib/db/schema";
+import { applicationAnswers, applications, interviews, jobQuestions, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
 import { isUuid } from "@/lib/api/respond";
+import { toInterview } from "@/lib/jobs/serialize";
 import { photoUrl } from "@/lib/storage";
 
 export async function GET(request: Request) {
@@ -37,11 +38,13 @@ export async function GET(request: Request) {
       skills: userProfiles.skills,
       yearsExperience: userProfiles.yearsExperience,
       jobTitle: jobs.title,
+      interview: interviews,
     })
     .from(applications)
     .innerJoin(users, eq(applications.userId, users.id))
     .leftJoin(userProfiles, eq(users.id, userProfiles.userId))
     .innerJoin(jobs, eq(applications.jobId, jobs.id))
+    .leftJoin(interviews, eq(interviews.applicationId, applications.id))
     .where(eq(applications.jobId, jobId))
     .orderBy(desc(applications.updatedAt));
 
@@ -58,8 +61,9 @@ export async function GET(request: Request) {
     .orderBy(asc(jobQuestions.position));
 
   return NextResponse.json({
-    applications: rows.map(({ photoKey, ...r }) => ({
+    applications: rows.map(({ photoKey, interview, ...r }) => ({
       ...r,
+      interview: toInterview(interview),
       photoUrl: photoUrl(r.applicantId, photoKey),
       languages: r.languages ?? [],
       skills: r.skills ?? [],

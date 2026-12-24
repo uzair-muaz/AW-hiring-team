@@ -1,3 +1,7 @@
+import type { InterviewFormat, InterviewResponse } from "@/lib/forms/interview";
+import type { ReportStatus } from "@/lib/forms/offer-report";
+import type { Provisions } from "@/lib/jobs/provisions";
+
 export type UserRole = "user" | "admin";
 
 export type JobStatus = "draft" | "published" | "closed" | "archived";
@@ -63,7 +67,8 @@ export type JobListItem = {
 export type JobDetail = JobListItem & {
   description: string;
   requirements: string;
-  /** One per line. Empty when the employer has confirmed none. */
+  provisions: Provisions;
+  /** Anything else the employer provides, one per line. */
   benefits: string;
   contractLength: string | null;
   tags: string[];
@@ -73,6 +78,15 @@ export type JobDetail = JobListItem & {
   applicationId?: string | null;
   /** Published and not past its closing date. Only on a single job's detail. */
   acceptingApplications?: boolean;
+};
+
+export type Interview = {
+  startsAt: string;
+  format: InterviewFormat;
+  place: string | null;
+  details: string | null;
+  response: InterviewResponse;
+  responseNote: string | null;
 };
 
 export type ApplicationSummary = {
@@ -87,6 +101,8 @@ export type ApplicationSummary = {
     companyName: string;
     city?: string | null;
   };
+  /** Set only at the interview stage, once a recruiter has arranged one. */
+  interview: Interview | null;
 };
 
 export type ApplicationDetail = ApplicationSummary & {
@@ -159,6 +175,27 @@ export type AdminStats = {
     jobSlug: string;
     companyName: string;
   }>;
+  /** Interviews still to come, soonest first. */
+  nextInterviews: Array<{
+    id: string;
+    applicantName: string | null;
+    applicantEmail: string;
+    jobTitle: string;
+    jobSlug: string;
+    interview: Interview;
+  }>;
+};
+
+export type OfferReport = {
+  id: string;
+  source: string;
+  reference: string | null;
+  askedForMoney: boolean;
+  details: string;
+  reporterName: string | null;
+  reporterContact: string | null;
+  status: ReportStatus;
+  createdAt: string;
 };
 
 export type EmployerEnquiry = {

@@ -54,10 +54,11 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>Before we publish a role, the employer shows us its trade licence and confirms the work, the pay and the place in writing.</li>
-          <li>A role shows the details the employer has confirmed to us. What is not confirmed is left out.</li>
+          <li>A role shows the details the employer has confirmed to us. What is not confirmed is marked as not confirmed, or left out.</li>
           <li>A role stops taking applications on its closing date, or when it is filled or withdrawn.</li>
           <li>
-            Every role we publish is on the <Link href={portal.jobs}>jobs page</Link>. If someone offers you a job in our name and it is not there, ask us first.
+            Every role we publish is on the <Link href={portal.jobs}>jobs page</Link> and has a reference. If someone offers you a job in our name,{" "}
+            <Link href={portal.checkOffer}>look up the reference</Link> first.
           </li>
         </ul>
       </>
@@ -88,7 +89,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           The employer arranges and pays for the work permit, the residence visa and the medical test. Travel and accommodation depend on the
-          role: the job page lists them when the employer provides them. If they are not listed, ask before you accept.
+          role: the job page says whether each is provided, not provided or not confirmed yet. If it is not confirmed, ask before you accept.
         </p>
         <p>
           If the job turns out to be different from the written offer, write to us. We take it up with the employer. You can also complain to the
@@ -113,7 +114,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Write to {mail} if an offer looks false, if someone asks you for money in our name, or if you were treated unfairly.
+          If an offer looks false, or someone asks you for money in our name, <Link href={`${portal.checkOffer}#report`}>report it here</Link>. If you were
+          treated unfairly, write to {mail}.
         </p>
         <p>
           Our recruitment team answers within {business.policy.complaintReply}. If the answer does not settle it, you can turn to the Ministry of

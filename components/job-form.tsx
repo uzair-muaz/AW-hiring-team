@@ -1,6 +1,6 @@
 "use client";
 
-import { FormField } from "@/components/form-field";
+import { FieldGroup, FormField } from "@/components/form-field";
 import { Notice } from "@/components/portal";
 import { DrawerFooter } from "@/components/side-drawer";
 import { apiFetch } from "@/lib/api/fetcher";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/forms/schemas";
 import { QUESTIONS_MAX } from "@/lib/forms/rules";
 import { useJobQuestions } from "@/lib/hooks/queries";
+import { PROVISIONS, PROVISION_LABEL, PROVISION_STATES, type ProvisionState } from "@/lib/jobs/provisions";
 import { queryKeys } from "@/lib/query-keys";
 import type { JobDetail } from "@/lib/types/api";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,6 +50,7 @@ const empty: JobValues = {
   salaryMin: "",
   salaryMax: "",
   licenseNote: "",
+  provisions: {},
   benefits: "",
   contractLength: "",
   deadline: "",
@@ -102,6 +104,7 @@ export function JobForm({
           salaryMin: job.salaryMin?.toString() ?? "",
           salaryMax: job.salaryMax?.toString() ?? "",
           licenseNote: job.licenseNote ?? "",
+          provisions: job.provisions,
           benefits: job.benefits ?? "",
           contractLength: job.contractLength ?? "",
           deadline: deadlineToDate(job.applicationDeadline),
@@ -146,6 +149,7 @@ export function JobForm({
           salaryMin: toNumber(values.salaryMin),
           salaryMax: toNumber(values.salaryMax),
           licenseNote: values.licenseNote || null,
+          provisions: values.provisions,
           benefits: values.benefits,
           contractLength: values.contractLength || null,
           workMode: values.workMode,
@@ -324,13 +328,48 @@ export function JobForm({
           <FormField label="Contract length" hint="Leave empty if it is not agreed yet." className="sm:col-span-2" error={errors.contractLength?.message}>
             <TextField.Root {...form.register("contractLength")} placeholder="2 years, renewable" />
           </FormField>
+          <FieldGroup
+            label="What comes with the job"
+            hint="Candidates see each line as you set it here, “Not confirmed” included. Mark one as provided only when the employer has said so."
+            className="sm:col-span-2"
+          >
+            <div className="grid w-full gap-x-4 gap-y-3 sm:grid-cols-2">
+              {PROVISIONS.map(({ key, label }) => (
+                <Controller
+                  key={key}
+                  control={form.control}
+                  name={`provisions.${key}`}
+                  render={({ field }) => (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[14px] text-dash-text">{label}</span>
+                      <div className="w-[148px] shrink-0">
+                        <Select.Root
+                          value={field.value ?? "unconfirmed"}
+                          onValueChange={(value: ProvisionState) => field.onChange(value === "unconfirmed" ? undefined : value)}
+                        >
+                          <Select.Trigger aria-label={label} />
+                          <Select.Content>
+                            {PROVISION_STATES.map((state) => (
+                              <Select.Item key={state} value={state}>
+                                {PROVISION_LABEL[state]}
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Root>
+                      </div>
+                    </div>
+                  )}
+                />
+              ))}
+            </div>
+          </FieldGroup>
           <FormField
-            label="What the employer provides"
-            hint="One per line. List only what the employer has confirmed: candidates decide on the strength of it."
+            label="Anything else the employer provides"
+            hint="One per line, and only what the employer has confirmed."
             className="sm:col-span-2"
             error={errors.benefits?.message}
           >
-            <TextArea rows={4} {...form.register("benefits")} placeholder={"One per line, for example:\nShared accommodation\nTransport to work\nEmployment visa and medical insurance"} />
+            <TextArea rows={3} {...form.register("benefits")} placeholder={"One per line, for example:\nOvertime pay above 48 hours a week\nUniform and laundry"} />
           </FormField>
           <FormField label="Licence or certificate" hint="Leave empty if none is needed." className="sm:col-span-2" error={errors.licenseNote?.message}>
             <TextField.Root {...form.register("licenseNote")} placeholder="Forklift licence, food hygiene certificate" />

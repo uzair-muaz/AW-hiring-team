@@ -2,7 +2,9 @@
 
 import { JobCard, JobList } from "@/components/job-card";
 import { EmptyState, Facts, InlineLink, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SectionTitle, SkeletonRows, StatusBadge } from "@/components/portal";
+import { interviewTime } from "@/lib/forms/interview";
 import { SHIFT_LABEL } from "@/lib/forms/schemas";
+import { isPast } from "@/lib/format";
 import { useMe, useMyApplications, useRecommendations } from "@/lib/hooks/queries";
 import { matchReasons } from "@/lib/match-reasons";
 import { Button } from "@radix-ui/themes";
@@ -48,6 +50,7 @@ export default function DashboardHomePage() {
   const incomplete = !me.profile?.phone || shifts.length === 0 || sectors.length === 0;
   const open = (applications.data?.applications ?? []).slice(0, 4);
   const jobs = (data?.jobs ?? []).slice(0, 6);
+  const interviews = (applications.data?.applications ?? []).filter(({ interview }) => interview && !isPast(interview.startsAt));
 
   return (
     <Page>
@@ -68,6 +71,13 @@ export default function DashboardHomePage() {
           <InlineLink href="/dashboard/profile">Complete your profile</InlineLink>
         </Notice>
       ) : null}
+
+      {interviews.map(({ id, job, interview }) => (
+        <Notice key={id} tone="accent" className="mb-6">
+          <span className="font-semibold">Interview for {job.title}:</span> {interviewTime(interview!.startsAt, "candidate").full}.{" "}
+          <InlineLink href={`/dashboard/applications/${id}`}>{interview!.response === "pending" ? "Reply to the invitation" : "See the details"}</InlineLink>
+        </Notice>
+      ))}
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section>

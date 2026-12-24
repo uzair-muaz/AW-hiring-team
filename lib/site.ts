@@ -23,6 +23,8 @@ export const portal = {
   jobs: "/jobs",
   register: "/register",
   signIn: "/login",
+  /** Look up a job reference, or report a false offer. */
+  checkOffer: "/check-an-offer",
   /** A job's page inside the portal. Visitors who are not signed in are sent to sign in first. */
   job: (slug: string) => `/dashboard/jobs/${slug}`,
 } as const;
@@ -186,20 +188,38 @@ export const responsibilities = [
 
 /** The commitments in the brief, limited to what the site and the portal can show today. DRAFT: the descriptions. */
 export const principles = [
-  { title: "Honest job information.", description: "A role shows the pay, the place and the terms the employer has confirmed. If something is not confirmed, we leave it out and do not guess." },
+  { title: "Honest job information.", description: "A role shows the pay, the place and the terms the employer has confirmed. If something is not confirmed, the page says so. We do not guess." },
   { title: "Costs in the open.", description: "You never pay us: not to register, not to apply, and not after you are selected. The employer pays for our work." },
   { title: "No guarantee we cannot keep.", description: "Applying does not guarantee an interview, an offer or a visa. Employers decide who is hired. Authorities decide on visas." },
   { title: "Privacy by default.", description: "Your profile is not public. Our recruiters see it. An employer receives your details only if you applied for its role and we put you forward." },
-  { title: "Opportunities you can check.", description: "The roles we publish are all on this site, so anyone can check an offer made in our name." },
+  { title: "Opportunities you can check.", description: "Every role we publish has a reference that anyone can look up on this site, with or without an account." },
   { title: "An answer at every stage.", description: "Your account shows where each application stands, from sent to decided. It also says so when the answer is no." },
 ];
 
 /** General advice on checking an offer, not claims about AW-TEAM. */
 export const offerChecks = [
-  { title: "Find the role here", short: "Look for the role on this site. If it is not here, check with us first.", description: "Look for the role on this site. If someone offers you a job in our name and you cannot find it here, check with us first." },
+  { title: "Look up the reference", short: "Every role we publish has a reference. Look it up on this site before you go further.", description: "Every role we publish has a reference that starts with AWT. Ask for it and look it up here. If they cannot give you one, check with us first." },
   { title: "Check who is writing", short: "Make sure a message came from us before you send personal details.", description: "Our contact details are at the foot of every page. Make sure a message came from us before you send a passport copy or any personal details." },
   { title: "Do not pay on a message", short: "We never ask candidates for money. If anyone does in our name, do not pay, and tell us.", description: "We never ask candidates for money, at any stage. If anyone does in our name, do not pay, and tell us." },
   { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing.", description: "An offer comes from the employer, with its own terms. Read them before you accept, and ask about anything that is missing." },
+];
+
+/** Signs of a false offer, for the check-an-offer page. General advice, not claims about any company. */
+export const warningSigns = [
+  { title: "They ask you to pay", description: "For registration, an interview, a visa, a medical test, a ticket or “processing”. We never do. The law in the UAE does not let an employer pass the costs of recruitment on to a worker." },
+  { title: "They are in a hurry", description: "“Pay today or lose the place.” A real offer gives you time to read it and to ask." },
+  { title: "They promise the visa", description: "Only the authorities decide on visas. Nobody can guarantee one." },
+  { title: "Nothing is in writing", description: "No employer’s name, no written terms, or an answer of “later” when you ask for them." },
+  { title: "The details do not match", description: "The pay, the place or the employer is different from the role on this site." },
+  { title: "They want your papers early", description: "A passport copy, a bank card or a one-time code, before you have spoken to anyone who can explain the job." },
+];
+
+/** For someone who has already paid or sent documents. */
+export const afterPaying = [
+  "Do not pay again, even if they say it is the only way to get your money back.",
+  "Keep every message, number, receipt and account name.",
+  "Tell your bank or mobile money service at once, and ask if the payment can be stopped.",
+  "Report it to the police where you live, and to us below.",
 ];
 
 /**
@@ -212,11 +232,11 @@ export const faqs: Array<{ audience: "Candidates" | "Employers"; items: Array<{ 
       { q: "Do I need an account to see jobs?", a: "No. Every open role can be read in full on the jobs page. You create an account when you decide to apply." },
       { q: "Do I need to pay to register or apply?", a: "No. Creating an account, looking at roles and applying are free. If anyone asks you for money in our name, do not pay, and tell us." },
       { q: "Will there be costs later, if I am selected?", a: "You never pay us, before or after you are selected. The employer pays for our work, the work permit, the visa and the medical test. A personal document, such as a passport, is paid for at the office that issues it, never to us." },
-      { q: "Who arranges the visa?", a: "The employer arranges and pays for the work permit, the visa and the medical test. The authorities decide whether to grant them. Travel and accommodation depend on the role: the job page lists them when the employer provides them. If they are not listed, ask before you accept an offer." },
+      { q: "Who arranges the visa?", a: "The employer arranges and pays for the work permit, the visa and the medical test. The authorities decide whether to grant them. Travel and accommodation depend on the role: the job page says whether each is provided, not provided or not confirmed yet. If it is not confirmed, ask before you accept an offer." },
       { q: "What do I need to qualify?", a: "Each role lists what the employer asks for. Some are marked as needing no experience." },
       { q: "What documents do I need?", a: "You do not upload any documents to register or apply. If a role needs a licence or a certificate, its page says so." },
       { q: "How do I follow my application?", a: "Sign in and open your applications. Each one shows its stage, and you get a message in your account when it changes." },
-      { q: "How do I know a job is genuine?", a: "Look for it on our jobs page. If someone offers you a job in our name that is not listed there, write to us before you send money, documents or personal details." },
+      { q: "How do I know a job is genuine?", a: "Ask for the job’s reference and look it up on the page Check an offer. If someone offers you a job in our name and we have no such role, do not send money, documents or personal details, and report it to us on the same page." },
       { q: "Who sees my details?", a: "Our recruiters see your profile and your applications. An employer receives your details only if you applied for its role and we put you forward: your name, experience, skills, languages and answers. Your phone number and email address follow only when it wants to interview you or make you an offer. Other candidates never see them." },
       { q: "Does registering guarantee me a job?", a: "No. Registering lets you apply for roles. Employers make the final selection, and no stage of the process guarantees an offer or a visa." },
     ],

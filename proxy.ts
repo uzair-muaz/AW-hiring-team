@@ -10,6 +10,8 @@ const PUBLIC_PATHS = new Set([
   "/api/auth/register",
   "/api/health",
   "/api/enquiries",
+  "/api/offers/check",
+  "/api/offers/report",
 ]);
 
 /**

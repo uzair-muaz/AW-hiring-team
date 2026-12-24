@@ -6,6 +6,7 @@ import {
   applicationAnswers,
   applicationStatusEvents,
   applications,
+  interviews,
   jobQuestions,
   jobs,
   notifications,
@@ -15,6 +16,7 @@ import {
 import { requireSession, isNextResponse } from "@/lib/auth/guards";
 import { invalid, isUniqueViolation, notFound } from "@/lib/api/respond";
 import { ANSWER_MAX, APPLICATION_SHIFTS, phone } from "@/lib/forms/rules";
+import { toInterview } from "@/lib/jobs/serialize";
 import type { ApplicationSummary } from "@/lib/types/api";
 
 const createSchema = z.object({
@@ -43,9 +45,11 @@ export async function GET() {
         companyName: jobs.companyName,
         city: jobs.city,
       },
+      interview: interviews,
     })
     .from(applications)
     .innerJoin(jobs, eq(applications.jobId, jobs.id))
+    .leftJoin(interviews, eq(interviews.applicationId, applications.id))
     .where(
       and(
         eq(applications.userId, session.sub),
@@ -60,6 +64,7 @@ export async function GET() {
     createdAt: r.application.createdAt.toISOString(),
     updatedAt: r.application.updatedAt.toISOString(),
     job: r.job,
+    interview: toInterview(r.interview),
   }));
 
   return NextResponse.json({ applications: payload });

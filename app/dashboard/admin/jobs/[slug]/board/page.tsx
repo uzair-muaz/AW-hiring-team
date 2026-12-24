@@ -3,10 +3,12 @@
 import { AdminGate } from "@/components/admin-gate";
 import { CandidateDrawer } from "@/components/candidate-drawer";
 import { PipelineHeader } from "@/components/pipeline-header";
+import { INTERVIEW_TONE } from "@/components/interview";
 import { APPLICATION_TONE, Avatar, Notice, Page, PageHeader, PageHeaderSkeleton, SkeletonRows } from "@/components/portal";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_ORDER } from "@/lib/application-status";
 import { apiFetch } from "@/lib/api/fetcher";
 import { cn } from "@/lib/cn";
+import { INTERVIEW_RESPONSE_LABEL, interviewTime } from "@/lib/forms/interview";
 import { formatAgo } from "@/lib/format";
 import { useAdminApplications, useJobDetail, type AdminApplication } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
@@ -206,6 +208,12 @@ function CandidateCard({ row, onOpen }: { row: AdminApplication; onOpen: () => v
         {row.yearsExperience == null ? "Experience not given" : row.yearsExperience === 0 ? "No paid experience yet" : `${row.yearsExperience} ${row.yearsExperience === 1 ? "year" : "years"} of experience`}
         {row.languages.length > 0 ? ` · ${row.languages.slice(0, 2).join(", ")}` : ""}
       </span>
+      {row.interview ? (
+        <span className="flex flex-col gap-0.5 border-l-2 border-champagne pl-2 text-[12.5px] leading-snug">
+          <span className="font-semibold tabular-nums text-dash-text">{interviewTime(row.interview.startsAt, "recruiter").short}</span>
+          <span className={INTERVIEW_TONE[row.interview.response]}>{INTERVIEW_RESPONSE_LABEL[row.interview.response]}</span>
+        </span>
+      ) : null}
       <span className="text-[12px] text-dash-muted">Updated {formatAgo(row.updatedAt)}</span>
     </button>
   );

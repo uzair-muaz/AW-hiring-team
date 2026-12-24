@@ -1,6 +1,7 @@
 "use client";
 
 import { FormField } from "@/components/form-field";
+import { InterviewEditor } from "@/components/interview";
 import { Avatar, Facts, StatusBadge, Tag } from "@/components/portal";
 import { SideDrawer } from "@/components/side-drawer";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_ORDER } from "@/lib/application-status";
@@ -21,7 +22,7 @@ const STAGES = APPLICATION_STATUS_ORDER.filter((status) => status !== "withdrawn
 /** What a recruiter might tell the candidate at each stage, shown as the example in the message box. */
 const MESSAGE_EXAMPLE: Partial<Record<ApplicationStatus, string>> = {
   under_review: "For example: Your application is with the recruitment team.",
-  interview: "For example: Video interview on Thursday at 10:00, East Africa Time.",
+  interview: "For example: The employer would like to interview you. We will send the time shortly.",
   offered: "For example: The employer has made an offer. We will call you to go through the terms.",
   rejected: "For example: The employer is looking for candidates with table service experience.",
 };
@@ -90,6 +91,12 @@ export function CandidateDrawer({
               <StageControl key={`${application.id}:${application.status}`} application={application} onMove={onMove} />
             )}
           </Block>
+
+          {["submitted", "under_review", "interview"].includes(application.status) ? (
+            <Block title="Interview">
+              <InterviewEditor key={`${application.id}:${application.interview?.startsAt ?? "none"}`} application={application} />
+            </Block>
+          ) : null}
 
           <Block title="Contact and background">
             <Facts

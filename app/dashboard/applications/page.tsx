@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState, Page, PageHeader, Panel, SkeletonRows, StatusBadge, table } from "@/components/portal";
+import { interviewTime } from "@/lib/forms/interview";
 import { formatDate, formatRelative } from "@/lib/format";
 import { useMyApplications } from "@/lib/hooks/queries";
 import { Button } from "@radix-ui/themes";
@@ -62,6 +63,9 @@ export default function ApplicationsPage() {
                     </td>
                     <td className={table.td}>
                       <StatusBadge status={application.status} />
+                      {application.interview ? (
+                        <span className="mt-1 block text-[12.5px] tabular-nums text-dash-muted-strong">{interviewTime(application.interview.startsAt, "candidate").short}</span>
+                      ) : null}
                     </td>
                     <td className={`${table.td} whitespace-nowrap text-dash-muted-strong`} data-label="Applied">
                       {formatDate(application.createdAt)}

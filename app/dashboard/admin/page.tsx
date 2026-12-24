@@ -1,9 +1,11 @@
 "use client";
 
 import { AdminGate } from "@/components/admin-gate";
+import { INTERVIEW_TONE } from "@/components/interview";
 import { APPLICATION_TONE, Avatar, EmptyState, Page, PageHeader, Panel, SkeletonRows, StatusBadge, table } from "@/components/portal";
 import { APPLICATION_STATUS_LABEL } from "@/lib/application-status";
 import { cn } from "@/lib/cn";
+import { INTERVIEW_FORMAT_LABEL, INTERVIEW_RESPONSE_LABEL, interviewTime } from "@/lib/forms/interview";
 import { formatLocation, formatRelative } from "@/lib/format";
 import { useAdminJobs, useAdminStats } from "@/lib/hooks/queries";
 import type { ApplicationStatus } from "@/lib/types/api";
@@ -84,6 +86,30 @@ function Overview() {
           </div>
         ))}
       </dl>
+
+      {data && data.nextInterviews.length > 0 ? (
+        <Panel title="Next interviews" description="Times in Dubai." className="mt-6" flush>
+          <ul className="divide-y divide-dash-border">
+            {data.nextInterviews.map(({ id, applicantName, applicantEmail, jobTitle, jobSlug, interview }) => (
+              <li key={id}>
+                <Link
+                  href={`/dashboard/admin/jobs/${jobSlug}/board`}
+                  className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 py-3 transition-colors hover:bg-dash-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-champagne-ink"
+                >
+                  <span className="w-[136px] shrink-0 text-[14px] font-semibold tabular-nums text-dash-text">{interviewTime(interview.startsAt, "recruiter").short}</span>
+                  <span className="min-w-0 flex-1 basis-[180px] text-[14px] text-dash-text">
+                    {applicantName ?? applicantEmail}
+                    <span className="block truncate text-[13px] text-dash-muted-strong">
+                      {jobTitle} · {INTERVIEW_FORMAT_LABEL[interview.format]}
+                    </span>
+                  </span>
+                  <span className={cn("text-[13px] font-medium", INTERVIEW_TONE[interview.response])}>{INTERVIEW_RESPONSE_LABEL[interview.response]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Applications by stage" description={pipeline ? `${live} live · ${pipeline.withdrawn} withdrawn` : undefined}>

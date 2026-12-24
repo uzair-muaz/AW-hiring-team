@@ -2,10 +2,12 @@
 
 import { ApplicationStages, ApplicationTimeline } from "@/components/application-timeline";
 import { ConfirmDrawer } from "@/components/confirm-drawer";
+import { InterviewPanel } from "@/components/interview";
 import { Facts, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SkeletonRows, StatusBadge } from "@/components/portal";
 import { apiFetch } from "@/lib/api/fetcher";
 import { formatDate, formatRelative } from "@/lib/format";
 import { useApplicationDetail, useMe } from "@/lib/hooks/queries";
+import { jobReference } from "@/lib/jobs/reference";
 import { queryKeys } from "@/lib/query-keys";
 import { Button } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
@@ -104,6 +106,7 @@ function ApplicationTracker() {
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
+          {data.interview ? <InterviewPanel applicationId={data.id} interview={data.interview} canReply={!isAdmin} /> : null}
           <Panel title="Progress">
             {closed ? (
               <Notice tone={data.status === "rejected" ? "danger" : "info"}>
@@ -135,6 +138,7 @@ function ApplicationTracker() {
                 { label: "Status", value: <StatusBadge status={data.status} /> },
                 { label: "Applied", value: formatDate(data.createdAt) },
                 { label: "Last update", value: formatRelative(data.updatedAt) },
+                { label: "Job reference", value: jobReference(data.job.id) },
               ]}
             />
           </Panel>

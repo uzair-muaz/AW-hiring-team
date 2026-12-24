@@ -26,6 +26,7 @@ async function main() {
 
   await sql`ALTER TABLE jobs ADD COLUMN IF NOT EXISTS benefits text NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE jobs ADD COLUMN IF NOT EXISTS contract_length text`;
+  await sql`ALTER TABLE jobs ADD COLUMN IF NOT EXISTS provisions jsonb NOT NULL DEFAULT '{}'::jsonb`;
   console.log("job columns up to date");
 
   await sql`CREATE TABLE IF NOT EXISTS employer_enquiries (
@@ -46,6 +47,33 @@ async function main() {
   await sql`ALTER TABLE employer_enquiries ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'new'`;
   await sql`CREATE INDEX IF NOT EXISTS employer_enquiries_created_idx ON employer_enquiries (created_at)`;
   console.log("employer enquiries table ready");
+
+  await sql`CREATE TABLE IF NOT EXISTS interviews (
+    application_id uuid PRIMARY KEY REFERENCES applications(id) ON DELETE CASCADE,
+    starts_at timestamptz NOT NULL,
+    format text NOT NULL,
+    place text,
+    details text,
+    response text NOT NULL DEFAULT 'pending',
+    response_note text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  console.log("interviews table ready");
+
+  await sql`CREATE TABLE IF NOT EXISTS offer_reports (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    source text NOT NULL,
+    reference text,
+    asked_for_money boolean NOT NULL DEFAULT false,
+    details text NOT NULL,
+    reporter_name text,
+    reporter_contact text,
+    status text NOT NULL DEFAULT 'new',
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS offer_reports_created_idx ON offer_reports (created_at)`;
+  console.log("offer reports table ready");
   await sql.end();
 }
 

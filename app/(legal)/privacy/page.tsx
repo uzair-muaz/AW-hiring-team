@@ -50,7 +50,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Your applications.</strong> The roles you apply for, your answers to the employer’s questions, the phone number and shifts
-            you give, any note you add, and each change of status.
+            you give, any note you add, each change of status, and your interview: its time and place, and your reply.
           </li>
           <li>
             <strong>Your activity in the portal.</strong> The roles you open, the searches you run, the roles you save and the job alerts you
@@ -62,6 +62,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Employer enquiries.</strong> If you write to us as an employer, the company, name, email address and other details you
             put in the form. Our recruiters see them, and we use them to answer you.
+          </li>
+          <li>
+            <strong>Reports of false offers.</strong> If you report an offer, what you tell us about it. Your name and contact details are
+            optional. Our recruiters see the report and use it to look into the offer.
           </li>
           <li>
             <strong>Technical information.</strong> Your network address is used for up to an hour to limit repeated attempts to sign in,

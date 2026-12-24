@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { provisionsSchema } from "@/lib/jobs/provisions";
 import { HEADCOUNT_MAX, HEADCOUNT_MIN, HOURS_MAX, HOURS_MIN, PAY_MAX, QUESTIONS_MAX, QUESTION_MAX, QUESTION_MIN } from "@/lib/forms/rules";
 
 /*
@@ -33,6 +34,7 @@ export const jobFields = {
   salaryMin: pay,
   salaryMax: pay,
   licenseNote: optionalText(200, "the licence note"),
+  provisions: provisionsSchema.optional(),
   benefits: z.string().trim().max(2000, "Keep the benefits under 2,000 characters").optional(),
   contractLength: optionalText(80, "the contract length"),
   hiringThisWeek: z.boolean().optional(),

@@ -98,6 +98,7 @@ export async function POST(request: Request) {
       neighborhood: data.neighborhood,
       siteName: data.siteName,
       licenseNote: data.licenseNote,
+      provisions: data.provisions ?? {},
       benefits: data.benefits ?? "",
       contractLength: data.contractLength,
       hiringThisWeek: data.hiringThisWeek ?? false,

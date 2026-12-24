@@ -5,12 +5,14 @@ import { db } from "@/lib/db";
 import {
   applicationStatusEvents,
   applications,
+  interviews,
   jobs,
   notifications,
 } from "@/lib/db/schema";
 import { requireSession, isNextResponse } from "@/lib/auth/guards";
 import { invalid, isUuid, notFound } from "@/lib/api/respond";
 import { NOTE_MAX } from "@/lib/forms/rules";
+import { toInterview } from "@/lib/jobs/serialize";
 import type { ApplicationDetail } from "@/lib/types/api";
 
 const patchSchema = z.object({
@@ -84,6 +86,8 @@ export async function GET(_request: Request, context: RouteContext) {
     .where(eq(applicationStatusEvents.applicationId, id))
     .orderBy(asc(applicationStatusEvents.createdAt));
 
+  const [interview] = await db.select().from(interviews).where(eq(interviews.applicationId, id)).limit(1);
+
   const payload: ApplicationDetail = {
     id: row.application.id,
     status: row.application.status,
@@ -91,6 +95,7 @@ export async function GET(_request: Request, context: RouteContext) {
     createdAt: row.application.createdAt.toISOString(),
     updatedAt: row.application.updatedAt.toISOString(),
     job: row.job,
+    interview: toInterview(interview),
     timeline: timeline.map((t) => ({
       id: t.id,
       status: t.status,
@@ -151,6 +156,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       .set({ status: nextStatus, updatedAt: new Date() })
       .where(eq(applications.id, id))
       .returning();
+
+    // The interview belongs to its stage; its date stays in the history.
+    if (nextStatus !== "interview") await tx.delete(interviews).where(eq(interviews.applicationId, id));
 
     await tx.insert(applicationStatusEvents).values({
       applicationId: id,

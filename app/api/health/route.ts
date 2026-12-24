@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { applications, employerEnquiries, jobs, userProfiles, users } from "@/lib/db/schema";
+import { applications, employerEnquiries, interviews, jobs, offerReports, userProfiles, users } from "@/lib/db/schema";
 
 /**
  * Is the app up, and does the database hold every table and column this version reads? Selecting no rows
@@ -8,7 +8,7 @@ import { applications, employerEnquiries, jobs, userProfiles, users } from "@/li
  */
 export async function GET() {
   try {
-    await Promise.all([users, userProfiles, jobs, applications, employerEnquiries].map((table) => db.select().from(table).limit(0)));
+    await Promise.all([users, userProfiles, jobs, applications, employerEnquiries, interviews, offerReports].map((table) => db.select().from(table).limit(0)));
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Health check failed", error instanceof Error ? (error.cause ?? error.message) : error);

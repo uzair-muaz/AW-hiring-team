@@ -39,7 +39,11 @@ export function JobRows({ jobs, heading: Heading = "h3", className }: { jobs: Pu
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-midnight/70">
               {job.companyName} · {job.category}
-              {job.experienceNone ? <span className="block font-medium text-midnight/85">No experience needed</span> : null}
+              {job.experienceNone || job.housing ? (
+                <span className="block font-medium text-midnight/85">
+                  {[job.experienceNone && "No experience needed", job.housing && "Accommodation provided"].filter(Boolean).join(" · ")}
+                </span>
+              ) : null}
             </p>
           </div>
           <p className="max-w-[46ch] text-[15px] leading-relaxed text-midnight/75 lg:col-span-4">{job.summary}</p>

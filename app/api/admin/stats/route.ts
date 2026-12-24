@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { count, desc, eq, gte, sum } from "drizzle-orm";
+import { asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { applications, jobs, userProfiles, users } from "@/lib/db/schema";
+import { applications, interviews, jobs, userProfiles, users } from "@/lib/db/schema";
 import { requireAdmin, isNextResponse } from "@/lib/auth/guards";
+import { toInterview } from "@/lib/jobs/serialize";
 import type { AdminStats } from "@/lib/types/api";
 import { photoUrl } from "@/lib/storage";
 
@@ -14,7 +15,7 @@ export async function GET() {
   startOfDay.setHours(0, 0, 0, 0);
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  const [[published], [draft], [today], [week], [positions], byStatus, recent] = await Promise.all([
+  const [[published], [draft], [today], [week], [positions], byStatus, recent, upcoming] = await Promise.all([
     db
       .select({ value: count() })
       .from(jobs)
@@ -55,6 +56,23 @@ export async function GET() {
       .innerJoin(jobs, eq(applications.jobId, jobs.id))
       .orderBy(desc(applications.createdAt))
       .limit(6),
+    db
+      .select({
+        id: applications.id,
+        applicantName: userProfiles.displayName,
+        applicantEmail: users.email,
+        jobTitle: jobs.title,
+        jobSlug: jobs.slug,
+        interview: interviews,
+      })
+      .from(interviews)
+      .innerJoin(applications, eq(interviews.applicationId, applications.id))
+      .innerJoin(users, eq(applications.userId, users.id))
+      .leftJoin(userProfiles, eq(users.id, userProfiles.userId))
+      .innerJoin(jobs, eq(applications.jobId, jobs.id))
+      .where(gte(interviews.startsAt, new Date()))
+      .orderBy(asc(interviews.startsAt))
+      .limit(6),
   ]);
 
   const pipeline: AdminStats["pipeline"] = {
@@ -79,6 +97,7 @@ export async function GET() {
       photoUrl: photoUrl(applicantId, photoKey),
       createdAt: row.createdAt.toISOString(),
     })),
+    nextInterviews: upcoming.map((row) => ({ ...row, interview: toInterview(row.interview)! })),
   };
 
   return NextResponse.json(payload);

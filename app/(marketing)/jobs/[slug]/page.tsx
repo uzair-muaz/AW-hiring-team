@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, CircleHelp, Minus } from "lucide-react";
 import { JobBadge, JobRows } from "@/components/jobs/JobRows";
 import { JobsUnavailable } from "@/components/jobs/JobsUnavailable";
 import { SafetyNotes } from "@/components/jobs/SafetyNotes";
+import { ShareJob } from "@/components/jobs/ShareJob";
 import { Button, Container, TextLink } from "@/components/ui";
 import { getSession } from "@/lib/auth/session";
+import { PROVISION_LABEL, type ProvisionState } from "@/lib/jobs/provisions";
 import { getOpenJobs, getPublicJob, type PublicJobDetail } from "@/lib/jobs/public";
 import { indexing, portal, site } from "@/lib/site";
 
@@ -35,7 +37,7 @@ function structuredData(job: PublicJobDetail) {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
-    description: [...job.description, ...job.requirements, ...job.benefits].map((text) => `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join(""),
+    description: [...job.description, ...job.requirements, ...job.provisions.filter((item) => item.state === "yes").map((item) => `${item.label} provided.`), ...job.benefits].map((text) => `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join(""),
     datePosted: data.publishedAt,
     ...(data.deadline ? { validThrough: data.deadline } : {}),
     employmentType: SCHEMA_TYPE[data.employmentType],
@@ -89,6 +91,39 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
+const STATE_ICON: Record<ProvisionState, React.ReactNode> = {
+  yes: <Check aria-hidden="true" className="size-4 text-dash-success" strokeWidth={2.25} />,
+  no: <Minus aria-hidden="true" className="size-4" strokeWidth={2} />,
+  unconfirmed: <CircleHelp aria-hidden="true" className="size-4 text-midnight/55" strokeWidth={1.75} />,
+};
+
+/** What comes with the job: each item with its state in words, and the things the employer pays for on every role. */
+function Package({ job }: { job: PublicJobDetail }) {
+  if (job.provisions.length === 0 && job.benefits.length === 0) return null;
+  return (
+    <div>
+      <h2 className="t-display-md">What comes with the job.</h2>
+      {job.provisions.length > 0 ? (
+        <dl className="mt-6 grid max-w-[66ch] gap-x-10 border-t border-midnight/20 sm:grid-cols-2">
+          {job.provisions.map(({ key, label, state }) => (
+            <div key={key} className="flex items-center justify-between gap-4 border-b border-midnight/20 py-3.5 text-[15.5px]">
+              <dt>{label}</dt>
+              <dd className={state === "unconfirmed" ? "flex items-center gap-2 text-midnight/70" : "flex items-center gap-2 font-semibold"}>
+                {STATE_ICON[state]}
+                {PROVISION_LABEL[state]}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {job.benefits.length > 0 ? <BulletList items={job.benefits} /> : null}
+      <p className="mt-5 max-w-[60ch] text-[15px] leading-relaxed text-midnight/70">
+        On every role, the employer also arranges and pays for the work permit, the visa and the medical test. You never pay for them.
+      </p>
+    </div>
+  );
+}
+
 async function More({ job }: { job: PublicJobDetail }) {
   const others = ((await getOpenJobs()) ?? []).filter((other) => other.slug !== job.slug);
   const similar = [...others.filter((other) => other.category === job.category), ...others.filter((other) => other.category !== job.category)].slice(0, 3);
@@ -124,6 +159,7 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
   }
 
   const facts = [
+    ["Reference", job.reference],
     ["Pay", job.pay],
     ["Location", [job.area, job.location].filter(Boolean).join(", ")],
     ["Workplace", job.workplace],
@@ -172,9 +208,12 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
               <p className="mt-1.5 text-[15px] text-stone">{[job.type, job.hours ? `${job.hours} hours a week` : null].filter(Boolean).join(", ")}</p>
             </div>
           </div>
-          <div className="mt-10">
+          <div className="mt-10 flex flex-col gap-x-8 gap-y-6 lg:flex-row lg:items-center lg:justify-between">
             {job.accepting ? (
-              apply("dark")
+              <>
+                {apply("dark")}
+                <ShareJob title={`${job.title}, ${job.location}`} />
+              </>
             ) : (
               <p role="status" className="max-w-[52ch] border-l-2 border-champagne bg-charcoal px-5 py-4">
                 This role is closed and no longer takes applications.
@@ -202,12 +241,7 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
                   <BulletList items={job.requirements} />
                 </div>
               ) : null}
-              {job.benefits.length > 0 ? (
-                <div>
-                  <h2 className="t-display-md">What the employer provides.</h2>
-                  <BulletList items={job.benefits} />
-                </div>
-              ) : null}
+              <Package job={job} />
             </div>
 
             <aside className="flex flex-col gap-8 lg:col-span-5 xl:col-span-4 xl:col-start-9">
@@ -220,7 +254,11 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
                 ))}
               </dl>
               <p className="text-[14px] leading-relaxed text-midnight/70">
-                We show only what the employer has confirmed. If pay, accommodation or anything else is not listed here, ask before you accept an offer.
+                We show what the employer has confirmed. If something is not confirmed or not listed here, ask before you accept an offer. Anyone can{" "}
+                <Link href={portal.checkOffer} className="font-semibold text-midnight underline decoration-champagne-ink underline-offset-4">
+                  look up the reference
+                </Link>
+                .
               </p>
               <SafetyNotes />
             </aside>

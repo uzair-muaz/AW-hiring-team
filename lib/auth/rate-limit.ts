@@ -72,6 +72,9 @@ export const LIMITS = {
   resetIp: { limit: 20, windowMs: 60 * 60_000 },
   /** Employer enquiries from one visitor. */
   enquiryIp: { limit: 6, windowMs: 60 * 60_000 },
+  /** Job references looked up, and false offers reported, by one visitor. */
+  offerCheckIp: { limit: 60, windowMs: 10 * 60_000 },
+  offerReportIp: { limit: 6, windowMs: 60 * 60_000 },
   /** Wrong current passwords when changing a password. */
   passwordChange: { limit: 6, windowMs: 10 * 60_000 },
 } as const satisfies Record<string, Limit>;

@@ -6,9 +6,12 @@ import { JobCard, JobList } from "@/components/job-card";
 import { CheckChip, Facts, JobStatusBadge, Notice, Page, PageHeader, PageHeaderSkeleton, Panel, SectionTitle, SkeletonRows, Tag } from "@/components/portal";
 import { DrawerFooter, SideDrawer } from "@/components/side-drawer";
 import { apiFetch } from "@/lib/api/fetcher";
+import { cn } from "@/lib/cn";
 import { ANSWER_MAX, EMPLOYMENT_LABEL, SHIFT_LABEL, SHIFT_OPTIONS, applySchema } from "@/lib/forms/schemas";
 import { formatDate, formatLocation, formatPay, formatRelative } from "@/lib/format";
 import { useApplyMutation, useJobDetail, useJobQuestions, useMe, useToggleSaveMutation } from "@/lib/hooks/queries";
+import { PROVISION_LABEL, provisionRows } from "@/lib/jobs/provisions";
+import { jobReference } from "@/lib/jobs/reference";
 import { queryKeys } from "@/lib/query-keys";
 import type { JobListItem } from "@/lib/types/api";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -94,6 +97,7 @@ function JobDetailContent() {
   const closedByDate = !open && (job.status === undefined || job.status === "published");
   const requirements = job.requirements.split("\n").map((line) => line.trim()).filter(Boolean);
   const benefits = job.benefits.split("\n").map((line) => line.trim()).filter(Boolean);
+  const provisions = provisionRows(job.provisions, job.benefits);
   const pay = formatPay(job);
 
   function startApplication() {
@@ -187,16 +191,27 @@ function JobDetailContent() {
               </ul>
             </Panel>
           ) : null}
-          {benefits.length > 0 ? (
-            <Panel title="What the employer provides">
-              <ul className="max-w-[68ch] space-y-2 text-[14.5px] leading-relaxed text-dash-text">
-                {benefits.map((line) => (
-                  <li key={line} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-champagne" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
+          {provisions.length > 0 || benefits.length > 0 ? (
+            <Panel title="What comes with the job" description={provisions.length > 0 ? "Ask about anything not confirmed before you accept an offer." : undefined}>
+              {provisions.length > 0 ? (
+                <Facts
+                  columns={2}
+                  items={provisions.map(({ label, state }) => ({
+                    label,
+                    value: <span className={state === "yes" ? "text-dash-success" : state === "no" ? undefined : "font-normal text-dash-muted-strong"}>{PROVISION_LABEL[state]}</span>,
+                  }))}
+                />
+              ) : null}
+              {benefits.length > 0 ? (
+                <ul className={cn("max-w-[68ch] space-y-2 text-[14.5px] leading-relaxed text-dash-text", provisions.length > 0 && "mt-4")}>
+                  {benefits.map((line) => (
+                    <li key={line} className="flex gap-3">
+                      <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-champagne" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </Panel>
           ) : null}
           {questions.length > 0 ? (
@@ -226,6 +241,7 @@ function JobDetailContent() {
                   { label: "Contract", value: EMPLOYMENT_LABEL[job.employmentType] ?? job.employmentType },
                   job.contractLength ? { label: "Contract length", value: job.contractLength } : null,
                   { label: "Positions", value: job.headcount },
+                  { label: "Reference", value: jobReference(job.id) },
                   job.publishedAt ? { label: "Posted", value: formatRelative(job.publishedAt) } : null,
                   job.applicationDeadline ? { label: "Apply by", value: formatDate(job.applicationDeadline) } : null,
                 ]}
