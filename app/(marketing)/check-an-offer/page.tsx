@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { OfferCheck } from "@/components/offers/OfferCheck";
 import { ReportForm } from "@/components/offers/ReportForm";
-import { Container } from "@/components/ui";
+import { Container, Photo } from "@/components/ui";
+import { images } from "@/lib/images";
 import { afterPaying, contact, site, warningSigns } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,13 +15,21 @@ export const metadata: Metadata = {
 export default function CheckAnOfferPage() {
   return (
     <>
-      <section className="bg-midnight">
-        <Container className="pb-10 pt-28 lg:pb-16 lg:pt-40">
+      <section className="relative isolate overflow-hidden bg-midnight">
+        <Container className="pb-6 pt-28 lg:pb-32 lg:pt-52">
           <h1 className="t-display-lg max-w-[16ch]">Were you offered a job in our name?</h1>
-          <p className="t-lead mt-5 max-w-[54ch] text-stone lg:mt-7">
+          <p className="t-lead mt-5 max-w-[54ch] text-stone lg:mt-7 lg:max-w-[40ch]">
             Check it before you pay, travel or send a document. We never ask a candidate for money, at any stage.
           </p>
         </Container>
+        {/* Under the text on phones; on desktop it starts below the navigation and its dark wall fades into the ground. */}
+        <Photo
+          image={images.checkOffer}
+          priority
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          className="offer-photo aspect-[2/1] lg:absolute lg:bottom-0 lg:right-0 lg:top-14 lg:-z-10 lg:aspect-[3/2]"
+          imageClassName="object-[50%_22%] lg:object-center"
+        />
       </section>
 
       <section className="bg-porcelain py-14 text-midnight lg:py-24">

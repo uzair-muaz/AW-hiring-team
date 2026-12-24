@@ -70,7 +70,7 @@ Each is a day or less, needs nothing from outside, and can be done at any time.
 **Site**
 
 - Security headers, including a content security policy.
-- A picture for the top of "Check an offer", and sharper files for the hero and the closing picture.
+- Sharper files for the hero and the closing picture.
 
 ## The items in detail
 

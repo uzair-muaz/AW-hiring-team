@@ -11,6 +11,7 @@ import construction from "@/public/images/construction.jpg";
 import facilities from "@/public/images/facilities.jpg";
 import employers from "@/public/images/employers.jpg";
 import closing from "@/public/images/closing.jpg";
+import checkOffer from "@/public/images/check-offer.jpg";
 
 export type SiteImage = { src: StaticImageData; alt: string };
 
@@ -21,7 +22,7 @@ export type SiteImage = { src: StaticImageData; alt: string };
 export const images = {
   hero: { src: hero, alt: "A chef in a black jacket, a site worker in a white hard hat and a hotel receptionist standing together at an arched stone entrance in evening light" },
   dubaiDusk: { src: dubaiDusk, alt: "The Dubai skyline across the water at dusk, with the Burj Khalifa lit" },
-  aboutPortrait: { src: aboutPortrait, alt: "Portrait of a woman in a dark blazer, looking into the camera" },
+  aboutPortrait: { src: aboutPortrait, alt: "A man with a shoulder bag on a terrace above a hillside city at sunrise, looking towards the horizon" },
   aboutKitchen: { src: aboutKitchen, alt: "A cook in chef’s whites plating a dish at the pass of a restaurant kitchen" },
   hotels: { src: hotels, alt: "A front-office manager in a dark suit welcoming a guest at a hotel reception desk" },
   restaurants: { src: restaurants, alt: "A barista in a dark apron pouring milk into a cup at a restaurant counter" },
@@ -31,4 +32,5 @@ export const images = {
   facilities: { src: facilities, alt: "A maintenance technician in dark overalls turning a valve in a plant room" },
   employers: { src: employers, alt: "A manager with a tablet briefing a chef, a receptionist, a housekeeper and a technician in a hotel courtyard" },
   closing: { src: closing, alt: "A traveller with a small suitcase looking out at the sunrise from an airport terminal" },
+  checkOffer: { src: checkOffer, alt: "A woman in a dark green jumper at a table at home in the evening, reading a message on her phone" },
 } satisfies Record<string, SiteImage>;

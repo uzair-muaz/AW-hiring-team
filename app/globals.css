@@ -183,6 +183,14 @@ html:has(.mkt) {
   animation: mkt-fade-up 0.9s var(--ease-expo) both;
   animation-delay: calc(var(--i, 0) * 90ms + 500ms);
 }
+/* Check an offer: the photograph fades up into the text on phones, and sideways behind the heading on desktop. */
+.mkt .offer-photo { mask-image: linear-gradient(to bottom, transparent, #000 30%); }
+@media (min-width: 64rem) {
+  .mkt .offer-photo {
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.45) 24%, #000 46%), linear-gradient(to bottom, transparent, #000 22%);
+    mask-composite: intersect;
+  }
+}
 /* The hero photograph fades downwards into the ground. On phones it starts lower, so no face or helmet meets the logo. */
 .mkt .hero-photo { mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 46%, rgb(0 0 0 / 0.42) 66%, rgb(0 0 0 / 0.12) 82%, transparent 96%); }
 .mkt .hero-picture { transform-origin: 70% 30%; animation: mkt-settle 2.4s var(--ease-expo) both; }

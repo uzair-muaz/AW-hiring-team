@@ -19,7 +19,9 @@ export function About() {
         alt={images.aboutPortrait.alt}
         sizes="(min-width: 1024px) 42vw, 100vw"
         className="aspect-[4/5] max-h-[92svh] w-full lg:col-span-5 lg:aspect-auto lg:max-h-none lg:min-h-[54rem]"
-        imageClassName="object-[50%_20%]"
+        // No drift, and held near the top, so his head is whole at every width.
+        parallax={false}
+        imageClassName="object-[52%_10%]"
       />
       <div className="flex flex-col justify-center px-6 py-20 md:px-10 lg:col-span-7 lg:py-32 lg:pl-[9%] lg:pr-[max(3.5rem,calc((100vw-1360px)/2+3.5rem))]">
         <h2 className="t-display-lg max-w-[15ch]">Opportunity should never be limited by geography.</h2>
