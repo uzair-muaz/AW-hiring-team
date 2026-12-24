@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import {
   About,
-  Employers,
   Faq,
   FinalCTA,
   Hero,
   Industries,
-  Journey,
   Network,
   Opportunities,
+  Paths,
+  Process,
+  Proposition,
   Responsible,
   Stories,
 } from "@/components/sections";
 import { images } from "@/lib/images";
-import { corridor, site } from "@/lib/site";
+import { markets, originCountries, site } from "@/lib/site";
 
 const title = `${site.fullName} | ${site.tagline}`;
 const share = { url: images.hero.src.src, width: images.hero.src.width, height: images.hero.src.height, alt: images.hero.alt };
@@ -33,7 +34,7 @@ const structuredData = {
   alternateName: site.name,
   slogan: site.slogan,
   description: site.description,
-  areaServed: [corridor.origin, corridor.destination].map((name) => ({ "@type": "Place", name })),
+  areaServed: [...originCountries, ...markets.filter((market) => market.status === "current").map((market) => market.country)].map((name) => ({ "@type": "Country", name })),
 };
 
 export default function HomePage() {
@@ -41,13 +42,14 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <Hero />
+      <Proposition />
       <About />
       <Network />
       <Industries />
       <Opportunities />
-      <Journey />
+      <Paths />
+      <Process />
       <Stories />
-      <Employers />
       <Responsible />
       <Faq />
       <FinalCTA />

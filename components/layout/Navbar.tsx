@@ -56,8 +56,9 @@ export function Navbar() {
         )}
       >
         <Container className="flex h-20 items-center justify-between gap-6">
-          <SiteLink href="/#top" aria-label="AW-TEAM, home" className="flex min-h-11 items-center">
+          <SiteLink href="/#top" className="flex min-h-11 items-center">
             <Wordmark />
+            <span className="sr-only">, home</span>
           </SiteLink>
 
           <nav aria-label="Primary" className="hidden xl:block">

@@ -1,67 +1,71 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Container, Eyebrow, Photo } from "@/components/ui";
+import { Button, Container, Photo } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { images } from "@/lib/images";
 import { getOpenJobs } from "@/lib/jobs/public";
 import { industries, portal } from "@/lib/site";
 
-/** The upright pictures are cut to a wide frame on phones. This keeps the face and the hands in it. */
-const focus: Partial<Record<(typeof industries)[number]["key"], string>> = {
-  housekeeping: "object-[50%_12%]",
-  logistics: "object-[50%_18%]",
-  construction: "object-[50%_34%]",
-  facilities: "object-[50%_16%]",
-};
+/** Where each sector sits: two wide features on opposite sides, then a row of three. */
+const wideFrame = { cell: "col-span-2 lg:col-span-8", frame: "aspect-[3/2]", sizes: "(min-width: 1024px) 60vw, 100vw", focus: undefined, wide: true };
+const tallFrame = { frame: "aspect-[4/5]", sizes: "(min-width: 1024px) 30vw, 46vw", wide: false };
+const cells = [
+  { key: "hotels", ...wideFrame },
+  { key: "housekeeping", ...tallFrame, cell: "lg:col-span-4", focus: "object-[50%_12%]" },
+  { key: "construction", ...tallFrame, cell: "lg:col-span-4", focus: "object-[50%_34%]" },
+  { key: "restaurants", ...wideFrame },
+  { key: "logistics", ...tallFrame, cell: "lg:col-span-4", focus: "object-[50%_18%]" },
+  { key: "facilities", ...tallFrame, cell: "lg:col-span-4", focus: "object-[50%_16%]" },
+] as const;
 
-/** The six sectors. A card links to its open roles, or is a plain card when there are none. */
+/** The six sectors. A sector links to its open roles, or is plain when there are none. */
 export async function Industries() {
   const jobs = (await getOpenJobs()) ?? [];
   return (
-    <section id="industries" className="bg-charcoal py-24 lg:py-36">
+    <section id="industries" className="bg-charcoal py-24 lg:py-32">
       <Container>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Eyebrow>Industries we serve</Eyebrow>
-            <h2 className="t-display-lg mt-8">The sectors we recruit for.</h2>
-          </div>
-          <p className="max-w-[40ch] text-stone lg:pb-2">Skilled and operational roles in the six sectors where our recruitment is focused.</p>
-        </div>
+        <h2 className="t-display-lg max-w-[17ch]">Talent for the industries that move economies.</h2>
 
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
-          {industries.map((industry, n) => {
-            const large = n < 2;
+        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:mt-20 lg:grid-cols-12 lg:gap-y-20">
+          {cells.map(({ key, cell, frame, sizes, focus, wide }) => {
+            const industry = industries.find((item) => item.key === key)!;
             const open = jobs.filter((job) => job.category === industry.title).length;
             return (
-              <li key={industry.key} className={cn("group relative flex flex-col border border-line transition-colors duration-500 hover:border-champagne/50", large && "sm:col-span-2")}>
-                <Photo
-                  image={images[industry.key]}
-                  zoom
-                  sizes={large ? "(min-width: 1024px) 46vw, 100vw" : "(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 100vw"}
-                  className={large ? "aspect-[3/2]" : "aspect-[5/4] sm:aspect-[4/5]"}
-                  imageClassName={focus[industry.key]}
-                />
-                <div className="flex flex-1 flex-col border-t border-line px-6 pb-6 pt-6 transition-colors duration-500 group-hover:border-champagne/50">
-                  <h3 className={large ? "t-display-sm" : "font-display text-[1.5rem] font-medium leading-[1.12]"}>
+              <li key={key} className={cn("group relative", cell)}>
+                <Photo image={images[key]} zoom sizes={sizes} className={frame} imageClassName={focus} />
+                <div className={cn("mt-5 sm:mt-6", wide && "grid gap-x-10 gap-y-3 lg:grid-cols-2")}>
+                  <h3 className={wide ? "t-display-md" : "t-display-sm max-sm:text-[1.375rem]"}>
                     {open > 0 ? (
-                      <Link href={`${portal.jobs}?sector=${industry.key}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-champagne">
+                      <Link href={`${portal.jobs}?sector=${key}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-champagne">
                         {industry.title}
                       </Link>
                     ) : (
                       industry.title
                     )}
                   </h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-stone">{industry.description}</p>
-                  {open > 0 ? (
-                    <p className="mt-auto flex items-center justify-between gap-4 pt-5 text-[13.5px] font-semibold text-champagne">
-                      {open} open {open === 1 ? "role" : "roles"}
-                      <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.5} />
-                    </p>
-                  ) : null}
+                  <div className={cn(!wide && "mt-3")}>
+                    <p className={cn("text-porcelain/85", !wide && "max-sm:hidden")}>{industry.description}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-stone">{industry.roles.join(", ")}</p>
+                    {open > 0 ? (
+                      <p className="mt-4 inline-flex items-center gap-2 text-[14px] font-semibold text-champagne">
+                        {open} open {open === 1 ? "role" : "roles"}
+                        <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.5} />
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               </li>
             );
           })}
+          <li className="flex flex-col justify-between gap-10 border-t border-line pt-8 max-lg:col-span-2 lg:col-span-4">
+            <p className="t-display-md max-w-[13ch]">Hiring for more than one of these?</p>
+            <div>
+              <p className="max-w-[36ch] text-stone">Send one enquiry for all the roles you need, and say how many people and when.</p>
+              <Button href="/employers#enquiry" variant="outline" className="mt-7">
+                Send Your Requirements
+              </Button>
+            </div>
+          </li>
         </ul>
       </Container>
     </section>

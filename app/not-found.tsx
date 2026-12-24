@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, Container, Wordmark } from "@/components/ui";
-import { portal, site } from "@/lib/site";
+import { portal } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -11,8 +11,9 @@ export default function NotFound() {
     <div className="mkt flex min-h-dvh flex-1 flex-col bg-midnight text-porcelain">
       <header className="border-b border-line">
         <Container className="flex h-20 items-center">
-          <Link href="/" aria-label={`${site.name}, back to the home page`} className="flex min-h-11 items-center">
+          <Link href="/" className="flex min-h-11 items-center">
             <Wordmark />
+            <span className="sr-only">, back to the home page</span>
           </Link>
         </Container>
       </header>

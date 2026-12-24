@@ -66,7 +66,10 @@ const landmarks: Record<string, Landmark> = {
   },
 };
 
-/** The destination markets as a skyline: the current one in champagne, future ones in grey, each labelled. */
+/**
+ * The destination markets as a skyline: the current one in champagne, future ones in grey, each labelled.
+ * Phones show the current one only: the list beside the map names the rest.
+ */
 export function Markets() {
   const ref = useRef<HTMLUListElement>(null);
 
@@ -87,12 +90,12 @@ export function Markets() {
   );
 
   return (
-    <ul ref={ref} className="grid grid-cols-3 gap-y-12 lg:grid-cols-7 lg:grid-rows-[auto_auto] lg:gap-y-0">
+    <ul ref={ref} className="grid grid-cols-3 gap-y-12 sm:grid-cols-5 lg:grid-cols-7 lg:grid-rows-[auto_auto] lg:gap-y-0">
       {markets.map((market) => {
         const drawing = landmarks[market.id];
         const now = market.status === "current";
         return (
-          <li key={market.id} className={cn("flex flex-col lg:row-span-2 lg:grid lg:grid-rows-subgrid", now && "col-span-3 lg:col-span-2")}>
+          <li key={market.id} className={cn("flex flex-col lg:row-span-2 lg:grid lg:grid-rows-subgrid", now ? "col-span-3 sm:col-span-5 lg:col-span-2" : "max-sm:hidden")}>
             {drawing ? (
               <svg
                 viewBox="0 0 120 151"

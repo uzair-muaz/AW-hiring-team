@@ -68,10 +68,10 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
           return p && q ? Math.hypot(p.x - q.x, p.y - q.y) : 0;
         };
         const country = (id: string) => root.querySelector<SVGElement>(`[data-country="${id}"]`);
-        const part = (id: string, name: "dot" | "pulse" | "label") => root.querySelector<SVGElement>(`[data-stop="${id}"] [data-${name}]`);
+        const part = (id: string, name: "dot" | "pulse") => root.querySelector<SVGElement>(`[data-stop="${id}"] [data-${name}]`);
 
         // The markup is the still version (routes drawn, dots shown). Reset it for the loop.
-        const animated = root.querySelectorAll("[data-leg], [data-dot], [data-label]");
+        const animated = root.querySelectorAll("[data-leg], [data-dot]");
         gsap.set(animated, { autoAlpha: 0 });
         gsap.set(root.querySelectorAll("[data-leg]"), { strokeOpacity: 0.8 });
         gsap.set(root.querySelectorAll(".net-trip, .net-stop"), { opacity: 1 });
@@ -96,7 +96,7 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
         // only brought to life by the first to need it and only put away by the last to leave.
         const holds = new Map<string, number>();
 
-        /** A stop comes alive: its country brightens, its dot pops in, its name appears. */
+        /** A stop comes alive: its country brightens, its dot pops in. */
         const arrive = (id: string, landing: boolean) => {
           const count = holds.get(id) ?? 0;
           holds.set(id, count + 1);
@@ -109,7 +109,6 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
                 { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2.2)", overwrite: true },
               ),
             );
-            play(gsap.to(part(id, "label"), { autoAlpha: 1, duration: 0.35, delay: 0.05, overwrite: true }));
           }
           if (landing) {
             play(
@@ -127,7 +126,7 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
           const count = (holds.get(id) ?? 1) - 1;
           holds.set(id, count);
           if (count > 0) return;
-          play(gsap.to([part(id, "dot"), part(id, "label")], { autoAlpha: 0, duration: 0.45, ease: "power1.in", overwrite: true }));
+          play(gsap.to(part(id, "dot"), { autoAlpha: 0, duration: 0.45, ease: "power1.in", overwrite: true }));
           play(gsap.to(country(id), { ...LIT, duration: 0.45, ease: "power1.inOut", overwrite: true }));
         };
 
@@ -286,7 +285,7 @@ export function NetworkMapStage({ children }: { children: React.ReactNode }) {
     <div
       ref={ref}
       data-paused={userPaused || offscreen}
-      className="net-map relative aspect-square w-full overflow-hidden"
+      className="net-map relative aspect-[83/98] w-full overflow-hidden"
     >
       {children}
       <button

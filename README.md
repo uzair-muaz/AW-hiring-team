@@ -4,7 +4,7 @@ The public AW-TEAM site (see [Public site](#public-site)) and, behind sign-in, t
 
 | Document | What it is for |
 |----------|----------------|
-| [`docs/client-demo-guide/`](docs/client-demo-guide/index.html) | The guide for the client: what the portal is, the test accounts, a ten-minute tour, every screen with a picture, what is not built yet. Open `index.html` in a browser, or send [`AW-TEAM-demo-guide.pdf`](docs/client-demo-guide/AW-TEAM-demo-guide.pdf) |
+| [`docs/client-demo-guide/AW-TEAM-demo-guide.pdf`](docs/client-demo-guide/AW-TEAM-demo-guide.pdf) | The guide for the client: what the portal is, the test accounts, a ten-minute tour, every screen with a picture, what is not built yet. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Every feature and whether it is live, switched off or not built |
 | [`docs/RELEASES.md`](docs/RELEASES.md) | What to build next, in order, and what the launch still needs |
 
@@ -102,7 +102,7 @@ The site is hidden from search engines until launch: every page carries a `noind
 
 ### Legal pages
 
-[`/privacy`](app/(legal)/privacy/page.tsx) and [`/terms`](app/(legal)/terms/page.tsx) are **drafts**. They describe what the portal does today and have not been reviewed by a lawyer. The facts only the business can supply (registered name and address, governing law, minimum age, fee policy, hosting providers, retention periods) print as highlighted "To be confirmed" notes; the first four are filled in through `legal` in [`lib/site.ts`](lib/site.ts). The 404 and error pages are [`app/not-found.tsx`](app/not-found.tsx), [`app/error.tsx`](app/error.tsx), [`app/global-error.tsx`](app/global-error.tsx) and, inside the portal, [`app/dashboard/not-found.tsx`](app/dashboard/not-found.tsx) and [`app/dashboard/error.tsx`](app/dashboard/error.tsx).
+[`/privacy`](app/(legal)/privacy/page.tsx), [`/terms`](app/(legal)/terms/page.tsx) and [`/recruitment-policy`](app/(legal)/recruitment-policy/page.tsx) are **drafts**. They describe what the portal does today and have not been reviewed by a lawyer. The facts only the business can supply (registered name and address, governing law, minimum age, fee policy, hosting providers, retention periods) print as highlighted "To be confirmed" notes; the first four are filled in through `legal` in [`lib/site.ts`](lib/site.ts). The 404 and error pages are [`app/not-found.tsx`](app/not-found.tsx), [`app/error.tsx`](app/error.tsx), [`app/global-error.tsx`](app/global-error.tsx) and, inside the portal, [`app/dashboard/not-found.tsx`](app/dashboard/not-found.tsx) and [`app/dashboard/error.tsx`](app/dashboard/error.tsx).
 
 ### Portal design
 
@@ -121,6 +121,7 @@ Validation limits are written once, in [`lib/forms/rules.ts`](lib/forms/rules.ts
 - Set `NEXT_PUBLIC_SITE_URL` to the site's address and rebuild. Without it the picture and title shown when the link is shared point at `localhost`. On Vercel it can stay unset: the project's production domain is used.
 - Set `SITE_INDEXING=on` when the site may be found.
 - Do not seed the live database.
+- When a version adds tables or columns, run `npm run db:setup` against the live database **before** deploying it. `/api/health` answers 503 while the database is behind the code.
 
 ## Architecture
 
@@ -152,25 +153,25 @@ The public pages live in the `(marketing)` route group and share their design to
 | Page | What it does |
 |------|--------------|
 | `/` | The landing page, with a job search and the newest roles |
-| `/jobs` | Every open role, searched by word, industry and city. The search is in the address, so it can be shared |
+| `/jobs` | Every open role, searched by word, industry and city, limited to roles that need no experience, and ordered by date, pay or closing date. The choices are in the address, so a search can be shared |
 | `/jobs/<slug>` | One role in full. "Apply now" goes to registration (or straight to the portal when signed in) and comes back to the role |
 | `/employers` | What AW-TEAM offers an employer, how candidates are screened, who does what, and the enquiry form |
+| `/recruitment-policy` | How AW-TEAM recruits, what it costs, who decides, and what is not promised. A draft, like the privacy policy and the terms |
 
-The public pages read the jobs through a cache of about a minute, so a new or closed job can take that long to change there. An enquiry is stored in `employer_enquiries`, appears under **Employer enquiries** in the recruiter portal, and sends the recruiter an inbox message.
+The public pages read the jobs through a cache of about a minute, so a new or closed job can take that long to change there. If the jobs cannot be read, the pages say so and offer another try; they never show the fault as "no open roles". An enquiry is stored in `employer_enquiries`, appears under **Employer enquiries** in the recruiter portal, and sends the recruiter an inbox message.
 
 | What | Where |
 |------|-------|
 | Page and shell | [`app/(marketing)/page.tsx`](app/(marketing)/page.tsx), [`app/(marketing)/layout.tsx`](app/(marketing)/layout.tsx) |
 | All copy, links, markets and placeholder contact details | [`lib/site.ts`](lib/site.ts) |
-| Sections, in page order | [`components/sections`](components/sections): Hero, About, Network, Industries, Opportunities, Journey, Stories, Employers, Responsible, Faq, FinalCTA |
+| Sections, in page order | [`components/sections`](components/sections): Hero, Proposition, About, Network, Industries, Opportunities, Paths, Process, Stories, Responsible, Faq, FinalCTA |
 | Network map (looping routes) | [`components/sections/NetworkMap.tsx`](components/sections/NetworkMap.tsx); country shapes are generated by [`scripts/gen-network-map.py`](scripts/gen-network-map.py) |
 | Jobs on the public pages | [`lib/jobs/public.ts`](lib/jobs/public.ts), [`components/jobs`](components/jobs). Off until `LANDING_JOBS=on` |
 | Employers page and enquiry form | [`app/(marketing)/employers/page.tsx`](app/(marketing)/employers/page.tsx), [`components/employers/EnquiryForm.tsx`](components/employers/EnquiryForm.tsx), rules in [`lib/forms/enquiry.ts`](lib/forms/enquiry.ts) |
-| Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/`, notes in [`images/README.md`](images/README.md) |
+| Photographs and alt text | [`lib/images.ts`](lib/images.ts), `public/images/` |
 | Fonts | [`lib/fonts.ts`](lib/fonts.ts): Cormorant Garamond for display, Manrope for text and the portal |
 | Design tokens (colours, type scale, motion) | the top of [`app/globals.css`](app/globals.css). Marketing tokens first, then the `dash-*` portal tokens |
 | Portal chrome that reads those tokens | [`components/dashboard-shell.tsx`](components/dashboard-shell.tsx), [`components/auth-frame.tsx`](components/auth-frame.tsx), [`components/portal/portal.css`](components/portal/portal.css) |
-| Prompts for generating the pictures | [`images/PROMPT.md`](images/PROMPT.md) |
 
 The identity is "Midnight Editorial": charcoal grounds, porcelain type and a champagne accent on the public site; a neutral white portal that keeps champagne as its accent.
 

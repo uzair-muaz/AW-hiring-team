@@ -14,7 +14,7 @@
   --color-champagne-hover: #d3b77d;
   /* Champagne darkened until it passes contrast as text on porcelain and white. */
   --color-champagne-ink: #76602f;
-  --color-porcelain: #eeece6;
+  --color-porcelain: #f1eee7;
   --color-stone: #aaa69e;
 
   /* Portal: white on a neutral ground. Champagne is an accent only: the current step, a count, a link. */
@@ -126,10 +126,14 @@ html:has(.mkt) {
   letter-spacing: -0.018em;
   text-wrap: balance;
 }
-.mkt .t-display-xl { font-size: clamp(3.5rem, 8.2vw, 7.5rem); line-height: 0.9; letter-spacing: -0.028em; }
+.mkt .t-display-xl { font-size: clamp(3.5rem, 6.4vw, 6rem); line-height: 0.9; letter-spacing: -0.028em; }
 .mkt .t-display-lg { font-size: clamp(2.625rem, 5.2vw, 4.75rem); line-height: 0.98; letter-spacing: -0.022em; }
 .mkt .t-display-md { font-size: clamp(2.125rem, 3.5vw, 3.25rem); line-height: 1.04; }
 .mkt .t-display-sm { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+/* The proposition: the page's largest type after the hero. */
+.mkt .t-statement { font-family: var(--font-display); font-size: clamp(2.875rem, 7vw, 6.25rem); line-height: 0.96; letter-spacing: -0.026em; text-wrap: balance; }
+/* The commitments, set like the lines of a charter. */
+.mkt .t-charter { font-family: var(--font-display); font-size: clamp(2rem, 3.9vw, 3.625rem); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
 .mkt .t-lead { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.65; }
 /* Running text of the legal pages, set on porcelain. */
 .mkt .legal-prose p,
@@ -167,8 +171,7 @@ html:has(.mkt) {
 @keyframes mkt-rise { from { transform: translateY(112%); } to { transform: none; } }
 @keyframes mkt-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes mkt-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes mkt-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes mkt-settle { from { transform: scale(1.12); } to { transform: none; } }
+@keyframes mkt-settle { from { transform: scale(1.06); } to { transform: none; } }
 
 .mkt .line-mask { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .mkt .line-mask > span {
@@ -180,8 +183,17 @@ html:has(.mkt) {
   animation: mkt-fade-up 0.9s var(--ease-expo) both;
   animation-delay: calc(var(--i, 0) * 90ms + 500ms);
 }
-.mkt .hero-frame { animation: mkt-open 1.3s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 160ms + 100ms); }
-.mkt .hero-frame > .hero-picture { animation: mkt-settle 1.9s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 160ms + 100ms); }
+/* The hero photograph fades downwards into the ground. On phones it starts lower, so no face or helmet meets the logo. */
+.mkt .hero-photo { mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 46%, rgb(0 0 0 / 0.42) 66%, rgb(0 0 0 / 0.12) 82%, transparent 96%); }
+.mkt .hero-picture { transform-origin: 70% 30%; animation: mkt-settle 2.4s var(--ease-expo) both; }
+/* Keeps all three faces in view: centred on phones, held near the right edge on desktop, clear of the headline. */
+.mkt .hero-crop { object-position: 90% 0; }
+@media (min-width: 64rem) {
+  .mkt .hero-photo { mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+  .mkt .hero-crop { object-position: calc(100% + min(9.5svh, 5.9vw)) 12%; }
+  /* Quiets the wall behind the text and leaves a trace of the carved screen. */
+  .mkt .hero-shade { background: linear-gradient(to right, var(--color-midnight) 6%, rgb(16 16 15 / 0.56) 18%, rgb(16 16 15 / 0.42) 36%, transparent 54%); }
+}
 
 /*
  * One light grade for every photograph. Put .photo on the picture and a .photo-grade element straight after
@@ -247,8 +259,7 @@ html:has(.mkt) {
 @media (prefers-reduced-motion: reduce) {
   .mkt .line-mask > span,
   .mkt .fade-up,
-  .mkt .hero-frame,
-  .mkt .hero-frame > .hero-picture,
+  .mkt .hero-picture,
   .mkt .map-in { animation: none; }
   /* No loop: show three of the routes drawn and still, with every stop marked. */
   .mkt .net-trip:nth-of-type(-n + 3),

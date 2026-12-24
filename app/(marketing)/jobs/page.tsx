@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { JobRows } from "@/components/jobs/JobRows";
 import { JobSearch } from "@/components/jobs/JobSearch";
-import { Button, Container, Eyebrow, TextLink } from "@/components/ui";
+import { JobsUnavailable } from "@/components/jobs/JobsUnavailable";
+import { Button, Container, TextLink } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { getOpenJobs, type PublicJob } from "@/lib/jobs/public";
 import { industries, portal, site } from "@/lib/site";
 
@@ -20,16 +23,26 @@ function matches(job: PublicJob, q: string) {
   return q.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
 
+const ORDERS = [
+  { key: "", label: "Newest" },
+  { key: "pay", label: "Highest pay" },
+  { key: "closing", label: "Closing first" },
+] as const;
+
+/** The list arrives newest first. A role without the value being sorted on goes last. */
+function inOrder(jobs: PublicJob[], order: string) {
+  if (order === "pay") return jobs.toSorted((a, b) => (b.sort.pay ?? -1) - (a.sort.pay ?? -1));
+  if (order === "closing") return jobs.toSorted((a, b) => (a.sort.closes ?? Infinity) - (b.sort.closes ?? Infinity));
+  return jobs;
+}
+
+const choice =
+  "inline-flex min-h-11 items-center gap-2 border-b text-[15px] transition-colors duration-200 focus-visible:outline-midnight aria-[current]:border-midnight aria-[current]:font-semibold not-aria-[current]:border-transparent not-aria-[current]:text-midnight/70 hover:text-midnight";
+
 async function Results({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) {
   const params = await searchParams;
   const all = await getOpenJobs();
-  if (!all) {
-    return (
-      <p role="status" className="border-y border-midnight/20 py-10 text-[17px]">
-        The roles could not be loaded just now. Try again in a minute.
-      </p>
-    );
-  }
+  if (!all) return <JobsUnavailable retry="/jobs" />;
   if (all.length === 0) {
     return (
       <div className="border-y border-midnight/20 py-12">
@@ -46,36 +59,60 @@ async function Results({ searchParams }: Pick<PageProps<"/jobs">, "searchParams"
   const q = one(params.q);
   const sector = industries.find((industry) => industry.key === one(params.sector));
   const city = cities.find((name) => name === one(params.city)) ?? "";
-  const found = all.filter((job) => (!sector || job.category === sector.title) && (!city || job.city === city) && (!q || matches(job, q)));
-  const filtered = Boolean(q || sector || city);
+  const entry = one(params.experience) === "none";
+  const order = ORDERS.find((item) => item.key === one(params.order))?.key ?? "";
+  const searched = all.filter((job) => (!sector || job.category === sector.title) && (!city || job.city === city) && (!q || matches(job, q)));
+  const entryRoles = searched.filter((job) => job.experienceNone);
+  const found = inOrder(entry ? entryRoles : searched, order);
+  const filtered = Boolean(q || sector || city || entry);
+
+  /** This page's address with some of its choices changed. */
+  const address = (change: { order?: string; experience?: string }) => {
+    const next = { q, sector: sector?.key ?? "", city, experience: entry ? "none" : "", order, ...change };
+    const query = new URLSearchParams(Object.entries(next).filter(([, value]) => value)).toString();
+    return query ? `${portal.jobs}?${query}` : portal.jobs;
+  };
 
   return (
     <>
-      <JobSearch q={q} sector={sector?.key} city={city} cities={cities} />
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 lg:mt-14">
-        <p role="status" className="text-[15px] font-semibold">
+      <JobSearch q={q} sector={sector?.key} city={city} cities={cities} keep={{ experience: entry ? "none" : "", order }} />
+
+      <div className="mt-10 flex flex-col gap-x-10 gap-y-3 border-b border-midnight/20 pb-3 lg:mt-14 lg:flex-row lg:items-center">
+        <p role="status" className="text-[17px] font-semibold lg:mr-auto">
           {filtered
             ? found.length === 1
               ? "1 role matches your search"
               : `${found.length} roles match your search`
             : `${found.length} ${found.length === 1 ? "role" : "roles"} open now`}
         </p>
-        {filtered ? (
-          <TextLink href={portal.jobs} on="light">
-            Clear search
-          </TextLink>
+        {entryRoles.length > 0 || entry ? (
+          <Link href={address({ experience: entry ? "" : "none" })} scroll={false} aria-current={entry || undefined} className={cn(choice, "self-start")}>
+            No experience needed
+            <span className="tabular-nums">({entryRoles.length})</span>
+          </Link>
         ) : null}
+        <div role="group" aria-label="Order" className="flex flex-wrap gap-x-6">
+          {ORDERS.map((item) => (
+            <Link key={item.key} href={address({ order: item.key })} scroll={false} aria-current={order === item.key || undefined} className={choice}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
       </div>
-      <div className="mt-4">
-        {found.length > 0 ? (
-          <JobRows jobs={found} heading="h2" />
-        ) : (
-          <div className="border-y border-midnight/20 py-12">
-            <h2 className="t-display-md">No open role matches that.</h2>
-            <p className="mt-4 max-w-[52ch] text-midnight/75">Try fewer words, or look at every industry and location.</p>
-          </div>
-        )}
-      </div>
+
+      {found.length > 0 ? (
+        <JobRows jobs={found} heading="h2" className="border-t-0" />
+      ) : (
+        <div className="border-b border-midnight/20 py-12">
+          <h2 className="t-display-md">No open role matches that.</h2>
+          <p className="mt-4 max-w-[52ch] text-midnight/75">Try fewer words, or look at every industry and location.</p>
+        </div>
+      )}
+      {filtered ? (
+        <TextLink href={portal.jobs} on="light" className="mt-6">
+          Clear search
+        </TextLink>
+      ) : null}
     </>
   );
 }
@@ -101,14 +138,13 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
   return (
     <>
       <section className="bg-midnight">
-        <Container className="pb-14 pt-36 lg:pb-20 lg:pt-44">
-          <Eyebrow>Find jobs</Eyebrow>
-          <h1 className="t-display-lg mt-8 max-w-[18ch]">Roles open in the United Arab Emirates.</h1>
-          <p className="t-lead mt-7 max-w-[54ch] text-stone">Read the full details of any role first. You need an account only when you decide to apply.</p>
+        <Container className="pb-10 pt-28 lg:pb-16 lg:pt-40">
+          <h1 className="t-display-lg max-w-[18ch]">Roles open in the United Arab Emirates.</h1>
+          <p className="t-lead mt-5 max-w-[54ch] lg:mt-7 text-stone">Read the full details of any role first. You need an account only when you decide to apply.</p>
         </Container>
       </section>
       <section className="bg-porcelain text-midnight">
-        <Container className="py-12 lg:py-20">
+        <Container className="py-8 lg:py-16">
           <Suspense fallback={<Loading />}>
             <Results searchParams={searchParams} />
           </Suspense>

@@ -1,11 +1,12 @@
 export { About } from "./About";
-export { Employers } from "./Employers";
 export { Faq } from "./Faq";
 export { FinalCTA } from "./FinalCTA";
 export { Hero } from "./Hero";
 export { Industries } from "./Industries";
-export { Journey } from "./Journey";
 export { Network } from "./Network";
 export { Opportunities } from "./Opportunities";
+export { Paths } from "./Paths";
+export { Process } from "./Process";
+export { Proposition } from "./Proposition";
 export { Responsible } from "./Responsible";
 export { Stories } from "./Stories";

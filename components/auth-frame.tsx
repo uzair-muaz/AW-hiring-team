@@ -47,10 +47,10 @@ export function AuthFrame({
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
-            aria-label={`${site.name} home`}
             className="inline-flex text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
           >
             <Wordmark />
+            <span className="sr-only"> home</span>
           </Link>
           <p className="hidden font-display text-[19px] italic text-champagne sm:block">{site.slogan}</p>
         </div>

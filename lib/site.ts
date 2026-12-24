@@ -13,10 +13,10 @@ export const site = {
   /** Full name, used in the page title, the footer and structured data. */
   fullName: "AW-TEAM International Job Agency",
   descriptor: "International Job Agency",
-  tagline: "African talent, Middle East opportunity",
+  tagline: "African talent, UAE opportunity",
   slogan: "Job is Us",
   description:
-    "AW-TEAM connects African talent with meaningful employment opportunities across the Middle East, starting with the United Arab Emirates.",
+    "AW-TEAM connects African talent with employment opportunities in the United Arab Emirates.",
   year: 2026,
 } as const;
 
@@ -48,6 +48,7 @@ export const socials: Array<{ name: SocialName; label: string; href: string }> =
 export const legalLinks = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
+  { label: "Recruitment Policy", href: "/recruitment-policy" },
 ];
 
 /** PLACEHOLDER: facts for the legal pages. A null prints "to be confirmed". Have both pages reviewed by a lawyer. */
@@ -63,7 +64,7 @@ export const legal: {
   address: null,
   governingLaw: null,
   minimumAge: null,
-  updated: "21 December 2026",
+  updated: "23 December 2026",
 };
 
 /** Search engines are turned away unless SITE_INDEXING=on at build time. */
@@ -80,8 +81,8 @@ export const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
-/** The corridor, as the hero states it. */
-export const corridor = { origin: "Africa", destination: "Middle East" } as const;
+/** The corridor AW-TEAM works in today. */
+export const corridor = { origin: "East Africa", destination: "The Emirates" } as const;
 
 /** Destination markets. Only `current` is served today; the page labels the rest as future. Ids match the map. */
 export type Market = { id: string; country: string; place: string; status: "current" | "future" };
@@ -94,17 +95,20 @@ export const markets: Market[] = [
   { id: "KWT", country: "Kuwait", place: "Kuwait City", status: "future" },
 ];
 
-/** DRAFT: where candidates come from, per the first client brief. Confirm the list. */
-export const originCountries = ["Tanzania", "Kenya", "Uganda", "Rwanda", "Burundi", "DR Congo"];
+/** Where AW-TEAM recruits today, per the brief of 23 December 2026. */
+export const originCountries = ["Kenya", "Uganda", "Tanzania"];
 
-/** DRAFT: the sectors and role types named in the brief. Keys match lib/images.ts. */
-export const industries: Array<{ key: keyof typeof images; title: string; description: string }> = [
-  { key: "hotels", title: "Hospitality & Hotels", description: "Hotel staff for front-of-house, guest services and back-of-house teams." },
-  { key: "restaurants", title: "Restaurants & Food Services", description: "Restaurant staff, kitchen assistants and service teams." },
-  { key: "housekeeping", title: "Housekeeping & Cleaning", description: "Housekeepers, room attendants and cleaning staff." },
-  { key: "logistics", title: "Logistics & Warehousing", description: "Warehouse and logistics workers who keep goods moving." },
-  { key: "construction", title: "Construction & General Labour", description: "Construction workers and general support on site." },
-  { key: "facilities", title: "Facilities & Support Services", description: "Facilities staff and day-to-day operational support." },
+/** Countries offered in the candidate's profile. Wider than `originCountries`: anyone may register. */
+export const homeCountries = [...originCountries, "Rwanda", "Burundi", "DR Congo"];
+
+/** DRAFT: the sectors named in the brief, with typical roles. Keys match lib/images.ts. */
+export const industries: Array<{ key: keyof typeof images; title: string; description: string; roles: string[] }> = [
+  { key: "hotels", title: "Hospitality & Hotels", description: "Front-of-house, guest services and back-of-house teams.", roles: ["Front desk agents", "Bell attendants", "Guest services"] },
+  { key: "restaurants", title: "Restaurants & Food Services", description: "Kitchen and service teams, from first jobs to trained cooks.", roles: ["Commis chefs", "Waiters", "Baristas", "Kitchen stewards"] },
+  { key: "housekeeping", title: "Housekeeping & Cleaning", description: "Hotel rooms, homes and public areas.", roles: ["Room attendants", "Laundry attendants", "Cleaners", "Supervisors"] },
+  { key: "logistics", title: "Logistics & Warehousing", description: "The people who receive, store and deliver goods.", roles: ["Warehouse pickers", "Forklift operators", "Drivers", "Inventory clerks"] },
+  { key: "construction", title: "Construction & General Labour", description: "Skilled trades and general support on site.", roles: ["Masons", "Steel fixers", "Site helpers"] },
+  { key: "facilities", title: "Facilities & Support Services", description: "Keeping buildings working, safe and staffed.", roles: ["Maintenance technicians", "Security officers", "Office assistants"] },
 ];
 
 /** What a registered candidate can do in the portal today. Each line names a real portal feature. */
@@ -114,12 +118,56 @@ export const portalFeatures = [
   { title: "Apply and follow progress", description: "Apply from your account and see each application's status in one place." },
 ];
 
-/** The four steps in the brief, and who acts in each. DRAFT: the descriptions. */
-export const journey = [
-  { title: "Discover opportunities", who: "You", description: "Read the open roles in full on this site. You do not need an account to look." },
-  { title: "Create your profile and apply", who: "You", description: "Register once. Your profile is reused, so each application only asks what is new." },
-  { title: "Screening and selection", who: "AW-TEAM, then the employer", description: "We screen applications and put suitable candidates forward. The employer makes the selection." },
-  { title: "Offer and employment formalities", who: "The employer, with our guidance", description: "The employer makes the offer. We guide you through it and the formalities that apply to the role." },
+/** The two audiences' own paths. Each line describes what the site and the portal do today. */
+export const candidatePath = [
+  { title: "Browse the open roles", description: "Search by work, place and experience." },
+  { title: "Read the whole job", description: "Pay, place, hours and what the employer asks for, before you register." },
+  { title: "Create your profile once", description: "Your experience, skills and languages, kept for every application." },
+  { title: "Apply for free", description: "Answer the questions for the role and send." },
+  { title: "Follow your progress", description: "See the stage of each application in your account." },
+];
+export const employerPath = [
+  { title: "Share your requirements", description: "The roles, the numbers and when you need people." },
+  { title: "We find candidates", description: "We publish the role and collect applications from East Africa." },
+  { title: "We screen applicants", description: "Recruiters read each profile and the answers to your questions." },
+  { title: "Review suitable profiles", description: "You meet the people who fit what you described." },
+  { title: "You decide who to hire", description: "The selection and the offer are yours." },
+];
+
+/**
+ * The four steps in the brief, and what each side does in them. `lead` marks who moves the step forward.
+ * DRAFT: the descriptions.
+ */
+export type Actor = "you" | "agency" | "employer";
+export const recruitmentSteps: Array<{ title: string; lead: Actor } & Record<Actor, string>> = [
+  {
+    title: "Discover opportunities",
+    lead: "you",
+    you: "Read the open roles in full. You do not need an account.",
+    agency: "Publishes each role with the details the employer has confirmed.",
+    employer: "Sends the role, the pay and what comes with the job.",
+  },
+  {
+    title: "Create your profile and apply",
+    lead: "you",
+    you: "Register once, complete your profile and answer the role’s questions.",
+    agency: "Receives the application and shows you its stage.",
+    employer: "Chooses the questions every applicant answers.",
+  },
+  {
+    title: "Screening and selection",
+    lead: "agency",
+    you: "Attend an interview if you are invited to one.",
+    agency: "Reads the applications and puts forward the people who fit.",
+    employer: "Meets candidates and decides who to hire.",
+  },
+  {
+    title: "Offer and employment formalities",
+    lead: "employer",
+    you: "Read the written offer, ask questions, and decide.",
+    agency: "Guides you through the offer and the formalities that apply.",
+    employer: "Makes the offer and provides the employment contract.",
+  },
 ];
 
 /**
@@ -129,20 +177,13 @@ export const journey = [
 export type Story = { quote: string; name: string; role: string; placement: string; photo?: keyof typeof images; video?: string };
 export const stories: Story[] = [];
 
-/** DRAFT: employer copy written from the brief. */
-export const employerPoints = [
-  { title: "Tell us what you need", description: "The roles, the numbers and when you need people to start." },
-  { title: "Meet suitable candidates", description: "We source and screen candidates from African countries and put forward those who fit." },
-  { title: "You make the selection", description: "You decide who to hire. We stay involved through the steps that follow." },
-];
-
 /** The screening steps. Each describes what the portal does today; add documents or references once they exist. */
 export const screening = [
   { title: "A complete profile", description: "Each candidate registers their experience, skills, languages and the shifts they can work." },
   { title: "Your own questions", description: "You choose up to eight questions for a role. A candidate has to answer them before the application can be sent." },
   { title: "A recruiter reads it", description: "Our recruiters read the profile and the answers, and keep notes on every application." },
   { title: "Interview", description: "Candidates who fit are invited to interview, and told where they stand at each stage." },
-  { title: "Your decision", description: "You meet the people we put forward and decide who to hire." },
+  { title: "Your decision", description: "You meet the people we put forward and choose who to hire." },
 ];
 
 /** DRAFT: who does what. Confirm with the business, and add visas, travel and fees once they are settled. */
@@ -167,13 +208,14 @@ export const responsibilities = [
   },
 ];
 
-/** DRAFT: the commitments in the brief. */
+/** The commitments in the brief, limited to what the site and the portal can show today. DRAFT: the descriptions. */
 export const principles = [
-  { title: "Clear job details first", description: "You can read a role in full before you register. If the employer has not confirmed something, we leave it out and do not guess." },
-  { title: "No false promises", description: "Applying does not guarantee an offer or a visa. The employer makes the selection." },
-  { title: "You know where you stand", description: "Every application shows its stage in your account, from sent to decided. We also say so when the answer is no." },
-  { title: "Your information is protected", description: "Only our recruiters see your profile. An employer receives your details only for a role you applied for." },
-  { title: "Respect for workers", description: "We answer every candidate plainly and treat them fairly, hired or not." },
+  { title: "Honest job information.", description: "A role shows the pay, the place and the terms the employer has confirmed. If something is not confirmed, we leave it out and do not guess." },
+  { title: "Costs in the open.", description: "Creating an account, reading roles and applying are free. Our recruitment policy says what is settled about later costs, and what is not yet." },
+  { title: "No guarantee we cannot keep.", description: "Applying does not guarantee an interview, an offer or a visa. Employers decide who is hired. Authorities decide on visas." },
+  { title: "Privacy by default.", description: "Only our recruiters see your profile. An employer receives your details only for a role you applied for." },
+  { title: "Opportunities you can check.", description: "The roles we publish are all on this site, so anyone can check an offer made in our name." },
+  { title: "An answer at every stage.", description: "Your account shows where each application stands, from sent to decided. It also says so when the answer is no." },
 ];
 
 /** General advice on checking an offer, not claims about AW-TEAM. */
@@ -184,29 +226,34 @@ export const offerChecks = [
   { title: "Read the written offer", short: "Read the employer’s written terms before you accept, and ask about anything missing.", description: "An offer comes from the employer, with its own terms. Read them before you accept, and ask about anything that is missing." },
 ];
 
-/** DRAFT. Left out until the business answers them: later fees, visas and permits, what employers pay, how long it takes. */
+/**
+ * DRAFT. Where the business has not decided (later costs, visas, employer terms) the answer says so.
+ * Replace those answers when the recruitment policy is final.
+ */
 export const faqs: Array<{ audience: "Candidates" | "Employers"; items: Array<{ q: string; a: string }> }> = [
   {
     audience: "Candidates",
     items: [
       { q: "Do I need an account to see jobs?", a: "No. Every open role can be read in full on the jobs page. You create an account when you decide to apply." },
       { q: "Do I need to pay to register or apply?", a: "No. Creating an account, looking at roles and applying are free. If anyone asks you for money in our name, stop and contact us." },
-      { q: "How do I know a job is genuine?", a: "Look for it on our jobs page. If someone offers you a job in our name that is not listed there, write to us before you send money, documents or personal details." },
-      { q: "Do I need to have worked abroad before?", a: "That depends on the role. Each one lists what the employer asks for, and some are marked as needing no experience." },
+      { q: "Will there be costs later, if I am selected?", a: "Our policy on costs after selection is not final yet. The recruitment policy on this site shows what is settled. Until it is complete, ask us in writing before you pay anyone." },
+      { q: "Who arranges the visa?", a: "It depends on the role. If the employer has confirmed that it provides the visa, travel or accommodation, the job page says so. If it is not listed there, ask before you accept an offer." },
+      { q: "What do I need to qualify?", a: "Each role lists what the employer asks for. Some are marked as needing no experience." },
       { q: "What documents do I need?", a: "You do not upload any documents to register or apply. If a role needs a licence or a certificate, its page says so." },
-      { q: "Where are the roles based?", a: "Our first focus is the United Arab Emirates, particularly Dubai and Abu Dhabi. Every role states its own location." },
+      { q: "How do I follow my application?", a: "Sign in and open your applications. Each one shows its stage, and you get a message in your account when it changes." },
+      { q: "How do I know a job is genuine?", a: "Look for it on our jobs page. If someone offers you a job in our name that is not listed there, write to us before you send money, documents or personal details." },
       { q: "Does registering guarantee me a job?", a: "No. Registering lets you apply for roles. Employers make the final selection, and no stage of the process guarantees an offer or a visa." },
-      { q: "What happens if I withdraw my application?", a: "It leaves the employer’s list. You can apply again for the same role while it is still open." },
     ],
   },
   {
     audience: "Employers",
     items: [
-      { q: "How do we send you a request?", a: "Use the form on the employers page. Tell us the roles, the number of people and when you need them. Our recruitment team answers by email." },
       { q: "Which roles can you help us fill?", a: "Skilled and operational roles in hospitality, food services, housekeeping, logistics, construction and facilities." },
       { q: "Where do your candidates come from?", a: `We recruit from ${originCountries.slice(0, -1).join(", ")} and ${originCountries.at(-1)}.` },
-      { q: "How are candidates screened?", a: "Each candidate completes a profile and answers the questions you choose for the role. Our recruiters read both before anyone is put forward to you." },
+      { q: "How are candidates screened?", a: "Each candidate completes a profile and answers the questions you choose for the role. Our recruiters read both before anyone is put forward. If you need references or other checks, say so in your enquiry." },
       { q: "Who decides who is hired?", a: "You do. We put forward candidates who fit. You interview, select and make the offer." },
+      { q: "What does recruitment cost?", a: "Our terms are not published yet. Ask for them in your enquiry, so you have them in writing before you commit to anything." },
+      { q: "How do we send you a request?", a: "Use the form on the employers page. Tell us the roles, the number of people and when you need them. Our recruitment team answers by email." },
     ],
   },
 ];

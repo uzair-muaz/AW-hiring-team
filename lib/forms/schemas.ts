@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { industries, originCountries } from "@/lib/site";
+import { homeCountries, industries } from "@/lib/site";
 import {
   ANSWER_MAX,
   HEADCOUNT_MAX,
@@ -134,7 +134,7 @@ export const passwordChangeSchema = z
 export const JOB_SECTORS: readonly string[] = industries.map((industry) => industry.title);
 
 /** Where candidates come from, for the profile's country field. */
-export const HOME_COUNTRIES: readonly string[] = originCountries;
+export const HOME_COUNTRIES: readonly string[] = homeCountries;
 
 export const PAY_UNITS = ["month", "hour", "week", "year"] as const;
 export const PAY_UNIT_LABEL: Record<(typeof PAY_UNITS)[number], string> = {

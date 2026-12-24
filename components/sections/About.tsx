@@ -1,60 +1,46 @@
 import { ParallaxImage } from "@/components/animations";
-import { Container, Eyebrow, Photo, TextLink } from "@/components/ui";
+import { TextLink } from "@/components/ui";
 import { images } from "@/lib/images";
 import { site } from "@/lib/site";
 
 /** No history or figures here: none have been supplied. */
 const approach = [
-  { term: "For candidates", detail: "The whole role in front of you before you register, a clear place to follow your application, and an answer even when it is no." },
-  { term: "For employers", detail: "One team that finds, screens and puts forward people who fit, so you spend your time on the ones worth meeting." },
-  { term: "For both", detail: "The same facts about the job on each side: the work, the place, the pay and what is asked." },
+  { term: "For candidates", detail: "You see the whole job before you register, follow your application as it moves, and get an answer even when it is no." },
+  { term: "For employers", detail: "One team finds and screens applicants, so you spend your time on the people worth meeting." },
+  { term: "Our approach", detail: "Both sides get the same facts about the work, the place and the pay. We promise no job and no visa, because neither is ours to give." },
 ];
 
-/** What AW-TEAM does and for whom. */
+/** The problem AW-TEAM works on and how it treats each side. The portrait runs to the window's edge. */
 export function About() {
   return (
-    <section id="about" className="bg-charcoal py-24 lg:py-40">
-      <Container className="grid gap-x-10 gap-y-16 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <Eyebrow>About {site.name}</Eyebrow>
-          <h2 className="t-display-lg mt-8 max-w-[16ch]">
-            We recruit in Africa for employers in the Emirates.
-          </h2>
-
-          <p className="t-lead mt-10 max-w-[46ch] text-porcelain lg:mt-14">
-            {site.name} is an international recruitment and workforce agency. We connect people from African countries with
-            employers in the United Arab Emirates, and we are building towards the wider Middle East.
-          </p>
-          <dl className="mt-10 max-w-[54ch] border-t border-line">
-            {approach.map((point) => (
-              <div key={point.term} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[9rem_1fr]">
-                <dt className="text-[15px] font-semibold text-porcelain">{point.term}</dt>
-                <dd className="text-[15px] leading-relaxed text-stone">{point.detail}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-6 flex max-w-[50ch] flex-wrap gap-x-10 gap-y-2">
-            <TextLink href="#journey">How it works</TextLink>
-            <TextLink href="/employers">For employers</TextLink>
-          </div>
+    <section id="about" className="grid bg-porcelain text-midnight lg:grid-cols-12">
+      <ParallaxImage
+        src={images.aboutPortrait.src}
+        alt={images.aboutPortrait.alt}
+        sizes="(min-width: 1024px) 42vw, 100vw"
+        className="aspect-[4/5] max-h-[92svh] w-full lg:col-span-5 lg:aspect-auto lg:max-h-none lg:min-h-[54rem]"
+        imageClassName="object-[50%_20%]"
+      />
+      <div className="flex flex-col justify-center px-6 py-20 md:px-10 lg:col-span-7 lg:py-32 lg:pl-[9%] lg:pr-[max(3.5rem,calc((100vw-1360px)/2+3.5rem))]">
+        <h2 className="t-display-lg max-w-[15ch]">Opportunity should never be limited by geography.</h2>
+        <p className="t-lead mt-10 max-w-[52ch] text-midnight/85">
+          Capable people and open jobs are often in different countries. Between them are adverts that leave out the pay and offers that are hard to
+          check. {site.name} exists to make that path clear for both sides.
+        </p>
+        <dl className="mt-12 max-w-[44rem] border-t border-midnight/25">
+          {approach.map((point) => (
+            <div key={point.term} className="grid gap-x-8 gap-y-1.5 border-b border-midnight/25 py-6 sm:grid-cols-[9rem_1fr]">
+              <dt className="font-semibold">{point.term}</dt>
+              <dd className="max-w-[52ch] text-midnight/75">{point.detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-8">
+          <TextLink href="#responsible" on="light">
+            What we commit to
+          </TextLink>
         </div>
-
-        {/* The smaller picture overlaps the portrait's lower corner and reaches back towards the text. */}
-        <div className="relative pb-[24%] sm:pb-[18%] lg:col-span-5 lg:col-start-8 lg:pb-36">
-          <ParallaxImage
-            src={images.aboutPortrait.src}
-            alt={images.aboutPortrait.alt}
-            sizes="(min-width: 1024px) 36vw, 82vw"
-            className="ml-auto aspect-[4/5] w-[82%] lg:w-full"
-            imageClassName="object-[50%_18%]"
-          />
-          <Photo
-            image={images.aboutKitchen}
-            sizes="(min-width: 1024px) 24vw, 60vw"
-            className="!absolute bottom-0 left-0 aspect-[3/2] w-[58%] border-[6px] border-charcoal lg:-left-[30%] lg:w-[64%]"
-          />
-        </div>
-      </Container>
+      </div>
     </section>
   );
 }

@@ -17,7 +17,7 @@ export default function LoginPage() {
     <AuthFrame
       headline={
         <>
-          African talent, <em>Middle East</em> opportunity.
+          African talent, <em>UAE</em> opportunity.
         </>
       }
       lead="Sign in to follow your applications and see the roles open in the United Arab Emirates."

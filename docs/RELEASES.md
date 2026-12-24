@@ -27,7 +27,7 @@ Items 6 to 10 are the top-priority list set on 21 December 2026, in the order it
 
 Nothing here needs building. The technical steps are in the [README](../README.md#before-launch).
 
-- **From the business:** the real email address, phone number and social links; the registered name, address and the other facts the legal pages mark "To be confirmed"; a lawyer's review of the privacy policy and the terms; the licence statement; a decision on the name shown (AW-TEAM or Afrikan Warriors); real photographs; the first real roles.
+- **From the business:** the real email address, phone number and social links; the registered name, address and the other facts the legal pages mark "To be confirmed"; a lawyer's review of the privacy policy, the terms and the recruitment policy; who pays for what after a candidate is selected, and who arranges visas and travel; the licence statement; a decision on the name shown (AW-TEAM or Afrikan Warriors); real photographs; the first real roles.
 - **From the developer:** a real `AUTH_SECRET`; the recruiter's email address in `INITIAL_ADMIN_EMAIL`, registered before anyone else can reach the site; the storage values if photos are wanted; the site's address in `NEXT_PUBLIC_SITE_URL`, so that shared links show the right picture and title; `SITE_INDEXING=on` and `LANDING_JOBS=on` when the site may be found and holds real roles. The demo data is never loaded into the live database.
 
 ## Release 1 — The portal (built, December 2026)
@@ -37,6 +37,8 @@ The public site; candidate accounts; search with reasons, recommendations, saved
 Two parts are built and switched off until their settings are added: Google sign-in and profile photos.
 
 **Added on 23 December 2026**, after a review of the live site: public job pages with search, an employers page with an enquiry form and an inbox for it in the recruiter portal, password reset by email (off until an email account is connected), how to check that an offer is real, who acts in each step of the journey, and two new facts on a job: what the employer provides and how long the contract is.
+
+**Redesigned the same day**: the landing page around one hero photograph and the East Africa to UAE route, the employers page, a recruitment policy page, more filters on the jobs page, and a clear message when jobs cannot be loaded. The findings, measurements and open decisions are in [`QUALITY-REPORT.md`](QUALITY-REPORT.md).
 
 ## Release 1.1 — Launch readiness
 

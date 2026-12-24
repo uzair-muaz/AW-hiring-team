@@ -18,9 +18,11 @@ export function JobBadge({ badge }: { badge: NonNullable<PublicJob["badge"]> }) 
 }
 
 /** Published roles as rows on the porcelain ground. The whole row opens the role; no account is needed. */
-export function JobRows({ jobs, heading: Heading = "h3" }: { jobs: PublicJob[]; heading?: "h2" | "h3" }) {
+export function JobRows({ jobs, heading: Heading = "h3", className }: { jobs: PublicJob[]; heading?: "h2" | "h3"; className?: string }) {
+  // A tag on nearly every row tells nobody anything, so "New" shows only while most roles are older.
+  const mostlyNew = jobs.filter((job) => job.badge === "New").length * 2 > jobs.length;
   return (
-    <ul className="border-t border-midnight/20">
+    <ul className={cn("border-t border-midnight/20", className)}>
       {jobs.map((job) => (
         <li
           key={job.slug}
@@ -33,10 +35,11 @@ export function JobRows({ jobs, heading: Heading = "h3" }: { jobs: PublicJob[]; 
                   {job.title}
                 </Link>
               </Heading>
-              {job.badge ? <JobBadge badge={job.badge} /> : null}
+              {job.badge && !(mostlyNew && job.badge === "New") ? <JobBadge badge={job.badge} /> : null}
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-midnight/70">
               {job.companyName} · {job.category}
+              {job.experienceNone ? <span className="block font-medium text-midnight/85">No experience needed</span> : null}
             </p>
           </div>
           <p className="max-w-[46ch] text-[15px] leading-relaxed text-midnight/75 lg:col-span-4">{job.summary}</p>
@@ -44,9 +47,10 @@ export function JobRows({ jobs, heading: Heading = "h3" }: { jobs: PublicJob[]; 
             <div>
               {job.pay ? <p className="text-[16px] font-semibold tabular-nums text-midnight">{job.pay}</p> : null}
               <p>{job.location}</p>
-              <p>
-                {job.type}
-                {job.closes ? ` · Apply by ${job.closes}` : ""}
+              <p>{job.type}</p>
+              <p className="mt-1.5 flex items-center gap-2 font-medium text-dash-success">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-dash-success" />
+                {job.closes ? `Open until ${job.closes}` : "Open for applications"}
               </p>
             </div>
             <ArrowUpRight

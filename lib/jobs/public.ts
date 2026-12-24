@@ -23,6 +23,8 @@ export type PublicJob = {
   experienceNone: boolean;
   /** From real dates only: published in the last 7 days, or closing in the next 7. */
   badge: "New" | "Closing soon" | null;
+  /** What the job list sorts by. Pay is monthly in the portal's data; null sorts last. */
+  sort: { pay: number | null; closes: number | null };
   posted: string | null;
   closes: string | null;
 };
@@ -66,6 +68,14 @@ function summarise(text: string, max = 150) {
   return sentence > 70 ? cut.slice(0, sentence + 1) : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.]$/, "")}…`;
 }
 
+/** The top of the range as a month's pay, so hourly and monthly roles can be put in order. */
+function monthlyPay(job: Job) {
+  const top = job.salaryMax ?? job.salaryMin;
+  if (top == null) return null;
+  const perMonth: Record<string, number> = { hour: 208, week: 4.33, year: 1 / 12 };
+  return top * (perMonth[job.payUnit] ?? 1);
+}
+
 function toPublicJob(job: Job, now: number): PublicJob {
   const closesIn = job.applicationDeadline ? job.applicationDeadline.getTime() - now : null;
   return {
@@ -82,6 +92,7 @@ function toPublicJob(job: Job, now: number): PublicJob {
     badge: closesIn !== null && closesIn <= 7 * DAY ? "Closing soon" : job.publishedAt && now - job.publishedAt.getTime() <= 7 * DAY ? "New" : null,
     posted: job.publishedAt ? formatDate(job.publishedAt.toISOString()) : null,
     closes: job.applicationDeadline ? formatDate(job.applicationDeadline.toISOString()) : null,
+    sort: { pay: monthlyPay(job), closes: job.applicationDeadline?.getTime() ?? null },
   };
 }
 
@@ -145,7 +156,13 @@ export async function getOpenJobs(): Promise<PublicJob[] | null> {
   }
 }
 
-/** One role, open or closed. Null when there is no such public role. */
-export async function getPublicJob(slug: string): Promise<PublicJobDetail | null> {
-  return publicJobsEnabled() ? loadJob(slug) : null;
+/** One role, open or closed. Null when there is no such public role; "failed" when it could not be read just now. */
+export async function getPublicJob(slug: string): Promise<PublicJobDetail | null | "failed"> {
+  if (!publicJobsEnabled()) return null;
+  try {
+    return await loadJob(slug);
+  } catch (error) {
+    console.error("Public job could not be read", error instanceof Error ? error.message : error);
+    return "failed";
+  }
 }

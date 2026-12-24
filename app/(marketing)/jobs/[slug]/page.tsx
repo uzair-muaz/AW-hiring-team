@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { JobBadge, JobRows } from "@/components/jobs/JobRows";
+import { JobsUnavailable } from "@/components/jobs/JobsUnavailable";
 import { SafetyNotes } from "@/components/jobs/SafetyNotes";
 import { Button, Container, TextLink } from "@/components/ui";
 import { getSession } from "@/lib/auth/session";
@@ -11,8 +12,9 @@ import { getOpenJobs, getPublicJob, type PublicJobDetail } from "@/lib/jobs/publ
 import { indexing, portal, site } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): Promise<Metadata> {
-  const job = await getPublicJob((await params).slug).catch(() => null);
+  const job = await getPublicJob((await params).slug);
   if (!job) return { title: "Role not found" };
+  if (job === "failed") return { title: "Role unavailable", robots: { index: false } };
   const title = `${job.title}, ${job.location}`;
   return {
     title,
@@ -105,8 +107,21 @@ async function More({ job }: { job: PublicJobDetail }) {
 }
 
 async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
-  const job = await getPublicJob((await params).slug);
+  const { slug } = await params;
+  const job = await getPublicJob(slug);
   if (!job) notFound();
+  if (job === "failed") {
+    return (
+      <>
+        <div className="h-32 bg-midnight lg:h-40" />
+        <section className="bg-porcelain text-midnight">
+          <Container className="py-20 lg:py-32">
+            <JobsUnavailable what="This role" retry={`/jobs/${slug}`} />
+          </Container>
+        </section>
+      </>
+    );
+  }
 
   const facts = [
     ["Pay", job.pay],
@@ -145,10 +160,18 @@ async function Role({ params }: Pick<PageProps<"/jobs/[slug]">, "params">) {
             <p className="t-label text-champagne">{job.category}</p>
             {job.accepting && job.badge ? <JobBadge badge={job.badge} /> : null}
           </div>
-          <h1 className="t-display-lg mt-6 max-w-[20ch]">{job.title}</h1>
-          <p className="t-lead mt-6 text-stone">
-            {job.companyName} · {job.location}
-          </p>
+          <div className="mt-6 grid gap-x-16 gap-y-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <h1 className="t-display-lg max-w-[20ch]">{job.title}</h1>
+              <p className="t-lead mt-5 text-stone lg:mt-6">
+                {job.companyName} · {job.location}
+              </p>
+            </div>
+            <div className="border-l border-champagne pl-5 lg:col-span-5 xl:col-span-4 xl:col-start-9">
+              <p className="font-display text-[1.75rem] font-medium lining-nums leading-tight lg:text-[clamp(1.5rem,2.1vw,2rem)]">{job.pay ?? "Pay not confirmed yet"}</p>
+              <p className="mt-1.5 text-[15px] text-stone">{[job.type, job.hours ? `${job.hours} hours a week` : null].filter(Boolean).join(", ")}</p>
+            </div>
+          </div>
           <div className="mt-10">
             {job.accepting ? (
               apply("dark")

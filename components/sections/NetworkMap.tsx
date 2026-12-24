@@ -2,7 +2,9 @@ import { markets } from "@/lib/site";
 import { NetworkMapStage } from "./NetworkMapStage";
 import { EAST_AFRICA, MAP_HEIGHT, MAP_LAND, MAP_WIDTH, MIDDLE_EAST, project } from "./network-map-data";
 
-const VIEWBOX = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`;
+/** The part of the map in view, in map units: East Africa to the Gulf. The stage has the same proportions. */
+const VIEW = { x: 290, y: 40, width: 830, height: 980 };
+const VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 
 /** Resting tint of an active country. The loop in NetworkMapStage dims and relights it. */
 const LIT = { fillOpacity: 0.2, strokeOpacity: 0.45 };
@@ -19,12 +21,9 @@ type Stop = {
 
 /** Where routes start: the countries in lib/site.ts `originCountries`. Keys match the shapes in network-map-data. */
 const ORIGINS: Record<string, Stop> = {
-  KEN: { label: "Kenya", at: [36.8, -1.3], dx: 0, dy: 40, anchor: "middle" },
-  UGA: { label: "Uganda", at: [32.6, 0.3], dx: -20, dy: 6, anchor: "end" },
-  RWA: { label: "Rwanda", at: [30.0, -1.95], dx: -20, dy: 2, anchor: "end" },
-  BDI: { label: "Burundi", at: [29.9, -3.4], dx: -20, dy: 18, anchor: "end" },
-  COD: { label: "DR Congo", at: [22.0, -4.5], dx: 0, dy: 40, anchor: "middle" },
-  TZA: { label: "Tanzania", at: [35.7, -6.2], dx: 0, dy: 40, anchor: "middle" },
+  KEN: { label: "Kenya", at: [37.6, 0.2], dx: 20, dy: 6, anchor: "start" },
+  UGA: { label: "Uganda", at: [32.6, 1.1], dx: -20, dy: 6, anchor: "end" },
+  TZA: { label: "Tanzania", at: [35.0, -6.2], dx: 0, dy: 42, anchor: "middle" },
 };
 
 /** Where each destination market is marked, and where its name sits so that none of them touch. */
@@ -47,16 +46,13 @@ const HUB = markets.find((market) => market.status === "current")?.id ?? "ARE";
  */
 const TRIPS: Array<{ stops: string[]; bow: number }> = [
   { stops: ["KEN", HUB], bow: 0.2 },
-  { stops: ["UGA", HUB], bow: 0.11 },
+  { stops: ["UGA", HUB], bow: 0.09 },
   { stops: ["TZA", HUB], bow: 0.27 },
-  { stops: ["RWA", "KEN", HUB], bow: 0.16 },
-  { stops: ["COD", "UGA", HUB], bow: 0.07 },
-  { stops: ["BDI", "TZA", HUB], bow: 0.31 },
-  { stops: ["RWA", HUB], bow: 0.05 },
-  { stops: ["COD", HUB], bow: 0.02 },
-  { stops: ["BDI", HUB], bow: 0.15 },
-  { stops: ["TZA", "KEN", HUB], bow: 0.24 },
   { stops: ["UGA", "KEN", HUB], bow: 0.13 },
+  { stops: ["TZA", "KEN", HUB], bow: 0.24 },
+  { stops: ["KEN", HUB], bow: 0.3 },
+  { stops: ["UGA", HUB], bow: 0.03 },
+  { stops: ["TZA", HUB], bow: 0.34 },
 ];
 
 const place = <T extends Stop>(id: string, stop: T) => {
@@ -105,7 +101,7 @@ type LabelSpot = { x: number; y: number; anchor?: "start" | "end" };
 /** A two-line annotation set in the sea or over faded land. Phones and desktop get their own position and size. */
 function RegionLabel({ kicker, name, delay, phone, desktop }: { kicker: string; name: string; delay: number; phone: LabelSpot; desktop: LabelSpot }) {
   const sets = [
-    { spot: phone, show: "lg:hidden", kickerSize: "text-[27px]", nameSize: "text-[64px]" },
+    { spot: phone, show: "lg:hidden", kickerSize: "text-[24px]", nameSize: "text-[56px]" },
     { spot: desktop, show: "hidden lg:block", kickerSize: "text-[16px]", nameSize: "text-[46px]" },
   ];
   return (
@@ -131,7 +127,7 @@ function RegionLabel({ kicker, name, delay, phone, desktop }: { kicker: string; 
 export function NetworkMap() {
   const frame = "absolute inset-0 size-full";
   const active = [
-    ...EAST_AFRICA.map((country) => ({ ...country, region: "origin" as const })),
+    ...EAST_AFRICA.filter((country) => country.id in ORIGINS).map((country) => ({ ...country, region: "origin" as const })),
     ...MIDDLE_EAST.filter((country) => currentIds.has(country.id)).map((country) => ({ ...country, region: "destination" as const })),
   ];
   const future = MIDDLE_EAST.filter((country) => !currentIds.has(country.id));
@@ -141,22 +137,32 @@ export function NetworkMap() {
       <svg
         viewBox={VIEWBOX}
         role="img"
-        aria-label={`Map of Africa and the Arabian Peninsula. Illustrative routes run from ${origins
+        aria-label={`Map of East Africa and the Arabian Peninsula. Illustrative routes run from ${origins
           .map((stop) => stop.label)
-          .join(", ")} to the ${hub.label}, the current focus. ${marketSpots
+          .join(", ")} to Dubai and Abu Dhabi in the ${hub.label}. ${marketSpots
           .filter((stop) => stop.id !== HUB)
           .map((stop) => stop.label)
           .join(", ")} are marked as future markets.`}
         className={frame}
       >
         <defs>
-          <radialGradient id="net-map-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(590 575) scale(500 540)">
-            <stop offset="0.4" stopColor="#fff" />
-            <stop offset="0.74" stopColor="#fff" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id="net-map-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT}>
-            <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#net-map-fade)" />
+          {/* Fades all four edges of the view, so the map has no frame. */}
+          {[
+            { id: "net-map-x", x2: 1, y2: 0 },
+            { id: "net-map-y", x2: 0, y2: 1 },
+          ].map((fade) => (
+            <linearGradient key={fade.id} id={fade.id} x1={0} y1={0} x2={fade.x2} y2={fade.y2}>
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.2" stopColor="#fff" />
+              <stop offset="0.84" stopColor="#fff" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+          ))}
+          <mask id="net-map-rows" maskUnits="userSpaceOnUse" x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height}>
+            <rect {...VIEW} fill="url(#net-map-y)" />
+          </mask>
+          <mask id="net-map-mask" maskUnits="userSpaceOnUse" x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height}>
+            <rect {...VIEW} fill="url(#net-map-x)" mask="url(#net-map-rows)" />
           </mask>
         </defs>
 
@@ -194,18 +200,39 @@ export function NetworkMap() {
 
         <RegionLabel
           kicker="TALENT FROM"
-          name="Africa"
+          name="East Africa"
           delay={4}
           phone={{ x: project(44.5, -5.5)[0], y: project(44.5, -5.5)[1] }}
           desktop={{ x: project(45.5, -4.5)[0], y: project(45.5, -4.5)[1] }}
         />
         <RegionLabel
-          kicker="OPPORTUNITY IN"
-          name="The Middle East"
+          kicker="WORK IN"
+          name="The Emirates"
           delay={8}
-          phone={{ x: 1060, y: 44, anchor: "end" }}
-          desktop={{ x: 1064, y: 70, anchor: "end" }}
+          phone={{ x: 1100, y: 84, anchor: "end" }}
+          desktop={{ x: 1100, y: 90, anchor: "end" }}
         />
+
+        {/* Origin names stay on the map; the loop only adds to their dots. */}
+        <g className="map-in" style={i(4)}>
+          {origins.map((stop) => (
+            <g key={stop.id}>
+              <circle cx={stop.x} cy={stop.y} r={4} fill="var(--color-champagne)" />
+              <text
+                x={stop.x + stop.dx}
+                y={stop.y + stop.dy}
+                textAnchor={stop.anchor}
+                fill="var(--color-porcelain)"
+                fontWeight={700}
+                letterSpacing="0.16em"
+                className={`font-body uppercase ${labelSize}`}
+                {...halo}
+              >
+                {stop.label}
+              </text>
+            </g>
+          ))}
+        </g>
 
         {/* Market markers and names: a ringed champagne dot for the current focus, hollow dots for the rest. */}
         <g className="map-in" style={i(6)}>
@@ -233,20 +260,14 @@ export function NetworkMap() {
                 >
                   {stop.label}
                 </text>
-                {/* Desktop only: on a phone this would run off the map, and the legend beside the map says it. */}
+                {/* On a phone there is no room for these, and the list above the map names both. */}
                 {now ? (
-                  <text
-                    x={stop.x + stop.dx}
-                    y={stop.y + stop.dy}
-                    dy="1.5em"
-                    textAnchor={stop.anchor}
-                    fill="var(--color-champagne)"
-                    fontWeight={600}
-                    letterSpacing="0.16em"
-                    className="hidden font-body text-[14px] uppercase lg:block"
-                    {...halo}
-                  >
-                    Current focus
+                  <text x={stop.x + stop.dx} y={stop.y + stop.dy + 8} textAnchor={stop.anchor} fill="var(--color-champagne)" fontWeight={600} className="hidden font-body text-[17px] lg:block" {...halo}>
+                    {["Dubai", "Abu Dhabi"].map((city, n) => (
+                      <tspan key={city} x={stop.x + stop.dx} dy={n === 0 ? "1.1em" : "1.25em"}>
+                        {city}
+                      </tspan>
+                    ))}
                   </text>
                 ) : null}
               </g>
@@ -258,7 +279,7 @@ export function NetworkMap() {
       <svg viewBox={VIEWBOX} aria-hidden="true" className={`${frame} will-change-transform`}>
         <g>
           {trips.map((trip) => (
-            <g key={trip.ids.join("-")} data-trip={trip.ids.join(",")} className="net-trip">
+            <g key={trip.legs.join()} data-trip={trip.ids.join(",")} className="net-trip">
               {trip.legs.map((d) => (
                 <path
                   key={d}
@@ -284,27 +305,12 @@ export function NetworkMap() {
             <g key={stop.id} data-stop={stop.id} className="net-stop">
               <circle data-dot cx={stop.x} cy={stop.y} r={5} fill="var(--color-champagne)" />
               <circle data-pulse cx={stop.x} cy={stop.y} r={9} opacity={0} fill="none" stroke="var(--color-champagne)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
-              <text
-                data-label
-                x={stop.x + stop.dx}
-                y={stop.y + stop.dy}
-                textAnchor={stop.anchor}
-                opacity={0}
-                fill="var(--color-porcelain)"
-                fontWeight={700}
-                letterSpacing="0.16em"
-                className={`font-body uppercase ${labelSize}`}
-                {...halo}
-              >
-                {stop.label}
-              </text>
             </g>
           ))}
           {/* The hub's marker and name are always on the map above; here it only needs the landing pulse. */}
           <g data-stop={hub.id} className="net-stop">
             <g data-dot />
             <circle data-pulse cx={hub.x} cy={hub.y} r={13} opacity={0} fill="none" stroke="var(--color-champagne)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
-            <g data-label />
           </g>
         </g>
         {[0, 1, 2].map((n) => (

@@ -33,7 +33,6 @@ import { cn } from "@/lib/cn";
 import { formatRelative } from "@/lib/format";
 import { useMe, useNotifications } from "@/lib/hooks/queries";
 import { queryKeys } from "@/lib/query-keys";
-import { site } from "@/lib/site";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean };
 
@@ -142,8 +141,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             {navOpen ? <X size={20} strokeWidth={1.75} aria-hidden="true" /> : <Menu size={20} strokeWidth={1.75} aria-hidden="true" />}
           </button>
-          <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-dash-text">
+          <Link href="/" className="inline-flex text-dash-text">
             <Wordmark />
+            <span className="sr-only"> home</span>
           </Link>
           <button
             type="button"
@@ -165,8 +165,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <div className="hidden px-6 pb-3 pt-7 md:block">
-            <Link href="/" aria-label={`${site.name} home`} className="inline-flex text-dash-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-ink">
+            <Link href="/" className="inline-flex text-dash-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-ink">
               <Wordmark />
+              <span className="sr-only"> home</span>
             </Link>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-dash-muted">
               {isAdmin ? "Recruitment desk" : "Candidate portal"}

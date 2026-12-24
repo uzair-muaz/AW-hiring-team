@@ -6,22 +6,22 @@ What the AW-TEAM site and portal do today. Every line was checked against the co
 - **Off**: built, and hidden until its settings are added.
 - **Not built**: not in the app. The number is its place in the [build order](RELEASES.md#the-build-order).
 
-What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click-by-click tour for the client is the [demo guide](client-demo-guide/index.html).
+What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click-by-click tour for the client is the [demo guide](client-demo-guide/AW-TEAM-demo-guide.pdf).
 
 ## Public website
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Landing page: hero, about, network map, six sectors, job search and newest roles, the four-step journey with who acts in each step, employers, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
-| Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city. No account needed |
+| Landing page: hero, what AW-TEAM does, about, network map, six sectors, job search and newest roles, the candidate and employer paths, the four-step process with who acts in each step, commitments, how to check an offer, questions and answers, contact | Live | All copy is in [`lib/site.ts`](../lib/site.ts). The contact details and social links are placeholders |
+| Jobs page | Live with `LANDING_JOBS=on` | Every open role, searched by word, industry and city, with a filter for roles that need no experience and an order by date, pay or closing date. No account needed. A fault says "could not be loaded", never "no open roles" |
 | A page for each job, with a link to share | Live with `LANDING_JOBS=on` | Pay, place, workplace, contract and its length, hours, shift, positions, dates, what the employer provides and asks for. A detail that is missing is left out. A closed job keeps its page and says so |
 | Apply from a public job page | Live | Leads to registration or sign-in and then back to that role |
-| "New" and "Closing soon" labels | Live | From real dates: published in the last 7 days, closing in the next 7 |
+| "New" and "Closing soon" labels | Live | From real dates: published in the last 7 days, closing in the next 7. "New" is left out of a list while most of its roles are new |
 | Employers page | Live | Roles, where candidates come from, how screening works, who does what, employers' questions |
 | Employer enquiry form | Live | Stored in the portal for the recruiter. Limited per network address, with a trap for automated senders |
 | Links into the portal ("Create your profile", "Sign in") | Live | |
 | Candidate stories | Off | The section appears when real stories are added to `stories` in `lib/site.ts`. None are invented |
-| Privacy policy and terms | Live, as drafts | Not reviewed by a lawyer. Facts only the business knows print as "To be confirmed" |
+| Privacy policy, terms and recruitment policy | Live, as drafts | Not reviewed by a lawyer. Facts only the business knows print as "To be confirmed" |
 | Hidden from search engines | Live | Every page says `noindex` and `/robots.txt` turns crawlers away, until `SITE_INDEXING=on` |
 | Page-not-found and error pages | Live | |
 | Sitemap for search engines | Off | Empty until `SITE_INDEXING=on` |
@@ -112,7 +112,7 @@ What to build next, and in what order, is in [RELEASES.md](RELEASES.md). A click
 | The same validation in the form and on the server | Live | Limits are written once, in [`lib/forms/rules.ts`](../lib/forms/rules.ts) |
 | Signed-out visitors kept out of the portal and the API | Live | [`proxy.ts`](../proxy.ts), and every route checks the session and the role itself |
 | Photos stored privately | Live when storage is on | Served only to the person and to recruiters |
-| Health check | Live | `/api/health` says whether the app can reach the database |
+| Health check | Live | `/api/health` says whether the app can reach the database and whether its tables match this version |
 | Demo data | Live | `npm run db:seed`. It refuses a production or remote database |
 | Generated database migrations | Not built · 2 | Tables are created with `db:push`, which is safe only on an empty database |
 | Automated tests in the repository | Not built · 3 | The browser suites used so far were run from outside the repository |

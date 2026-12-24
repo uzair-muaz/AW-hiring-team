@@ -16,11 +16,12 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       </a>
       <header className="border-b border-line">
         <Container className="flex h-20 items-center justify-between gap-6">
-          <Link href="/" aria-label={`${site.name}, back to the home page`} className="flex min-h-11 items-center">
+          <Link href="/" className="flex min-h-11 items-center">
             <Wordmark />
+            <span className="sr-only">, back to the home page</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-6">
-            <Link href="/" className={`${quiet} hidden sm:inline-flex`}>
+            <Link href="/" className={`${quiet} max-sm:hidden`}>
               Back to the site
             </Link>
             <Button href={portal.signIn} size="sm" arrow={false}>

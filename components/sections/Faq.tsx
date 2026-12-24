@@ -1,4 +1,4 @@
-import { Container, Eyebrow } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { faqs } from "@/lib/site";
 
@@ -26,14 +26,13 @@ export function Faq() {
   return (
     <section id="faq" className="faq bg-charcoal py-24 lg:py-36">
       <Container>
-        <Eyebrow>Questions</Eyebrow>
-        <h2 className="t-display-lg mt-8">Common questions.</h2>
+        <h2 className="t-display-lg">Questions, answered plainly.</h2>
 
         <div className="mt-14 flex flex-col gap-16 lg:mt-20 lg:gap-20">
           {faqs.map((group) => (
             <div key={group.audience} className="grid gap-x-10 gap-y-6 lg:grid-cols-12">
-              <h3 className="t-label text-stone lg:col-span-3 lg:pt-9">{group.audience}</h3>
-              <FaqList items={group.items} className="lg:col-span-8 lg:col-start-5" />
+              <h3 className="t-display-sm text-champagne lg:sticky lg:top-28 lg:col-span-4 lg:self-start lg:pt-7">For {group.audience.toLowerCase()}</h3>
+              <FaqList items={group.items} className="lg:col-span-8" />
             </div>
           ))}
         </div>

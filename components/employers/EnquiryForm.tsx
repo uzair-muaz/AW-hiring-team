@@ -139,7 +139,8 @@ export function EnquiryForm() {
         {(props) => <textarea {...props} rows={5} maxLength={3000} {...form.register("message")} className={cn(props.className, "py-3 leading-relaxed")} />}
       </Field>
 
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      {/* Not drawn and not read out: only an automated form filler finds it. */}
+      <div hidden aria-hidden="true">
         <label>
           Leave this empty
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />

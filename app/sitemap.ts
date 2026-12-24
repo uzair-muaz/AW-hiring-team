@@ -8,5 +8,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   if (!indexing || !base) return [];
   const jobs = (await getOpenJobs()) ?? [];
-  return ["", "/jobs", "/employers", "/privacy", "/terms", ...jobs.map((job) => `/jobs/${job.slug}`)].map((path) => ({ url: `${base}${path}` }));
+  return ["", "/jobs", "/employers", "/privacy", "/terms", "/recruitment-policy", ...jobs.map((job) => `/jobs/${job.slug}`)].map((path) => ({ url: `${base}${path}` }));
 }

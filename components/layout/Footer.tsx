@@ -11,9 +11,9 @@ const columns: Array<{ title: string; links: FooterLink[] }> = [
     title: "About",
     links: [
       { label: `About ${site.name}`, href: "/#about" },
-      { label: "Where we connect", href: "/#network" },
+      { label: "Where we recruit", href: "/#network" },
       { label: "Industries", href: "/#industries" },
-      { label: "Responsible recruitment", href: "/#responsible" },
+      { label: "Our commitments", href: "/#responsible" },
     ],
   },
   {
@@ -43,16 +43,15 @@ export function Footer() {
       <Container className="pb-10 pt-20 lg:pt-28">
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="t-label text-champagne">Contact</p>
-            <p className="t-display-lg mt-8 max-w-[15ch]">
+            <h2 className="t-display-lg max-w-[15ch]">
               Start a conversation with <span className="whitespace-nowrap">{site.name}.</span>
-            </p>
+            </h2>
           </div>
           <dl className="border-t border-line lg:col-span-5 lg:col-start-8 lg:self-end">
             <div className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone">Email</dt>
               <dd>
-                <a href={`mailto:${contact.email}`} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium leading-none sm:text-[26px]">
+                <a href={`mailto:${contact.email}`} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium lining-nums leading-none sm:text-[26px]">
                   {contact.email}
                 </a>
               </dd>
@@ -60,7 +59,7 @@ export function Footer() {
             <div className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone">Phone</dt>
               <dd>
-                <a href={contact.phoneHref} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium leading-none sm:text-[26px]">
+                <a href={contact.phoneHref} className="link-draw inline-flex min-h-11 items-center font-display text-[24px] font-medium lining-nums leading-none sm:text-[26px]">
                   {contact.phoneDisplay}
                 </a>
               </dd>
