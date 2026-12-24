@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import {
   About,
+  CheckOffer,
   Faq,
   FinalCTA,
   Hero,
   Industries,
   Network,
+  NoFees,
   Opportunities,
   Paths,
   Process,
@@ -46,11 +48,13 @@ export default function HomePage() {
       <About />
       <Network />
       <Industries />
+      <NoFees />
       <Opportunities />
       <Paths />
       <Process />
       <Stories />
       <Responsible />
+      <CheckOffer />
       <Faq />
       <FinalCTA />
     </>

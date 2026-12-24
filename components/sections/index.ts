@@ -1,9 +1,11 @@
 export { About } from "./About";
+export { CheckOffer } from "./CheckOffer";
 export { Faq } from "./Faq";
 export { FinalCTA } from "./FinalCTA";
 export { Hero } from "./Hero";
 export { Industries } from "./Industries";
 export { Network } from "./Network";
+export { NoFees } from "./NoFees";
 export { Opportunities } from "./Opportunities";
 export { Paths } from "./Paths";
 export { Process } from "./Process";

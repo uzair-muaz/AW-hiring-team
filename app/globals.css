@@ -132,6 +132,11 @@ html:has(.mkt) {
 .mkt .t-display-sm { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
 /* The proposition: the page's largest type after the hero. */
 .mkt .t-statement { font-family: var(--font-display); font-size: clamp(2.875rem, 7vw, 6.25rem); line-height: 0.96; letter-spacing: -0.026em; text-wrap: balance; }
+/* A single number across the page. */
+.mkt .t-figure { font-family: var(--font-display); font-weight: 400; font-size: clamp(6rem, 33vw, 13rem); line-height: 0.74; letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+@media (min-width: 64rem) {
+  .mkt .t-figure { font-size: min(21vw, 19rem); }
+}
 /* The commitments, set like the lines of a charter. */
 .mkt .t-charter { font-family: var(--font-display); font-size: clamp(2rem, 3.9vw, 3.625rem); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
 .mkt .t-lead { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.65; }
@@ -183,13 +188,20 @@ html:has(.mkt) {
   animation: mkt-fade-up 0.9s var(--ease-expo) both;
   animation-delay: calc(var(--i, 0) * 90ms + 500ms);
 }
-/* Check an offer: the photograph fades up into the text on phones, and sideways behind the heading on desktop. */
-.mkt .offer-photo { mask-image: linear-gradient(to bottom, transparent, #000 30%); }
+/* A photograph that meets the text: above it, below it, or beside it from the named width. */
+.mkt .fade-top { mask-image: linear-gradient(to bottom, transparent, #000 30%); }
+.mkt .fade-bottom { mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+.mkt { --fade-side: linear-gradient(to right, transparent, rgb(0 0 0 / 0.45) 24%, #000 46%); }
 @media (min-width: 64rem) {
-  .mkt .offer-photo {
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.45) 24%, #000 46%), linear-gradient(to bottom, transparent, #000 22%);
-    mask-composite: intersect;
-  }
+  /* Under the navigation bar, so the top fades as well. */
+  .mkt .fade-side-lg { mask-image: var(--fade-side), linear-gradient(to bottom, transparent, #000 22%); mask-composite: intersect; }
+}
+@media (min-width: 80rem) {
+  .mkt .fade-side-xl { mask-image: var(--fade-side); }
+}
+/* Behind the closing headline. Eased by hand: a plain two-stop fade shows an edge in the open sky. */
+.mkt .closing-shade {
+  background: linear-gradient(to right, rgb(16 16 15 / 0.86), rgb(16 16 15 / 0.8) 28%, rgb(16 16 15 / 0.73) 42%, rgb(16 16 15 / 0.62) 50%, rgb(16 16 15 / 0.42) 57%, rgb(16 16 15 / 0.2) 64%, rgb(16 16 15 / 0.06) 71%, transparent 78%);
 }
 /* The hero photograph fades downwards into the ground. On phones it starts lower, so no face or helmet meets the logo. */
 .mkt .hero-photo { mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 46%, rgb(0 0 0 / 0.42) 66%, rgb(0 0 0 / 0.12) 82%, transparent 96%); }

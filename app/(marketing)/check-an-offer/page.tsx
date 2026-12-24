@@ -27,7 +27,7 @@ export default function CheckAnOfferPage() {
           image={images.checkOffer}
           priority
           sizes="(min-width: 1024px) 60vw, 100vw"
-          className="offer-photo aspect-[2/1] lg:absolute lg:bottom-0 lg:right-0 lg:top-14 lg:-z-10 lg:aspect-[3/2]"
+          className="fade-top fade-side-lg aspect-[2/1] lg:absolute lg:bottom-0 lg:right-0 lg:top-14 lg:-z-10 lg:aspect-[3/2]"
           imageClassName="object-[50%_22%] lg:object-center"
         />
       </section>

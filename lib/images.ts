@@ -12,6 +12,8 @@ import facilities from "@/public/images/facilities.jpg";
 import employers from "@/public/images/employers.jpg";
 import closing from "@/public/images/closing.jpg";
 import checkOffer from "@/public/images/check-offer.jpg";
+import readOffer from "@/public/images/read-offer.jpg";
+import employersTop from "@/public/images/employers-top.jpg";
 
 export type SiteImage = { src: StaticImageData; alt: string };
 
@@ -31,6 +33,8 @@ export const images = {
   construction: { src: construction, alt: "A site foreman in a hard hat and safety glasses holding rolled drawings on a building site" },
   facilities: { src: facilities, alt: "A maintenance technician in dark overalls turning a valve in a plant room" },
   employers: { src: employers, alt: "A manager with a tablet briefing a chef, a receptionist, a housekeeper and a technician in a hotel courtyard" },
-  closing: { src: closing, alt: "A traveller with a small suitcase looking out at the sunrise from an airport terminal" },
+  closing: { src: closing, alt: "A woman with a travel bag on a quiet street of palms and garden walls at first light, looking down the road" },
   checkOffer: { src: checkOffer, alt: "A woman in a dark green jumper at a table at home in the evening, reading a message on her phone" },
+  readOffer: { src: readOffer, alt: "A man in a dark shirt at a café table in the evening, reading a printed letter with care" },
+  employersTop: { src: employersTop, alt: "A hotel manager in a dark suit and a team member in a charcoal uniform looking at a tablet together in a warmly lit corridor" },
 } satisfies Record<string, SiteImage>;

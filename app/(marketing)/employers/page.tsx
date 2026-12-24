@@ -34,14 +34,14 @@ export default function EmployersPage() {
             Tell us the roles you need to fill in the Emirates. We find and screen people in {originCountries.slice(0, -1).join(", ")} and{" "}
             {originCountries.at(-1)}, and you choose who to hire.
           </p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <Button href="#enquiry">Send Your Requirements</Button>
             <Button href="#how-we-screen" variant="outline" arrow={false}>
               How We Screen
             </Button>
           </div>
         </div>
-        <Photo image={images.employers} priority sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[3/2] lg:aspect-auto" imageClassName="object-[52%_50%]" />
+        <Photo image={images.employersTop} priority sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[3/2] lg:aspect-auto" imageClassName="object-[56%_50%]" />
       </section>
 
       <section className="bg-charcoal py-20 lg:py-32">
